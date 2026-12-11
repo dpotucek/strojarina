@@ -1,24 +1,13 @@
-version: '3.8'
-
+# Production deployment for the NAS.
+# Build & run:  docker compose up -d --build
+# Update on NAS (after pushing image):  docker compose pull && docker compose up -d
 services:
   strojarina:
     build: .
+    image: davidpotucek/strojarina:latest
     container_name: strojarina-tools
-    volumes:
-      - .:/app
-      - /app/.venv
-    environment:
-      - PYTHONPATH=/app/src:/app
-    stdin_open: true
-    tty: true
-    command: /bin/bash
-
-  strojarina-tests:
-    build: .
-    container_name: strojarina-tests
-    volumes:
-      - .:/app
-      - /app/.venv
-    environment:
-      - PYTHONPATH=/app/src:/app
-    command: poetry run pytest tests/testDeleni.py tests/testDifferentialThread.py tests/testDivisionPlatePlain.py tests/testFindThread.py tests/testKnurling.py tests/testPlochyNaHrideli.py tests/testPulleys.py tests/testStrojarinaRuzna.py tests/testTappingDrills.py -v
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

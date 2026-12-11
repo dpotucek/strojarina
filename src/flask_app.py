@@ -32,6 +32,7 @@ from dilution_tables import (
     MIXING_VOLUMES_L,
 )
 import math
+import os
 import re
 from fractions import Fraction
 
@@ -1044,4 +1045,10 @@ def calculate_mixing():
     return jsonify(result)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # Dev entrypoint only. In production the app runs under gunicorn
+    # (see Dockerfile CMD) and FLASK_DEBUG must never be enabled there.
+    app.run(
+        host='0.0.0.0',
+        port=5000,
+        debug=str(os.environ.get('FLASK_DEBUG', '0')).lower() in ('1', 'true', 'yes'),
+    )

@@ -1,0 +1,28 @@
+# Development and test containers.
+# Run explicitly:  docker compose -f docker-compose.dev.yml up strojarina-dev
+# Run tests:       docker compose -f docker-compose.dev.yml run --rm strojarina-tests
+# NOTE: pytest/poetry are not part of the production image; the test service
+# installs them on the fly from the mounted repository.
+services:
+  strojarina-dev:
+    build: .
+    container_name: strojarina-dev
+    volumes:
+      - .:/app
+      - /app/.venv
+    environment:
+      - PYTHONPATH=/app/src:/app
+      - FLASK_DEBUG=1
+    stdin_open: true
+    tty: true
+    command: python src/flask_app.py
+
+  strojarina-tests:
+    build: .
+    container_name: strojarina-tests
+    volumes:
+      - .:/app
+      - /app/.venv
+    environment:
+      - PYTHONPATH=/app/src:/app
+    command: sh -c "pip install --quiet pytest pytest-cov && python -m pytest tests -v"

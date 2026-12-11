@@ -1,0 +1,6 @@
+# Production dependencies for the container build.
+# DaPTools is installed separately from the versioned wheel in ./wheels -
+# the version is pinned via ARG DAPTOOLS_VERSION in the Dockerfile.
+# Keep versions in sync with pyproject.toml / poetry.lock (master source).
+flask==2.3.3
+gunicorn==23.0.0
