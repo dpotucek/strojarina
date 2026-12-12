@@ -14,9 +14,8 @@ from findThread import ThreadPool
 from knurling import count_crest_num4_dia
 from plochyNaHrideli import PlochyNaHrideli
 from pulleys import calculate2_pulleys, find_driven_diameter
-from sineBar import calculate_link_sine_bar, calculate_contact_sine_bar
 from tappingDrills import MetricThread
-from triangles import RightTriangle, CommonTriangle, PrecisionSettings
+from triangles import RightTriangle, CommonTriangle
 from daptools.redeni import dilution, mixing
 from cutting_conditions import (
     DEFAULT_MACHINE_SPEEDS, MATERIALS, OPERATIONS, TOOLS,

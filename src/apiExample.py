@@ -88,7 +88,7 @@ def triangle_right_api_example():
             t = result["triangle"]
             h = result["heights"]
             cg = result["circles_geometry"]
-            print(f"Strany a=3, b=4:")
+            print("Strany a=3, b=4:")
             print(f"  Přepona: c = {t['c']}")
             print(f"  Úhly: A = {t['angle_A']}°, B = {t['angle_B']}°")
             print(f"  Výšky: h_a = {h['h_a']}, h_c = {h['h_c']}")
@@ -118,7 +118,7 @@ def triangle_common_api_example():
             t = result["triangle"]
             cg = result["circles_geometry"]
             tt = result["triangle_type"]
-            print(f"Strany a=5, b=7, c=9:")
+            print("Strany a=5, b=7, c=9:")
             print(f"  Úhly: A = {t['angle_A']}°, B = {t['angle_B']}°, C = {t['angle_C']}°")
             print(f"  Obsah: {t['area']}")
             print(f"  Opsaná kružnice: R = {cg['circumradius']}")

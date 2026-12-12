@@ -222,31 +222,15 @@ class RightTriangle(BaseTriangle):
         if given_count > 2:
             raise ValueError("Maximum 2 parameters allowed")
         
-        # Check for impossible combinations
-        if c and (angle_A or angle_B) and (a or b):
-            # If we have hypotenuse, angle, and side, verify consistency
-            temp_triangle = None
-            try:
-                if c and angle_A and not (a or b):
-                    temp_triangle = True  # This is valid
-                elif c and angle_B and not (a or b):
-                    temp_triangle = True  # This is valid
-                elif c and a and not (angle_A or angle_B):
-                    temp_triangle = True  # This is valid
-                elif c and b and not (angle_A or angle_B):
-                    temp_triangle = True  # This is valid
-                else:
-                    # Over-constrained system - check consistency
-                    if c and a and angle_A:
-                        expected_a = c * math.sin(math.radians(angle_A))
-                        if abs(a - expected_a) > 1e-10:
-                            raise ValueError(f"Inconsistent parameters: side a={a} doesn't match angle A={angle_A}° with hypotenuse c={c}")
-                    elif c and b and angle_B:
-                        expected_b = c * math.sin(math.radians(angle_B))
-                        if abs(b - expected_b) > 1e-10:
-                            raise ValueError(f"Inconsistent parameters: side b={b} doesn't match angle B={angle_B}° with hypotenuse c={c}")
-            except ValueError:
-                raise
+        # Over-constrained system - check consistency
+        if c and angle_A and a:
+            expected_a = c * math.sin(math.radians(angle_A))
+            if abs(a - expected_a) > 1e-10:
+                raise ValueError(f"Inconsistent parameters: side a={a} doesn't match angle A={angle_A}° with hypotenuse c={c}")
+        if c and angle_B and b:
+            expected_b = c * math.sin(math.radians(angle_B))
+            if abs(b - expected_b) > 1e-10:
+                raise ValueError(f"Inconsistent parameters: side b={b} doesn't match angle B={angle_B}° with hypotenuse c={c}")
         
         # Validate angle combinations
         # Validate angle combinations before processing
@@ -288,7 +272,6 @@ class RightTriangle(BaseTriangle):
     
     def _from_side_opposite_angle(self, side, angle, is_b=False):
         """Calculate from side and its opposite angle."""
-        angle_rad = math.radians(angle)
         if is_b:
             self.b = side
             self.angle_B = angle
@@ -371,7 +354,6 @@ class RightTriangle(BaseTriangle):
         )
     
     def __str__(self):
-        digits = PrecisionSettings.get_digits(self.precision)
         a = PrecisionSettings.round_value(self.a, self.precision)
         b = PrecisionSettings.round_value(self.b, self.precision)
         c = PrecisionSettings.round_value(self.c, self.precision)
@@ -530,9 +512,6 @@ class CommonTriangle(BaseTriangle):
     
     def _solve_with_law_of_cosines(self, side_indices, angle_index):
         """Solve using law of cosines when angle is opposite to one known side."""
-        sides = [self.a, self.b, self.c]
-        angles = [self.angle_A, self.angle_B, self.angle_C]
-        
         if angle_index == 0 and self.a is None:  # angle_A known, need to find side a
             b, c = self.b, self.c
             if b is None or c is None:
@@ -670,7 +649,6 @@ class CommonTriangle(BaseTriangle):
                 abs(self.a - self.c) < tolerance)
     
     def __str__(self):
-        digits = PrecisionSettings.get_digits(self.precision)
         a = PrecisionSettings.round_value(self.a, self.precision)
         b = PrecisionSettings.round_value(self.b, self.precision)
         c = PrecisionSettings.round_value(self.c, self.precision)

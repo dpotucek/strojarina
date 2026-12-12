@@ -250,9 +250,8 @@ class TestRightTriangle(unittest.TestCase):
         self.assertTrue(triangle.verify_mollweide())
         
         # Test with exact consistent values (within tolerance)
-        triangle2 = RightTriangle(a=3, b=4)  # This creates c=5
         # Now verify we can create the same triangle with c and one side
-        triangle3 = RightTriangle(c=5, a=3)
+        triangle3 = RightTriangle(c=5, a=3)  # c=5, a=3 -> b=4
         self.assertAlmostEqual(triangle3.b, 4.0, places=10)
 
 

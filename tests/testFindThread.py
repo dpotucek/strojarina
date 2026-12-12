@@ -9,7 +9,7 @@ Unit tests for findThread module.
 """
 
 import unittest
-from findThread import Thread, ThreadPool
+from findThread import Thread
 
 
 class TestFindThread(unittest.TestCase):
