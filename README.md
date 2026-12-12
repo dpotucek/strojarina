@@ -60,6 +60,35 @@ To consume the published image instead of building locally, point
 `docker-compose.yml` at `ghcr.io/dpotucek/strojarina:latest` and remove the
 `build:` section. First-time pulls need a `docker login ghcr.io` with a
 GitHub token that has `read:packages` scope if the package is private.
+Local image builds use the overlay:
+`docker compose -f docker-compose.yml -f docker-compose.build.yml build`.
+
+### Automatic deployment to the NAS
+
+The full loop is push-to-deploy:
+
+1. `git push` triggers CI → tests pass → image pushed to GHCR.
+2. On the NAS, [Watchtower](https://github.com/nickfedor/watchtower)
+   (`docker-compose.watchtower.yml`) polls GHCR every 10 minutes and
+   recreates the container when a new image appears. So a change reaches
+   production within ~10 minutes of the push, with zero manual steps.
+
+One-time NAS setup (package `ghcr.io/dpotucek/strojarina` must be **public**):
+
+```bash
+mkdir -p ~/strojarina && cd ~/strojarina
+# copy docker-compose.yml and docker-compose.watchtower.yml there, then:
+docker compose up -d
+docker compose -f docker-compose.watchtower.yml up -d
+```
+
+Notes: only containers labelled `com.watchtower.enable=true` are managed.
+The upstream `containrrr/watchtower` image is archived and incompatible with
+Docker 29+, hence the maintained `nickfedor/watchtower` fork (drop-in
+compatible — same env vars and labels). To trigger an update immediately,
+instead of waiting for the poll: `docker exec watchtower /watchtower --run-once`.
+Rollback: `docker compose down && docker compose up -d` after pinning a
+`sha-<commit>` tag instead of `latest`.
 
 ### Development & Tests (Docker Compose)
 

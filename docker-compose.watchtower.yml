@@ -1,0 +1,30 @@
+# Automatic deployment for the NAS: watches the strojarina container and
+# recreates it whenever a newer image appears on GHCR (poll interval 10 min).
+#
+# One-time setup on the NAS:
+#   mkdir -p ~/strojarina && cd ~/strojarina
+#   # copy this file there, then:
+#   docker compose up -d
+#
+# Prerequisite: the strojarina stack (docker-compose.yml) must already be
+# running, and the ghcr.io/dpotucek/strojarina package set to public on GitHub.
+services:
+  watchtower:
+    # containrrr/watchtower is archived and incompatible with Docker 29;
+    # this maintained fork uses the same env vars and labels.
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      # poll GHCR every 10 minutes
+      WATCHTOWER_POLL_INTERVAL: 600
+      # only manage containers with com.watchtower.enable=true
+      WATCHTOWER_LABEL_ENABLE: true
+      # log what happened, keep it quiet otherwise
+      WATCHTOWER_CLEANUP: true
+      WATCHTOWER_NOTIFICATIONS: ""
+    security_opt:
+      - no-new-privileges:true

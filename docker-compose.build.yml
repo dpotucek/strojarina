@@ -1,0 +1,9 @@
+# Overlay for building the image locally (dev box):
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml build
+# The production compose (docker-compose.yml) consumes the GHCR image only.
+services:
+  strojarina:
+    build:
+      context: .
+      args:
+        DAPTOOLS_VERSION: "1.2.0"

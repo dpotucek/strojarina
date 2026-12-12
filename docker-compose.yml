@@ -1,13 +1,19 @@
 # Production deployment for the NAS.
-# Build & run:  docker compose up -d --build
-# Update on NAS (after pushing image):  docker compose pull && docker compose up -d
+# Consumes the image published by GitHub Actions from ghcr.io - the NAS
+# never builds locally. Update cycle is automated by Watchtower
+# (see docker-compose.watchtower.yml).
+#
+# Local image build (dev box) is kept separate:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml build
 services:
   strojarina:
-    build: .
-    image: davidpotucek/strojarina:latest
+    image: ghcr.io/dpotucek/strojarina:latest
     container_name: strojarina-tools
     ports:
       - "5000:5000"
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    # tells Watchtower to poll this container
+    labels:
+      - "com.watchtower.enable=true"
