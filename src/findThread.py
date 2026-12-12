@@ -39,10 +39,10 @@ class Thread():
 
     def get_param_all(self):
         """Returns all the parameters of the thread in touple.
-        Sequence: name, major diameter[in], major diameter[mm], pitch[in], itch[mm],
+        Sequence: name, major diameter[in], major diameter[mm], pitch[in], pitch[mm],
         core diameter[in], core diameter[mm], depth[in], depth[mm].
         Last 4 parameters might not be available (N/A)."""
-        return (self.name, self.diaInch, self.diaMM, self.pitchTPI, self.pitchMM, self.coreDia, self.coreMM, self.depthInch, self.coreMM)
+        return (self.name, self.diaInch, self.diaMM, self.pitchTPI, self.pitchMM, self.coreDia, self.coreMM, self.depthInch, self.depthMM)
 
     def fits_dimension(self, cislo):
         """Returns True iff any of major diameter or pitch in both mm or inch fits given dimension.
@@ -114,7 +114,7 @@ class Thread():
             return False
 
     def fits_pitch_tpi(self, cislo):
-        """Returns True iff pitch in mm fits given dimension.
+        """Returns True iff pitch in TPI fits given dimension.
         :param cislo:
         :return: True/False
         """
@@ -212,17 +212,11 @@ class ThreadPool:
 
         # korekce kvuli moznym chybejicim cislum
         if di.isspace() or di == '': di = 'N/A'     # metricke zavity nemaji inch diam
-        else: di.strip()
         if ptp.isspace() or ptp == '': ptp = 'N/A'     # metricke zavity nemaji TPI pitch
-        else: ptp.strip()
         if cd.isspace() or cd == '': cd = 'N/A'
-        else: cd.strip()
         if cmm.isspace() or cmm == '': cmm = 'N/A'
-        else: cmm.strip()
         if din.isspace() or din == '': din = 'N/A'
-        else: din.strip()
         if dmmd.isspace() or dmmd == '': dmmd = 'N/A'
-        else: dmmd.strip()
         if (di == 'N/A'):               # metric thread
             return Thread(n, di, float(dmm), ptp, float(pmm), cd, cmm, din, dmmd)
         else:                           # all other threads

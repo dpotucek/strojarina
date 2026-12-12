@@ -18,32 +18,32 @@ class TestPulleys(unittest.TestCase):
         # Use case 1: Original test - standard motor setup
         rpm, length = calculate2_pulleys(1450, 10, 18, 65)
         self.assertAlmostEqual(rpm, 805.6, places=1)
-        self.assertAlmostEqual(length, 174.0, places=1)
+        self.assertAlmostEqual(length, 174.2, places=1)
         
         # Use case 2: Smaller setup
         rpm, length = calculate2_pulleys(1200, 8, 15, 50)
         self.assertAlmostEqual(rpm, 640.0, places=1)
-        self.assertAlmostEqual(length, 136.1, places=1)
+        self.assertAlmostEqual(length, 136.4, places=1)
         
         # Use case 3: Larger setup
         rpm, length = calculate2_pulleys(1800, 12, 20, 80)
         self.assertAlmostEqual(rpm, 1080.0, places=1)
-        self.assertAlmostEqual(length, 210.3, places=1)
+        self.assertAlmostEqual(length, 210.5, places=1)
         
         # Use case 4: Slow speed setup
         rpm, length = calculate2_pulleys(900, 6, 12, 40)
         self.assertAlmostEqual(rpm, 450.0, places=1)
-        self.assertAlmostEqual(length, 108.3, places=1)
+        self.assertAlmostEqual(length, 108.5, places=1)
         
         # Use case 5: High speed setup
         rpm, length = calculate2_pulleys(2400, 15, 25, 100)
         self.assertAlmostEqual(rpm, 1440.0, places=1)
-        self.assertAlmostEqual(length, 262.8, places=1)
+        self.assertAlmostEqual(length, 263.1, places=1)
         
         # Use case 6: Small pulleys
         rpm, length = calculate2_pulleys(1000, 5, 10, 30)
         self.assertAlmostEqual(rpm, 500.0, places=1)
-        self.assertAlmostEqual(length, 83.6, places=1)
+        self.assertAlmostEqual(length, 83.8, places=1)
 
     def test_find_driven_diameter(self):
         # Use case 1: Same speed (1:1 ratio)

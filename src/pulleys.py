@@ -24,8 +24,15 @@ distance = 65
 
 
 def calculate2_pulleys(RPM, driverDia, drivenDia, distance):
+    """Return (driven rpm, open-belt length) for two pulleys.
+
+    Belt length uses the standard open-drive approximation:
+    L ~= 2c + (pi/2)*(d1+d2) + (d2-d1)^2/(4c)
+    """
     rpm = RPM * (driverDia/drivenDia)
-    length = ((pi * driverDia)/2) + ((pi * drivenDia)/2 + (2*distance))
+    length = (2 * distance
+              + (pi * (driverDia + drivenDia)) / 2
+              + (drivenDia - driverDia) ** 2 / (4 * distance))
     return (rpm, length)
 
 def find_driven_diameter(RPMDriver, RPMRequest, driverDia):
