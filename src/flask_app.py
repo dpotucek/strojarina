@@ -5,6 +5,7 @@ Web GUI pro výpočty dělicí hlavy
 """
 
 from flask import Flask, render_template, request, jsonify, send_from_directory
+import logging
 from deleni import DeliciHlava
 from differentialThread import DifferentialThread
 from DivisionPlatePlain import calculate_disks_radius
@@ -89,6 +90,24 @@ def safe_int(value, param_name):
         raise ValueError(f"Invalid integer value for {param_name}: {value}")
 
 app = Flask(__name__)
+
+logger = logging.getLogger(__name__)
+
+# Generic message for unexpected failures - never leak internals to the client.
+_GENERIC_ERROR = 'Internal calculation error. Check server logs for details.'
+
+
+def api_error_response(error):
+    """Map an exception to an API error payload and HTTP code.
+
+    ValueError/TypeError/ZeroDivisionError are treated as bad input (400);
+    anything else is logged server-side and masked with a generic message (500).
+    """
+    if isinstance(error, (ValueError, TypeError, ZeroDivisionError)):
+        return jsonify({'success': False, 'error': str(error)}), 400
+    logger.exception('Unhandled API error: %s', error)
+    return jsonify({'success': False, 'error': _GENERIC_ERROR}), 500
+
 
 @app.route('/static/data/<path:filename>')
 def serve_data_files(filename):
@@ -426,15 +445,18 @@ def solution_dilution_en():
 
 @app.route('/api/pocty', methods=['POST'])
 def vypocitat_pocty():
-    data = request.json
-    ratio = int(data.get('ratio', 40))
-    ratio_table = int(data.get('ratio_table', 120))
-    pocet_der = int(data.get('pocet_der'))
-    
-    hlava = DeliciHlava(ratio, ratio_table)
-    deleni = hlava.prozkoumej_deleni(pocet_der)
-    max_deleni = pocet_der * ratio
-    
+    data = request.get_json(silent=True) or {}
+    try:
+        ratio = safe_int(data.get('ratio', 40), 'ratio')
+        ratio_table = safe_int(data.get('ratio_table', 120), 'ratio_table')
+        pocet_der = safe_int(data.get('pocet_der'), 'pocet_der')
+
+        hlava = DeliciHlava(ratio, ratio_table)
+        deleni = hlava.prozkoumej_deleni(pocet_der)
+        max_deleni = pocet_der * ratio
+    except Exception as e:
+        return api_error_response(e)
+
     return jsonify({
         'pocet_der': pocet_der,
         'max_deleni': max_deleni,
@@ -444,27 +466,30 @@ def vypocitat_pocty():
 
 @app.route('/api/deleni', methods=['POST'])
 def vypocitat_deleni():
-    data = request.json
-    ratio = int(data.get('ratio', 40))
-    ratio_table = int(data.get('ratio_table', 120))
-    deleni = int(data.get('deleni'))
-    use_table = data.get('use_table', False)
-    
-    hlava = DeliciHlava(ratio, ratio_table)
-    pocet_der = hlava.vypocti_pocet_der(deleni, use_table)
-    
-    result = {
-        'deleni': deleni,
-        'ratio': ratio,
-        'ratio_table': ratio_table,
-        'pocet_der': pocet_der,
-        'success': pocet_der > 0,
-        'use_table': use_table
-    }
-    
-    if pocet_der > 0:
-        result['nasobky'] = [pocet_der * i for i in range(1, 6)]
-    
+    data = request.get_json(silent=True) or {}
+    try:
+        ratio = safe_int(data.get('ratio', 40), 'ratio')
+        ratio_table = safe_int(data.get('ratio_table', 120), 'ratio_table')
+        deleni = safe_int(data.get('deleni'), 'deleni')
+        use_table = data.get('use_table', False)
+
+        hlava = DeliciHlava(ratio, ratio_table)
+        pocet_der = hlava.vypocti_pocet_der(deleni, use_table)
+
+        result = {
+            'deleni': deleni,
+            'ratio': ratio,
+            'ratio_table': ratio_table,
+            'pocet_der': pocet_der,
+            'success': pocet_der > 0,
+            'use_table': use_table
+        }
+
+        if pocet_der > 0:
+            result['nasobky'] = [pocet_der * i for i in range(1, 6)]
+    except Exception as e:
+        return api_error_response(e)
+
     return jsonify(result)
 
 @app.route('/api/options')
@@ -477,21 +502,21 @@ def get_options():
 
 @app.route('/api/differential', methods=['POST'])
 def calculate_differential():
-    data = request.json
-    pozadovane_stoupani = safe_float(data.get('pozadovane_stoupani'), 'pozadovane_stoupani')
-    jednotky = data.get('jednotky', 'mm')
-    
-    # Kontrola, zda je požadované stoupání přímo dostupné
-    dostupne_hodnoty = STOUPANI_MM if jednotky == 'mm' else STOUPANI_TPI
-    if pozadovane_stoupani in dostupne_hodnoty:
-        return jsonify({
-            'success': False,
-            'error': f'Stoupání {pozadovane_stoupani} {jednotky} je přímo dostupné - nepotřebujete diferenciální závit!'
-        })
-    
-    dt = DifferentialThread()
-    
+    data = request.get_json(silent=True) or {}
     try:
+        pozadovane_stoupani = safe_float(data.get('pozadovane_stoupani'), 'pozadovane_stoupani')
+        jednotky = data.get('jednotky', 'mm')
+
+        # Kontrola, zda je požadované stoupání přímo dostupné
+        dostupne_hodnoty = STOUPANI_MM if jednotky == 'mm' else STOUPANI_TPI
+        if pozadovane_stoupani in dostupne_hodnoty:
+            return jsonify({
+                'success': False,
+                'error': f'Stoupání {pozadovane_stoupani} {jednotky} je přímo dostupné - nepotřebujete diferenciální závit!'
+            })
+
+        dt = DifferentialThread()
+
         kombinace = dt.vyzkousej_kombinace(pozadovane_stoupani, STOUPANI_TPI, STOUPANI_MM, jednotky)
         
         if kombinace:
@@ -510,20 +535,15 @@ def calculate_differential():
                 'error': 'Nelze najít vhodnou kombinaci'
             }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/division-plate', methods=['POST'])
 def calculate_division_plate():
-    data = request.json
-    divisions = int(data.get('divisions'))
-    diameter = safe_float(data.get('diameter'), 'diameter')
-    
+    data = request.get_json(silent=True) or {}
     try:
+        divisions = safe_int(data.get('divisions'), 'divisions')
+        diameter = safe_float(data.get('diameter'), 'diameter')
         small_disk_radius = calculate_disks_radius(divisions, diameter)
         small_disk_diameter = small_disk_radius * 2
         
@@ -535,21 +555,17 @@ def calculate_division_plate():
             'small_disk_diameter': round(small_disk_diameter, 4)
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/find-thread', methods=['POST'])
 def find_thread_api():
-    data = request.json
-    value = safe_float(data.get('value'), 'value')
-    units = data.get('units', 'mm')
-    criterion = data.get('criterion', 'diameter')
-    
+    data = request.get_json(silent=True) or {}
     try:
+        value = safe_float(data.get('value'), 'value')
+        units = data.get('units', 'mm')
+        criterion = data.get('criterion', 'diameter')
+
         thread_pool = ThreadPool()
         results = thread_pool.search_threads(value, units, criterion)
         
@@ -572,20 +588,15 @@ def find_thread_api():
             'count': len(threads_data)
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/knurling', methods=['POST'])
 def calculate_knurling():
-    data = request.json
-    pitch = safe_float(data.get('pitch'), 'pitch')
-    diameter = safe_float(data.get('diameter'), 'diameter')
-    
+    data = request.get_json(silent=True) or {}
     try:
+        pitch = safe_float(data.get('pitch'), 'pitch')
+        diameter = safe_float(data.get('diameter'), 'diameter')
         crest_count, required_circumference, ideal_diameter = count_crest_num4_dia(pitch, diameter)
         
         result = {
@@ -598,20 +609,15 @@ def calculate_knurling():
             'diameter_difference': round(ideal_diameter - diameter, 2)
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/shaft-surfaces', methods=['POST'])
 def calculate_shaft_surfaces():
-    data = request.json
-    calculation_type = data.get('type')  # 'flat' or 'square'
-    diameter = safe_float(data.get('diameter'), 'diameter')
-    
+    data = request.get_json(silent=True) or {}
     try:
+        calculation_type = data.get('type')  # 'flat' or 'square'
+        diameter = safe_float(data.get('diameter'), 'diameter')
         pnh = PlochyNaHrideli()
         
         if calculation_type == 'square':
@@ -644,21 +650,17 @@ def calculate_shaft_surfaces():
                 'depth': round(depth, 2)
             }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/material-bending', methods=['POST'])
 def calculate_material_bending():
-    data = request.json
-    thickness = safe_float(data.get('thickness'), 'thickness')  # mm
-    radius = safe_float(data.get('radius'), 'radius')        # mm
-    angle = safe_float(data.get('angle'), 'angle')          # degrees
-    
+    data = request.get_json(silent=True) or {}
     try:
+        thickness = safe_float(data.get('thickness'), 'thickness')  # mm
+        radius = safe_float(data.get('radius'), 'radius')        # mm
+        angle = safe_float(data.get('angle'), 'angle')          # degrees
+
         # Convert to inches for calculation (as in original)
         thickness_in = thickness / 25.4
         radius_in = radius / 25.4
@@ -693,11 +695,7 @@ def calculate_material_bending():
             'inner_length': round(inner_length, 2)
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/hardness/convert', methods=['POST'])
@@ -716,7 +714,7 @@ def convert_hardness_api():
 
 @app.route('/api/pulleys', methods=['POST'])
 def calculate_pulleys():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     calculation_type = data.get('type')
     
     try:
@@ -754,21 +752,17 @@ def calculate_pulleys():
                 'driven_dia': round(driven_dia, 2)
             }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/sine-bar', methods=['POST'])
 def calculate_sine_bar():
-    data = request.json
-    method = data.get('method')  # 'link' or 'contact'
-    angle = safe_float(data.get('angle'), 'angle')
-    big_cylinder = safe_float(data.get('big_cylinder'), 'big_cylinder')
-    
+    data = request.get_json(silent=True) or {}
     try:
+        method = data.get('method')  # 'link' or 'contact'
+        angle = safe_float(data.get('angle'), 'angle')
+        big_cylinder = safe_float(data.get('big_cylinder'), 'big_cylinder')
+
         if method == 'link':
             center_distance = safe_float(data.get('center_distance'), 'center_distance')
             small_cylinder = 2 * center_distance * math.sin(0.5 * math.radians(angle)) + big_cylinder
@@ -793,11 +787,7 @@ def calculate_sine_bar():
                 'small_cylinder': round(small_cylinder, 4)
             }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/tapping-drills', methods=['POST'])
@@ -853,7 +843,7 @@ def calculate_tapping_drill():
 
 @app.route('/api/triangles/right', methods=['POST'])
 def calculate_right_triangle():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     precision = data.get('precision', '10min')
     
     try:
@@ -874,16 +864,12 @@ def calculate_right_triangle():
             'mollweide_valid': triangle.verify_mollweide()
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/triangles/common', methods=['POST'])
 def calculate_common_triangle():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     precision = data.get('precision', '10min')
     
     try:
@@ -909,16 +895,12 @@ def calculate_common_triangle():
             }
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/redeni/dilution', methods=['POST'])
 def calculate_dilution():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     
     try:
         v_start = safe_float(data.get('v_start'), 'v_start')
@@ -938,11 +920,7 @@ def calculate_dilution():
             'v_final': round(v_final, 4)
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 @app.route('/api/cutting-conditions/recommendations')
@@ -1017,7 +995,7 @@ def taper_angle_to_ratio_api():
 
 @app.route('/api/redeni/mixing', methods=['POST'])
 def calculate_mixing():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     
     try:
         v_cil = safe_float(data.get('v_cil'), 'v_cil')
@@ -1037,11 +1015,7 @@ def calculate_mixing():
             'v_voda_ml': round(v_voda * 1000, 1)
         }
     except Exception as e:
-        result = {
-            'success': False,
-            'error': str(e)
-        }
-    
+        return api_error_response(e)
     return jsonify(result)
 
 if __name__ == '__main__':
