@@ -6,6 +6,7 @@ Web GUI pro výpočty dělicí hlavy
 
 from flask import Flask, render_template, request, jsonify, send_from_directory
 import logging
+from functools import lru_cache
 from deleni import DeliciHlava
 from differentialThread import DifferentialThread
 from DivisionPlatePlain import calculate_disks_radius
@@ -219,8 +220,19 @@ def tapping_drills_en():
     return render_template('tapping_drills_en.html', **get_tapping_drill_page_data())
 
 
+def _thread_pool():
+    """Singleton ThreadPool - parses FINDTHRD.DAT once per process."""
+    return _thread_pool_cached()
+
+
+@lru_cache(maxsize=1)
+def _thread_pool_cached():
+    return ThreadPool()
+
+
+@lru_cache(maxsize=1)
 def get_tapping_drill_page_data():
-    pool = ThreadPool()
+    pool = _thread_pool()
     threads = []
     for thread_id, thread in enumerate(pool.threadBin):
         diameter = thread.diaMM
@@ -393,10 +405,17 @@ _TAPER_LABELS = {
     },
 }
 
-def _taper_page(language):
+@lru_cache(maxsize=1)
+def _taper_static_data():
+    """Precompute Morse taper angles and the ISO 7:24 angle once per process."""
     morse_angles = [
         ratio_to_angle(taper["ratio_denominator"]) for taper in MORSE_TAPERS
     ]
+    return morse_angles, ratio_to_angle(24 / 7)
+
+
+def _taper_page(language):
+    morse_angles, iso_angle = _taper_static_data()
     return render_template(
         'tapers.html',
         lang=language,
@@ -404,7 +423,7 @@ def _taper_page(language):
         morse_tapers=MORSE_TAPERS,
         taper_angles=morse_angles,
         iso_tapers=ISO_TAPERS,
-        iso_angle=ratio_to_angle(24 / 7),
+        iso_angle=iso_angle,
     )
 
 @app.route('/tapers')
@@ -566,7 +585,7 @@ def find_thread_api():
         units = data.get('units', 'mm')
         criterion = data.get('criterion', 'diameter')
 
-        thread_pool = ThreadPool()
+        thread_pool = _thread_pool()
         results = thread_pool.search_threads(value, units, criterion)
         
         threads_data = []
@@ -800,7 +819,7 @@ def calculate_tapping_drill():
 
         if 'thread_id' in data:
             thread_id = safe_int(data.get('thread_id'), 'thread_id')
-            pool = ThreadPool()
+            pool = _thread_pool()
             if thread_id < 0 or thread_id >= len(pool.threadBin):
                 raise ValueError('Unknown thread')
             thread = pool.threadBin[thread_id]
