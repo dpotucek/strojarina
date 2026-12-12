@@ -4,16 +4,18 @@
 # intentionally deferred - revisit after the flask_app.py blueprint
 # refactor so CI does not churn with cosmetic noise.
 
-# Allow the sys.path bootstrap used by tests and CLI scripts.
 [lint]
 preview = false
+select = ["E4", "E7", "E9", "F"]
+ignore = [
+    # E701 (`if x: stmt` one-liners): 33 legacy occurrences across the
+    # calculation modules; pure style, safe but noisy - clean up during
+    # the planned blueprint refactor.
+    "E701",
+]
 
 [lint.per-file-ignores]
 # tests insert src/ into sys.path before importing app modules (E402)
 "tests/*" = ["E402"]
 # apiExample.py imports app modules relative to src/ after sys.path setup
 "src/apiExample.py" = ["E402"]
-
-# Tolerate legacy module naming (mixedCase modules) for now;
-# renaming is a breaking change for CLI entry points and is tracked
-# as a separate task.

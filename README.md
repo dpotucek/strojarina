@@ -45,6 +45,22 @@ On a NAS or another host, update with:
 docker compose pull && docker compose up -d
 ```
 
+### Continuous Integration & Delivery
+
+Every push to `main` and every PR runs GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+
+1. **Lint** — `ruff check src/ tests/` (rule set defined in `ruff.toml`)
+2. **Tests** — `python -m pytest tests -v` on Python 3.12 (106 tests)
+3. **Image** — on `main`, the container image is built and pushed to GHCR:
+   `ghcr.io/dpotucek/strojarina:latest` (plus a `sha-<commit>` tag).
+   PRs build the image and smoke-test it (boot + `/api/options`), but do not push.
+
+To consume the published image instead of building locally, point
+`docker-compose.yml` at `ghcr.io/dpotucek/strojarina:latest` and remove the
+`build:` section. First-time pulls need a `docker login ghcr.io` with a
+GitHub token that has `read:packages` scope if the package is private.
+
 ### Development & Tests (Docker Compose)
 
 ```bash

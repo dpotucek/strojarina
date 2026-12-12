@@ -1,0 +1,6 @@
+# Development and CI tools - not installed in the production image.
+# Production dependencies live in requirements-docker.txt.
+# Versions match the locally verified venv; ruff behaviour is pinned via
+# the explicit rule set in ruff.toml, so upgrades are still deliberate.
+pytest==7.4.4
+ruff==0.17.7
