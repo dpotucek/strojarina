@@ -1,48 +1,25 @@
-# Makefile pro automatizaci DaPTools integrace
+# DaPTools wheel management.
+#
+# The application itself is run via Docker Compose:
+#   production:  docker compose up -d --build
+#   dev / tests: docker compose -f docker-compose.dev.yml ...
+#
+# Note: the wheel version in ./wheels must match ARG DAPTOOLS_VERSION
+# in the Dockerfile (pinned, no globs). Bump both together.
 
-.PHONY: update-daptools build-deps dev clean web build run test
+.PHONY: build-deps update-daptools clean-wheels
 
-# Build Docker image
-build:
-	docker build -t strojarina:latest .
-
-# Run interactive container
-run:
-	docker run -it --rm strojarina:latest bash
-
-# Run tests in container
-test: build
-	docker run --rm strojarina:latest python -m pytest tests/
-
-# Aktualizuje DaPTools a rebuilduje kontejner
-update-daptools:
-	@echo "Building DaPTools..."
-	cd ../DaPTools && poetry build
-	@echo "Copying latest wheel to strojarina..."
-	rm -f wheels/daptools-*.whl
-	cp $$(ls -t ../DaPTools/dist/daptools-*.whl | sort -V | tail -1) wheels/
-	@echo "Rebuilding container..."
-	docker build -t strojarina:latest . --no-cache
-
-# Pouze build DaPTools wheel
+# Build DaPTools wheel and copy it into ./wheels
 build-deps:
 	cd ../DaPTools && poetry build
 	rm -f wheels/daptools-*.whl
-	cp $$(ls -t ../DaPTools/dist/daptools-*.whl | sort -V | tail -1) wheels/
+	cp $$(ls ../DaPTools/dist/daptools-*.whl | sort -V | tail -1) wheels/
+	@echo "Wheel copied to ./wheels - remember to update ARG DAPTOOLS_VERSION in the Dockerfile if the version changed."
 
-# Development s hot reload
-dev: update-daptools
-	docker run -it --rm -v $(PWD):/app strojarina:latest bash
+# Build the wheel and rebuild the production image
+update-daptools: build-deps
+	docker compose build
 
-# Web GUI mode
-web: update-daptools
-	docker run -it --rm \
-		-v $(PWD):/app \
-		-p 5000:5000 \
-		strojarina:latest
-	@echo "Web GUI dostupné na: http://localhost:5000"
-
-# Vyčistí staré wheels
-clean:
+# Remove stale wheels (does NOT touch images)
+clean-wheels:
 	rm -f wheels/*.whl
-	docker image prune -f

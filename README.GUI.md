@@ -1,99 +1,173 @@
-# Architektura webového GUI
+# Web GUI Architecture
 
-Tento dokument popisuje, jak spolupracují HTML/JavaScript rozhraní, Flask a výpočtové moduly. Aplikace je jeden Flask proces: Flask obsluhuje jak stránky, tak JSON API. Nejde o samostatný frontendový server ani o oddělenou síťovou službu pro výpočty.
+This document describes how the HTML/JavaScript front end, Flask and the
+calculation modules cooperate. The application is a single Flask process that
+serves both the pages and the JSON API — there is no separate frontend server
+and no separate calculation service.
 
-## 1. Tři vrstvy a jejich odpovědnosti
+## 1. Three layers and their responsibilities
 
-| Vrstva | Kde ji hledat | Odpovědnost |
+| Layer | Where | Responsibility |
 | --- | --- | --- |
-| GUI | `src/templates/*.html`, případně `src/static/*.js` | Vykreslení formulářů, tabulek a výsledků, jazykové varianty, interakce uživatele a volání API pomocí `fetch`. Některé jednoduché nebo starší nástroje provádějí část výpočtů přímo v JavaScriptu. |
-| Spojovací vrstva | `src/flask_app.py` | Flask aplikace a routy. Zobrazuje šablony, načítá formulářová/JSON data, převádí a validuje vstupy, volá výpočty a vrací HTML nebo JSON. |
-| Výpočtový backend | Moduly `src/*.py` a knihovna `DaPTools` | Výpočtová logika a doménová data. Moduly zpravidla neznají webové formuláře ani HTTP; přijímají hodnoty funkcí/tříd a vracejí výsledky. |
+| GUI | `src/templates/*.html`, `src/static/` | Render forms, tables and results; language variants; user interaction; call the API via `fetch`. Some simple or older tools compute part of the results directly in JavaScript. |
+| Glue layer | `src/flask_app.py` | Flask app and routes. Renders templates, reads form/JSON payloads, converts and validates inputs (`safe_float`/`safe_int`), calls calculations, returns HTML or JSON. |
+| Calculation backend | modules in `src/*.py`, `DaPTools` library | Calculation logic and domain data. Modules know nothing about web forms or HTTP: they accept plain values and return results. |
 
-Flask je tedy prostředníkem mezi GUI a výpočty: šablona neposílá požadavky přímo do Python modulu a výpočtový modul nevykresluje webovou stránku.
+Flask is the intermediary between GUI and calculations: templates never call
+Python modules directly and calculation modules never render HTML.
 
-## 2. Průchod požadavku aplikací
+## 2. Request flow
 
-1. Prohlížeč otevře stránku, například `/tapers`.
-2. Flask vybere obslužnou funkci podle URL a zavolá `render_template(...)`. Jinja dosadí texty a referenční data do HTML šablony.
-3. Uživatel zadá hodnoty. JavaScript může provést základní kontrolu a pošle je metodou HTTP `POST` jako JSON na `/api/...`.
-4. Příslušná API routa získá data z `request`, převede číselné hodnoty přes pomocné funkce jako `safe_float` a `safe_int` a zavolá funkci nebo třídu výpočtového backendu.
-5. Routa připraví odpověď pomocí `jsonify(...)`. JavaScript zpracuje JSON a vykreslí výsledek do aktuální stránky bez jejího opětovného načtení.
+1. The browser opens a page, e.g. `/tapers`.
+2. Flask picks the view function by URL and calls `render_template(...)`;
+   Jinja fills in texts and reference data.
+3. The user enters values. JavaScript may do a basic check and sends them as
+   JSON via HTTP `POST` to `/api/...`.
+4. The API route reads the request with
+   `request.get_json(silent=True) or {}`, converts numeric values through
+   `safe_float`/`safe_int` (invalid values raise `ValueError`) and calls the
+   backend function or class.
+5. The route wraps the result via `jsonify(...)`. JavaScript renders it into
+   the current page without a reload.
 
-Jednotlivé nástroje se liší: některé hodnoty a tabulky Flask dosazuje už při načtení stránky, jiné interakce obsluhuje JavaScript a některé starší nástroje mají část výpočtové logiky v prohlížeči. Konkrétní implementaci proto vždy ověřte v odpovídající šabloně a routě.
+Tools differ: for some, Flask injects values and tables already at page
+render; others handle interaction purely in JavaScript; a few older tools keep
+part of the logic in the browser. Always check the specific template and route.
 
-## 3. Příklad: výpočet kužele
+Error handling is unified: `ValueError`/`TypeError`/`ZeroDivisionError` from
+parsing or calculation map to HTTP 400 with
+`{"success": false, "error": "..."}` (helper `api_error_response` in
+`flask_app.py`). Any other exception is logged server-side with a traceback and
+masked by a generic HTTP 500 message.
 
-Pro stránku kuželů je vazba rozdělena takto:
+Performance-relevant data is cached per process (`functools.lru_cache`): the
+parsed thread database (`FINDTHRD.DAT`, shared by the find-thread and
+tapping-drill features), the tapping drill tables and the Morse/ISO taper
+angles. When adding a new tool, follow the same pattern for expensive static
+inputs instead of recomputing them on every request.
 
-- `src/templates/tapers.html` obsahuje formulář a JavaScript. JavaScript pošle vstupy na `/api/tapers/calculate`.
-- `calculate_taper_api()` v `src/flask_app.py` převezme JSON, převede rozměry a zavolá výpočtovou funkci.
-- `calculate_taper()` v `src/tapers.py` provede výpočet bez znalosti Flasku a HTML.
-- Flask vrátí výstup funkce jako JSON; JavaScript doplní výsledné úhly, posuv koníku a kontrolní rozměry do stránky.
+## 3. Example: taper calculation
 
-Převody poměru a úhlu používají obdobnou cestu přes `/api/tapers/ratio-to-angle` a `/api/tapers/angle-to-ratio`. Tabulky Morse a ISO jsou data backendu předaná při vykreslení šablony, takže pro jejich zobrazení není potřeba samostatný požadavek JavaScriptu.
+- `src/templates/tapers.html` contains the form and JavaScript. It posts inputs
+  to `/api/tapers/calculate`.
+- `calculate_taper_api()` in `src/flask_app.py` takes the JSON, converts the
+  dimensions and calls the calculation function.
+- `calculate_taper()` in `src/tapers.py` performs the computation without
+  knowing about Flask or HTML.
+- Flask returns the result as JSON; JavaScript fills the angles, tailstock
+  offset and inspection dimensions into the page.
 
-## 4. Příklad: napojení výpočtu z DaPTools
+Ratio↔angle conversion uses the analogous paths
+`/api/tapers/ratio-to-angle` and `/api/tapers/angle-to-ratio`. The Morse and ISO
+tables are passed by the backend at template render time, so displaying them
+needs no extra JavaScript request.
 
-Flask může volat také funkce z externí knihovny. Například v `src/flask_app.py` se importují:
+## 4. Example: calling DaPTools
+
+Flask can also call functions from the external library:
 
 ```python
 from daptools.redeni import dilution, mixing
 ```
 
-Šablona `src/templates/redeni.html` pošle data na `/api/redeni/dilution` nebo `/api/redeni/mixing`. Routa převede vstupy, zavolá odpovídající funkci z `daptools.redeni` a připraví webovou odpověď. Samotný modul `redeni.py` obsahuje výpočty a jejich doménovou validaci; neřeší Flask ani webové formuláře.
+Template `src/templates/redeni.html` posts to `/api/redeni/dilution` or
+`/api/redeni/mixing`. The route converts inputs, calls the corresponding
+`daptools.redeni` function and builds the response. The module itself contains
+only calculations and domain validation.
 
-DaPTools se do tohoto projektu instaluje jako wheel v `wheels/`. Dockerfile wheel nainstaluje při sestavení obrazu. Cíl `make update-daptools` sestaví wheel v sousedním projektu `../DaPTools`, zkopíruje jej do `wheels/` a znovu sestaví kontejner.
+DaPTools is installed into this project from a wheel in `wheels/`. The
+Dockerfile installs the wheel during the image build, pinned via
+`ARG DAPTOOLS_VERSION` — no version globs. `make update-daptools` builds the
+wheel in the sibling project `../DaPTools`, copies it into `wheels/` (removing
+older ones) and rebuilds the image; if the version changed, bump
+`ARG DAPTOOLS_VERSION` in the Dockerfile accordingly.
 
-## 5. Routy a umístění kódu
+## 5. Routes and code layout
 
-- **Stránky:** routy v `flask_app.py` vracejí `render_template(...)`. České a anglické stránky mají obvykle různé URL a buď dvě šablony, nebo jednu šablonu s předanými lokalizovanými popisky. Příklady: `/tapers`, `/en/tapers`, `/cutting-conditions`, `/en/cutting-conditions`.
-- **Výpočtové API:** routy `/api/...` přijímají vstupy a vracejí JSON. Novější samostatné nástroje mají vlastní moduly, například `tapers.py` a `cutting_conditions.py`; některé starší výpočty jsou přímo uvnitř `gui_deleni_web.py`.
-- **Statické obrázky a data:** `/static/data/<soubor>` obsluhuje soubory z adresáře `data/`, například obrázky geometrie. JavaScriptové soubory jsou v `src/static/`.
-- **Šablony:** Flask hledá Jinja šablony v `src/templates/`. Soubory s příponou `_en.html` jsou anglické varianty tam, kde aplikace používá oddělené šablony.
+- **Pages:** routes in `flask_app.py` returning `render_template(...)`. Czech
+  and English pages usually have distinct URLs and either two templates or one
+  template receiving localized labels, e.g. `/tapers` vs. `/en/tapers`,
+  `/cutting-conditions` vs. `/en/cutting-conditions`.
+- **Calculation API:** routes `/api/...` accept JSON and return results. Newer
+  tools have their own modules (`tapers.py`, `cutting_conditions.py`,
+  `hardness_conversion.py`); some older calculations live directly inside
+  `flask_app.py`.
+- **Static assets and data:** `/static/data/<file>` serves files from `data/`
+  (geometry images etc.); JavaScript lives in `src/static/`.
+- **Templates:** Jinja templates in `src/templates/`. Files ending in
+  `_en.html` are English variants where separate templates are used.
 
-API není zcela sjednoceno do jediného formátu chyb. Některé routy vracejí HTTP `400` při neplatném vstupu a JSON `{"success": false, "error": "..."}`, jiné historické routy vracejí JSON s příznakem `success` a mohou použít HTTP `200`. Při přidávání funkce se řiďte konvencí nejbližšího příbuzného API a tuto odlišnost zachovejte nebo cíleně otestujte.
+Legacy caveat: a few historical routes may still return HTTP 200 with
+`"success": false` in the payload for calculation-level failures. When adding
+a feature, follow the convention of the closest relative endpoint and test it
+explicitly.
 
-## 6. Přidání dalšího nástroje
+## 6. Adding a new tool
 
-1. Umístěte výpočet do samostatného modulu `src/<nastroj>.py`, pokud jej lze oddělit od HTTP a vykreslování. Funkce mají přijímat běžné hodnoty, vracet datový výsledek a hlásit neplatné vstupy výjimkou `ValueError`.
-2. V `flask_app.py` importujte výpočet a přidejte stránkovou routu. Pro API vytvořte routu, která načte požadavek, převede vstupy, zavolá výpočet a převede výsledek na JSON.
-3. Přidejte šablonu do `src/templates/`. Použijte API routu pro výpočet v prohlížeči; nezávislé hodnoty a formátování mohou zůstat v JavaScriptu, ale výpočtová logika by neměla být nechtěně rozdělena mezi dvě implementace.
-4. Přidejte odkaz na nástroj do české i anglické domovské stránky a odpovídající lokalizované popisky.
-5. Otestujte výpočtový modul zvlášť a přes `app.test_client()` ověřte stránku, API odpovědi, neplatné vstupy a jazykové varianty.
+1. Put the calculation into a standalone module `src/<tool>.py` whenever it can
+   be separated from HTTP and rendering. Functions accept plain values, return
+   data, and raise `ValueError` on invalid input.
+2. Import it in `flask_app.py`, add the page route(s), and add an API route
+   that reads the request, converts inputs (`safe_float`/`safe_int`), calls the
+   calculation and converts the result to JSON inside a `try` block ending
+   with `except Exception as e: return api_error_response(e)`.
+3. Add a template in `src/templates/`. Use the API route for computing in the
+   browser; independent formatting may stay in JavaScript, but do not split
+   calculation logic into two implementations.
+4. Add the tool to both the Czech and the English home page, with localized
+   labels.
+5. Test the calculation module separately and verify the page, API responses,
+   invalid inputs and language variants through `app.test_client()`.
 
-Základní pravidlo: validace v prohlížeči zlepšuje použitelnost, ale není náhradou serverové validace. API musí zkontrolovat příchozí data i v případě, že je formulář kontroluje už před odesláním.
+Ground rule: browser-side validation improves usability but does not replace
+server-side validation. The API must validate incoming data even if the form
+already checks it.
 
-## 7. Příklad: změna popisku v kalkulaci kuželu
+## 7. Example: changing a label in the taper calculator
 
-Chcete-li změnit text uživatelského popisku „Délka kužele l (mm)“, změňte lokalizační slovník v `src/gui_deleni_web.py`:
+To change the user-facing label "Délka kužele l (mm)", edit the localization
+dictionary in `src/flask_app.py`:
 
 ```python
 _TAPER_LABELS = {
     "cs": {
         "taper_length": "Délka kužele l (mm)",
-        # ostatní české popisky
+        # other Czech labels
     },
     "en": {
         "taper_length": "Taper length l (mm)",
-        # ostatní anglické popisky
+        # other English labels
     },
 }
 ```
 
-Šablona `src/templates/tapers.html` zobrazuje tuto hodnotu přes `{{ labels.taper_length }}` u vstupního pole. Zpravidla tedy stačí upravit text ve správném jazyce v `_TAPER_LABELS`; do šablony ani výpočtu v `src/tapers.py` není třeba zasahovat.
+Template `src/templates/tapers.html` renders it via `{{ labels.taper_length }}`
+at the input field. Usually it suffices to adjust the text in the correct
+language in `_TAPER_LABELS`; neither the template nor `src/tapers.py` needs to
+change.
 
-Pokud měníte popisek, který se skládá přímo v HTML nebo JavaScriptu, upravte příslušné místo v `tapers.html`. Jestliže se mění význam či samotný výpočet, upravte backend v `tapers.py` a návaznou Flask routu v `flask_app.py` podle změny vstupů nebo výstupů. Po změně ověřte obě jazykové varianty a spusťte `tests/testTapers.py`.
+If the label is composed directly in HTML or JavaScript, edit the respective
+place in `tapers.html`. If the meaning or the calculation itself changes, adapt
+the backend in `tapers.py` and the Flask route accordingly. Verify both language
+variants and run `tests/testTapers.py` afterwards.
 
-## 8. Spuštění a testování
+## 8. Running and testing
 
-- Webové GUI v Dockeru se spouští příkazem `make web`; Makefile nejprve aktualizuje DaPTools a potom kontejner. Stránka je dostupná na `http://localhost:5000`.
-- Výchozí příkaz kontejneru je `python src/flask_app.py`; Flask server poslouchá na portu `5000`.
-- Testy jsou v `tests/`. Pro test Flask rout používejte testovací klient Flasku namísto závislosti na běžícím serveru.
-- `make test` nejprve sestaví aktuální Docker image a poté v něm spustí `pytest`. Dockerfile instaluje hlavní i vývojové závislosti pomocí `poetry install --with dev`, takže image obsahuje i test runner.
-- Pro rychlý lokální běh lze použít `python -m pytest tests/` ve výše uvedeném prostředí.
+- Production web GUI in Docker: `docker compose up -d --build`; the app runs
+  under Gunicorn on port 5000. `make web` no longer exists — use Compose.
+- Development server: `docker compose -f docker-compose.dev.yml up strojarina-dev`
+  (repository bind-mounted, `FLASK_DEBUG=1`), or locally
+  `FLASK_DEBUG=1 python src/flask_app.py`.
+- Debug mode is controlled exclusively by the `FLASK_DEBUG` environment
+  variable — never hard-code it.
+- Tests live in `tests/` (106 tests). Prefer the Flask test client over a
+  running server when testing routes.
+- In a container:
+  `docker compose -f docker-compose.dev.yml run --rm strojarina-tests`
+  installs pytest on the fly and runs the suite. The production image contains
+  neither pytest nor Poetry — dev tooling belongs to the dev compose file only.
 
-Příklady volání API z terminálu:
+API calls from a terminal:
 
 ```bash
 curl -X POST http://localhost:5000/api/tapers/calculate \
