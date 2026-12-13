@@ -9,7 +9,7 @@ WORKDIR /app
 
 # Pin the DaPTools wheel version explicitly - upgrade by bumping this ARG
 # and committing the matching wheel into ./wheels (no globs, no silent bumps).
-ARG DAPTOOLS_VERSION=1.2.0
+ARG DAPTOOLS_VERSION=1.2.1
 
 # Production dependencies + DaPTools from the versioned local wheel.
 # openpyxl (dependency of daptools) is resolved from PyPI automatically.
