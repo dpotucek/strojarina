@@ -128,7 +128,7 @@ it is never hard-coded.
 The Dockerfile installs exactly one wheel, pinned by version:
 
 ```dockerfile
-ARG DAPTOOLS_VERSION=1.2.0
+ARG DAPTOOLS_VERSION=1.2.1
 COPY wheels/daptools-${DAPTOOLS_VERSION}-py3-none-any.whl /tmp/
 ```
 
