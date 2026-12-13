@@ -162,6 +162,3 @@ cython_debug/
 #.idea/
 .idea/
 
-# DaPTools wheels must be tracked: CI and Docker builds need them
-!wheels/
-!wheels/**

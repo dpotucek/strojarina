@@ -6,4 +6,3 @@ services:
     build:
       context: .
       args:
-        DAPTOOLS_VERSION: "1.2.1"

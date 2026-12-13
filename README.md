@@ -104,7 +104,7 @@ docker compose -f docker-compose.dev.yml run --rm strojarina-tests
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements-docker.txt wheels/daptools-*.whl pytest
+.venv/bin/pip install -r requirements-dev.txt -r requirements-docker.txt
 .venv/bin/python -m pytest tests -q          # 106 tests
 FLASK_DEBUG=1 .venv/bin/python src/flask_app.py   # dev server on :5000
 ```
@@ -117,31 +117,25 @@ it is never hard-coded.
 - **Python 3.9+** (production image: Python 3.12-slim)
 - **Flask 2.3.3** and **Gunicorn 23.0.0** - pinned in [`requirements-docker.txt`](requirements-docker.txt),
   which is the master source for the container build
-- **[DaPTools](../DaPTools)** - personal Python utility library, installed inside the
-  image from a versioned wheel in `wheels/` (see below)
-- **Poetry** - used only to build the DaPTools wheel in the sibling project; it is
-  not needed to run or develop strojarina itself
+- **[DaPTools](https://pypi.org/project/daptools/) 1.2.1** - personal Python utility
+  library ([source](../DaPTools)), installed from PyPI and pinned alongside the other
+  dependencies in [`requirements-docker.txt`](requirements-docker.txt)
 - **requests** - optional, for the API client examples in `src/apiExample.py`
 
-### DaPTools wheel pinning
+### DaPTools version pinning
 
-The Dockerfile installs exactly one wheel, pinned by version:
+DaPTools is published to [PyPI](https://pypi.org/project/daptools/) from its own
+repository (tag push `vX.Y.Z` → GitHub Actions → Trusted Publishing) and pinned
+explicitly in the requirements files:
 
-```dockerfile
-ARG DAPTOOLS_VERSION=1.2.1
-COPY wheels/daptools-${DAPTOOLS_VERSION}-py3-none-any.whl /tmp/
+```txt
+daptools==1.2.1
 ```
 
-No globs: the build fails loudly if the wheel is missing, and there are no silent
-upgrades. To update DaPTools:
-
-```bash
-make update-daptools   # builds the wheel, copies it to ./wheels, rebuilds the image
-```
-
-If the version changed, also bump `ARG DAPTOOLS_VERSION` in the Dockerfile —
-the Makefile reminds you. `make build-deps` only refreshes the wheel without
-rebuilding.
+To update DaPTools: bump the version in `requirements-docker.txt`,
+`requirements-dev.txt`, commit and push — CI installs the new pin, builds and
+pushes the image, and Watchtower deploys it to the NAS. No local wheel builds
+are involved.
 
 ## Project Structure
 
@@ -161,12 +155,11 @@ strojarina/
 │   └── templates/, static/   # Web GUI assets
 ├── tests/                    # 106 unit tests (pytest or unittest)
 ├── data/                     # Thread database files (e.g. FINDTHRD.DAT)
-├── wheels/                   # Versioned DaPTools wheel
 ├── docker-compose.yml        # Production deployment
 ├── docker-compose.dev.yml    # Dev + test containers
 ├── Dockerfile                # Production image (non-root, gunicorn)
 ├── requirements-docker.txt   # Pinned production dependencies
-├── Makefile                  # DaPTools wheel management
+├── Makefile                  # dev-install / tests / lint shortcuts
 └── pyproject.toml            # Optional Poetry config (local dev only)
 ```
 

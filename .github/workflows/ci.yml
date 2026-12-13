@@ -20,21 +20,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify exactly one daptools wheel is present
-        run: |
-          count=$(ls wheels/daptools-*.whl 2>/dev/null | wc -l)
-          if [ "$count" -ne 1 ]; then
-            echo "::error::Expected exactly 1 daptools wheel in wheels/, found $count"
-            ls -la wheels/
-            exit 1
-          fi
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
           pip install -r requirements-docker.txt
-          pip install wheels/daptools-*.whl
 
       - name: Lint (ruff)
         run: ruff check src/ tests/

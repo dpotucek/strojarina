@@ -75,12 +75,12 @@ Template `src/templates/redeni.html` posts to `/api/redeni/dilution` or
 `daptools.redeni` function and builds the response. The module itself contains
 only calculations and domain validation.
 
-DaPTools is installed into this project from a wheel in `wheels/`. The
-Dockerfile installs the wheel during the image build, pinned via
-`ARG DAPTOOLS_VERSION` — no version globs. `make update-daptools` builds the
-wheel in the sibling project `../DaPTools`, copies it into `wheels/` (removing
-older ones) and rebuilds the image; if the version changed, bump
-`ARG DAPTOOLS_VERSION` in the Dockerfile accordingly.
+DaPTools is installed from [PyPI](https://pypi.org/project/daptools/) and
+pinned in `requirements-docker.txt` / `requirements-dev.txt`; the image build
+installs it like any other dependency. To upgrade, bump the version in the
+requirements files, commit and push — the publish pipeline lives in the
+sibling project `../DaPTools` (tag push `vX.Y.Z` → PyPI via Trusted
+Publishing).
 
 ## 5. Routes and code layout
 
