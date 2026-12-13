@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for knurling module.
 
 import unittest
 from knurling import count_knurling_american, count_crest_num4_dia
-
 
 class TestKnurling(unittest.TestCase):
 
@@ -82,7 +78,6 @@ class TestKnurling(unittest.TestCase):
         self.assertEqual(pocetVrypu, 39)
         self.assertAlmostEqual(potrebnyObvod, 46.8, places=1)
         self.assertAlmostEqual(idealniObvod, 14.90, places=1)
-
 
 if __name__ == '__main__':
     unittest.main()

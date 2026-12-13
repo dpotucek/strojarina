@@ -1,13 +1,7 @@
-import os
-import sys
 import unittest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../DaPTools/src"))
 
 from flask_app import app
 from hardness_conversion import convert_hardness
-
 
 class TestHardnessConversion(unittest.TestCase):
     def setUp(self):
@@ -59,7 +53,6 @@ class TestHardnessConversion(unittest.TestCase):
             self.assertNotIn("nekovových materiálů", page)
             self.assertIn("HRC", page)
             self.assertIn("N/A", page)
-
 
 if __name__ == "__main__":
     unittest.main()

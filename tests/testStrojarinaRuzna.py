@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for strojarinaRuzna module.
 
 import unittest
 from strojarinaRuzna import sine_bar_radius, revolver_regular, variable_revolver
-
 
 class TestStrojarinaRuzna(unittest.TestCase):
 
@@ -109,7 +105,6 @@ class TestStrojarinaRuzna(unittest.TestCase):
         r, rr = variable_revolver(holes, 7, 5)
         self.assertAlmostEqual(r, 15.28, places=1)
         self.assertAlmostEqual(rr, 54.56, places=1)
-
 
 if __name__ == '__main__':
     unittest.main()

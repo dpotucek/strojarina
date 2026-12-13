@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for findThread module.
 
 import unittest
 from findThread import Thread
-
 
 class TestFindThread(unittest.TestCase):
 
@@ -141,7 +137,6 @@ class TestFindThread(unittest.TestCase):
         
         inch_thread_1_2 = Thread("1/2-13", 0.5, 12.7, 13, 1.954, "N/A", "N/A", "N/A", "N/A")
         self.assertFalse(inch_thread_1_2.is_metric())
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -9,9 +9,6 @@ Created on 01/06/2017, 09:26
 @author: David Potucek
 """
 
-import sys
-import os
-sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
 import daptools.mathPhys as mathPhys
 import daptools.myTools as myTools
 

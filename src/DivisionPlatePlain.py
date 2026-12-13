@@ -21,9 +21,6 @@ def calculate_disks_radius(div, diam):
 
 
 if __name__ == "__main__":
-    import sys
-    import os
-    sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
     from daptools.myTools import num_usr_in
     divisions = 14
     diameter = 112

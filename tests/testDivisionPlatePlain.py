@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for DivisionPlatePlain module.
 
 import unittest
 from DivisionPlatePlain import calculate_disks_radius
-
 
 class TestDivisionPlatePlain(unittest.TestCase):
 
@@ -51,7 +47,6 @@ class TestDivisionPlatePlain(unittest.TestCase):
         # Use case 9: Very many divisions, small diameter
         result = calculate_disks_radius(24, 40)
         self.assertAlmostEqual(result, 3.002, places=2)
-
 
 if __name__ == '__main__':
     unittest.main()

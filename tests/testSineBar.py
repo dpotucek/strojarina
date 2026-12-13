@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for sineBar module.
 
 import unittest
 from sineBar import calculate_link_sine_bar, calculate_contact_sine_bar
-
 
 class TestSineBar(unittest.TestCase):
 
@@ -71,7 +67,6 @@ class TestSineBar(unittest.TestCase):
         # Use case 6: Very small angle - 0.5°, 0.25" cylinder
         result = calculate_contact_sine_bar(0.5, 0.25)
         self.assertAlmostEqual(result, 0.2478, places=3)
-
 
 if __name__ == '__main__':
     unittest.main()

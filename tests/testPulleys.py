@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for pulleys module.
 
 import unittest
 from pulleys import calculate2_pulleys, find_driven_diameter
-
 
 class TestPulleys(unittest.TestCase):
 
@@ -69,7 +65,6 @@ class TestPulleys(unittest.TestCase):
         # Use case 6: Speed increase (overdrive)
         result = find_driven_diameter(1000, 2000, 5)
         self.assertAlmostEqual(result, 2.5, places=1)
-
 
 if __name__ == '__main__':
     unittest.main()

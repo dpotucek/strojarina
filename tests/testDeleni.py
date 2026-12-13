@@ -5,11 +5,7 @@ Unit tests for deleni module.
 """
 
 import unittest
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../src'))
 from deleni import DeliciHlava, prozkoumej_deleni, vypocti_pocet_der
-
 
 class TestDeleni(unittest.TestCase):
 
@@ -93,7 +89,6 @@ class TestDeleni(unittest.TestCase):
         self.assertEqual(vypocti_pocet_der(24, 40), 3)
         self.assertEqual(vypocti_pocet_der(30, 40), 3)
         self.assertEqual(vypocti_pocet_der(60, 40), 3)
-
 
 if __name__ == '__main__':
     unittest.main()

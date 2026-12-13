@@ -8,21 +8,8 @@ Project: strojarina
 
 import unittest
 import math
-import sys
-import os
 
-# Get absolute path to src directory
-test_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(test_dir)
-src_dir = os.path.join(project_root, 'src')
-
-# Add src directory to Python path
-if src_dir not in sys.path:
-    sys.path.insert(0, src_dir)
-
-# Import triangles module
 from triangles import RightTriangle, CommonTriangle
-
 
 class TestRightTriangle(unittest.TestCase):
     """Test cases for RightTriangle class."""
@@ -254,7 +241,6 @@ class TestRightTriangle(unittest.TestCase):
         triangle3 = RightTriangle(c=5, a=3)  # c=5, a=3 -> b=4
         self.assertAlmostEqual(triangle3.b, 4.0, places=10)
 
-
     def test_mathematical_limits(self):
         """Test mathematical edge cases and limits."""
         
@@ -269,7 +255,6 @@ class TestRightTriangle(unittest.TestCase):
         # Test extreme aspect ratios
         triangle = RightTriangle(a=0.001, b=1000)  # Very thin triangle
         self.assertTrue(triangle.verify_mollweide())
-
 
 class TestCommonTriangle(unittest.TestCase):
     """Test cases for CommonTriangle class."""
@@ -450,7 +435,6 @@ class TestCommonTriangle(unittest.TestCase):
         triangle = CommonTriangle(a=10, b=10, c=2)
         self.assertTrue(triangle.verify_mollweide())
 
-
 class TestTrianglePerformance(unittest.TestCase):
     """Performance and stress tests for triangle classes."""
     
@@ -475,7 +459,6 @@ class TestTrianglePerformance(unittest.TestCase):
         triangle = RightTriangle(angle_A=45, c=math.sqrt(2))
         self.assertAlmostEqual(triangle.a, 1.0, places=6)
         self.assertAlmostEqual(triangle.b, 1.0, places=6)
-
 
 class TestTriangleEdgeCases(unittest.TestCase):
     """Test edge cases and boundary conditions."""
@@ -585,7 +568,6 @@ class TestTriangleEdgeCases(unittest.TestCase):
         
         self.assertAlmostEqual(area_direct, area_from_height, places=1)
 
-
 class TestTriangleIntegration(unittest.TestCase):
     """Integration tests combining multiple features."""
     
@@ -619,7 +601,6 @@ class TestTriangleIntegration(unittest.TestCase):
             self.assertGreater(heights['h_a'], 0)
             self.assertGreater(heights['h_b'], 0)
             self.assertGreater(heights['h_c'], 0)
-
 
 if __name__ == '__main__':
     unittest.main()

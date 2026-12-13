@@ -1,12 +1,6 @@
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../DaPTools/src"))
-
 from flask_app import app
-
 
 class TestDifferentialThreadWeb(unittest.TestCase):
     def setUp(self):
@@ -23,7 +17,6 @@ class TestDifferentialThreadWeb(unittest.TestCase):
         response = self.client.get("/static/data/DifferentialThread.png")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.mimetype, "image/png")
-
 
 if __name__ == "__main__":
     unittest.main()

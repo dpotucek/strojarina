@@ -1,13 +1,7 @@
-import os
-import sys
 import unittest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../DaPTools/src"))
 
 from dilution_tables import DILUTION_WATER_TABLE, MIXING_COMPONENTS_TABLE
 from flask_app import app
-
 
 class TestDilutionTables(unittest.TestCase):
     def setUp(self):
@@ -40,7 +34,6 @@ class TestDilutionTables(unittest.TestCase):
                 self.assertIn("160 + 40", page)
                 self.assertGreater(page.index(first_heading), page.index('id="mixingResult"'))
                 self.assertEqual(page.count("<table>"), 2)
-
 
 if __name__ == "__main__":
     unittest.main()

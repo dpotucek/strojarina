@@ -71,14 +71,16 @@ def variable_revolver(holes, spacing, wall):
     maxPrumer = 0
     for dira in holes:
         soucet = soucet + dira  # soucet prumeru der
-        if dira > maxPrumer: maxPrumer = dira  # nalezeni max prumeru
+        if dira > maxPrumer:
+            maxPrumer = dira  # nalezeni max prumeru
     r = ((len(holes) * spacing) + soucet) / (2 * math.pi)  # polomer kruznice pro stredy
     rr = 2 * (r + (maxPrumer / 2) + wall)  # prumer materialu
     return (r, rr)
 
 
 if __name__ == '__main__':
-    if __SINE_BAR: print(sine_bar_radius(__DELKA, __R1, 10))
+    if __SINE_BAR:
+        print(sine_bar_radius(__DELKA, __R1, 10))
 
     if __REVOLVER:
         import math as m
@@ -104,9 +106,6 @@ if __name__ == '__main__':
 
     if __DALLOW:
         import math
-        import sys
-        import os
-        sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
         import daptools.myTools as myTools
         import daptools.mathPhys as mfz
         """ Vypocte hloubku hrotu vrtaku na zaklade prumeru vrtaku a vrcholoveho uhlu."""

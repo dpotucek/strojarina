@@ -457,12 +457,18 @@ class CommonTriangle(BaseTriangle):
         angle_index = [i for i, a in enumerate(angles) if a is not None][0]
         
         # Assign known values
-        if a is not None: self.a = a
-        if b is not None: self.b = b
-        if c is not None: self.c = c
-        if angle_A is not None: self.angle_A = angle_A
-        if angle_B is not None: self.angle_B = angle_B
-        if angle_C is not None: self.angle_C = angle_C
+        if a is not None:
+            self.a = a
+        if b is not None:
+            self.b = b
+        if c is not None:
+            self.c = c
+        if angle_A is not None:
+            self.angle_A = angle_A
+        if angle_B is not None:
+            self.angle_B = angle_B
+        if angle_C is not None:
+            self.angle_C = angle_C
         
         # Use law of cosines to find missing side
         if angle_index in side_indices:
@@ -486,18 +492,27 @@ class CommonTriangle(BaseTriangle):
         missing_angle = 180 - sum(known_angles)
         
         # Assign known values
-        if a is not None: self.a = a
-        if b is not None: self.b = b
-        if c is not None: self.c = c
-        if angle_A is not None: self.angle_A = angle_A
-        if angle_B is not None: self.angle_B = angle_B
-        if angle_C is not None: self.angle_C = angle_C
+        if a is not None:
+            self.a = a
+        if b is not None:
+            self.b = b
+        if c is not None:
+            self.c = c
+        if angle_A is not None:
+            self.angle_A = angle_A
+        if angle_B is not None:
+            self.angle_B = angle_B
+        if angle_C is not None:
+            self.angle_C = angle_C
         
         # Assign missing angle
         missing_angle_index = [i for i in range(3) if i not in angle_indices][0]
-        if missing_angle_index == 0: self.angle_A = missing_angle
-        elif missing_angle_index == 1: self.angle_B = missing_angle
-        else: self.angle_C = missing_angle
+        if missing_angle_index == 0:
+            self.angle_A = missing_angle
+        elif missing_angle_index == 1:
+            self.angle_B = missing_angle
+        else:
+            self.angle_C = missing_angle
         
         # Use law of sines to find missing sides
         known_side = sides[side_index]
@@ -506,9 +521,12 @@ class CommonTriangle(BaseTriangle):
         # Law of sines: a/sin(A) = b/sin(B) = c/sin(C)
         ratio = known_side / math.sin(math.radians(known_angle))
         
-        if self.a is None: self.a = ratio * math.sin(math.radians(self.angle_A))
-        if self.b is None: self.b = ratio * math.sin(math.radians(self.angle_B))
-        if self.c is None: self.c = ratio * math.sin(math.radians(self.angle_C))
+        if self.a is None:
+            self.a = ratio * math.sin(math.radians(self.angle_A))
+        if self.b is None:
+            self.b = ratio * math.sin(math.radians(self.angle_B))
+        if self.c is None:
+            self.c = ratio * math.sin(math.radians(self.angle_C))
     
     def _solve_with_law_of_cosines(self, side_indices, angle_index):
         """Solve using law of cosines when angle is opposite to one known side."""

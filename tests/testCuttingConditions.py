@@ -1,11 +1,6 @@
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
-
 from flask_app import app
-
 
 class TestCuttingConditions(unittest.TestCase):
     def setUp(self):
@@ -74,7 +69,6 @@ class TestCuttingConditions(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 400)
         self.assertFalse(response.get_json()["success"])
-
 
 if __name__ == "__main__":
     unittest.main()

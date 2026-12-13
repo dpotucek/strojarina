@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for differentialThread module.
 
 import unittest
 from differentialThread import DifferentialThread, calculate_diff_thread, parse_data, vyzkousej_kombinace
-
 
 class TestDifferentialThread(unittest.TestCase):
 
@@ -174,7 +170,6 @@ class TestDifferentialThread(unittest.TestCase):
         result = vyzkousej_kombinace(5.2, tpi, mm, 'mm')
         self.assertEqual(len(result), 3)
         self.assertAlmostEqual(result[2], 5.0, places=1)
-
 
 if __name__ == '__main__':
     unittest.main()

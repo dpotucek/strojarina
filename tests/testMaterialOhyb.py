@@ -5,13 +5,8 @@ Unit tests for materialOhyb module.
 """
 
 import unittest
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
-sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
 import daptools.mathPhys as mathPhys
 import daptools.myTools as myTools
-
 
 class MaterialOhyb:
     """Trida pro vypocet materialu na ohyb."""
@@ -40,7 +35,6 @@ class MaterialOhyb:
         return (myTools.convert_in_2_mm(lvnejsi), 
                 myTools.convert_in_2_mm(lvnitrni), 
                 myTools.convert_in_2_mm(pridavek))
-
 
 class TestMaterialOhyb(unittest.TestCase):
 
@@ -122,7 +116,6 @@ class TestMaterialOhyb(unittest.TestCase):
         self.assertAlmostEqual(vnejs, 106.81, places=1)
         self.assertAlmostEqual(vnitrek, 104.72, places=1)
         self.assertAlmostEqual(material, 105.77, places=1)
-
 
 if __name__ == '__main__':
     unittest.main()

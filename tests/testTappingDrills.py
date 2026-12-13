@@ -1,19 +1,14 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
-
 # -*- coding: utf-8 -*-
 """
 Unit tests for tappingDrills module.
 """
 
 import unittest
-import tempfile
 import os
+import tempfile
 from tappingDrills import TappingDrills, MetricThread
 from findThread import Thread
-
 
 class TestTappingDrills(unittest.TestCase):
 
@@ -177,7 +172,6 @@ class TestTappingDrills(unittest.TestCase):
         # Use case 6: Negative strength (should fail)
         with self.assertRaises(ValueError):
             self.metric_thread.getDrill(-10)
-
 
 if __name__ == '__main__':
     unittest.main()

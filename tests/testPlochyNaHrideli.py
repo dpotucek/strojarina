@@ -1,7 +1,4 @@
 #!/usr/bin/python
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 # -*- coding: utf-8 -*-
 """
@@ -10,7 +7,6 @@ Unit tests for plochyNaHrideli module.
 
 import unittest
 from plochyNaHrideli import PlochyNaHrideli, hloubka_plosky, hloubka_ctverce
-
 
 class TestPlochyNaHrideli(unittest.TestCase):
 
@@ -116,7 +112,6 @@ class TestPlochyNaHrideli(unittest.TestCase):
         # Use case 6: Large 60mm shaft
         result = hloubka_ctverce(60)
         self.assertEqual(result, 7.5)
-
 
 if __name__ == '__main__':
     unittest.main()

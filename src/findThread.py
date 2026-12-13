@@ -7,6 +7,9 @@ Created on Oct 29, 2016
 """
 
 import os
+
+from daptools.myTools import contains as _contains
+
 __FILE__ = os.path.join(os.path.dirname(__file__), '../data/FINDTHRD.DAT')
 
 class Thread():
@@ -29,13 +32,11 @@ class Thread():
 
     def get_pitch(self, mm = True):
         """returns pitch of the thread, default in mm."""
-        if mm: return self.pitchMM
-        else: return self.pitchTPI
+        return self.pitchMM if mm else self.pitchTPI
 
     def get_diameter(self, mm = True):
         """returns major diameter of the thread, default in mm."""
-        if mm: return self.diaMM
-        else: return self.diaInch
+        return self.diaMM if mm else self.diaInch
 
     def get_param_all(self):
         """Returns all the parameters of the thread in touple.
@@ -49,86 +50,52 @@ class Thread():
         :param cislo: number to compare thread with
         :return: True or False
         """
-        if self.diaInch == cislo:
-            return True
-        elif self.diaMM == cislo:
-            return True
-        elif self.pitchMM == cislo:
-            return True
-        elif self.pitchTPI == cislo:
-            return True
-        else:
-            return False
+        return cislo in (self.diaInch, self.diaMM, self.pitchMM, self.pitchTPI)
 
     def fits_major_diameter(self, cislo):
         """Returns True iff major diameter (mm or in) fits given dimension.
         :param cislo: number to compare thread with
         :return: True or False
         """
-        if self.diaMM == cislo:
-            return True
-        elif self.diaInch == cislo:
-            return True
-        else:
-            return False
+        return cislo in (self.diaMM, self.diaInch)
 
     def fits_pitch(self, cislo):
         """ Returns True iff pitch (mm or in) fits given dimension.
         :param cislo: number to compare thread with
         :return: True or False
         """
-        if self.pitchMM == cislo:
-            return True
-        elif self.pitchTPI == cislo:
-            return True
-        else:
-            return False
+        return cislo in (self.pitchMM, self.pitchTPI)
 
     def fits_major_diameter_mm(self, cislo):
         """Returns True iff true diameter in mm fits given dimension.
         :param cislo: number to compare thread with
         :return: True or False"""
-        if self.diaMM == cislo:
-            return True
-        else:
-            return False
+        return self.diaMM == cislo
 
     def fits_major_diameter_in(self, cislo):
         """Returns True iff true diameter in in fits given dimension.
         :param cislo: number to compare thread with
         :return: True or False
         """
-        if self.diaInch == cislo:
-            return True
-        else:
-            return False
+        return self.diaInch == cislo
 
     def fits_pitch_mm(self, cislo):
         """Returns True iff pitch in mm fits given dimension.
         :param cislo:
         :return: True/False
         """
-        if self.pitchMM == cislo:
-            return True
-        else:
-            return False
+        return self.pitchMM == cislo
 
     def fits_pitch_tpi(self, cislo):
         """Returns True iff pitch in TPI fits given dimension.
         :param cislo:
         :return: True/False
         """
-        if self.pitchTPI == cislo:
-            return True
-        else:
-            return False
+        return self.pitchTPI == cislo
 
     def is_metric(self):
         """Returns true if thread is metric."""
-        if self.name[0] == 'M':
-            return True
-        else:
-            return False
+        return self.name[0] == 'M'
 
 
     def __str__(self):
@@ -174,7 +141,8 @@ class ThreadPool:
         threads, data = self.open_data_file()  # v threads jsou jmena zavitu, v data jsou data zavitu
         seznam = []
         for t in data:
-            if t == '\n': continue
+            if t == '\n':
+                continue
             thread = self.extract_thread(t)
             seznam.append(thread)  # naplneny list threadu
         return tuple(seznam), threads
@@ -191,8 +159,8 @@ class ThreadPool:
                 if (counter > 27) and (counter < 36):
                     pass
                 if counter >= 32 and not line.startswith("ENDOFDATA"):
-                    if line.startswith(';'): pass
-                    else: dataLines.append(line)
+                    if not line.startswith(';'):
+                        dataLines.append(line)
                 if line.startswith("ENDOFDATA"):
                     break
                 counter += 1
@@ -210,13 +178,9 @@ class ThreadPool:
         din = t[59:66]              # depth [in]
         dmmd = t[67:72]             # depth [mm]
 
-        # korekce kvuli moznym chybejicim cislum
-        if di.isspace() or di == '': di = 'N/A'     # metricke zavity nemaji inch diam
-        if ptp.isspace() or ptp == '': ptp = 'N/A'     # metricke zavity nemaji TPI pitch
-        if cd.isspace() or cd == '': cd = 'N/A'
-        if cmm.isspace() or cmm == '': cmm = 'N/A'
-        if din.isspace() or din == '': din = 'N/A'
-        if dmmd.isspace() or dmmd == '': dmmd = 'N/A'
+        # korekce kvuli moznym chybejicim cislum - metricke zavity nemaji inch diam a TPI pitch
+        fields = [di, ptp, cd, cmm, din, dmmd]
+        di, ptp, cd, cmm, din, dmmd = ('N/A' if f.isspace() or f == '' else f for f in fields)
         if (di == 'N/A'):               # metric thread
             return Thread(n, di, float(dmm), ptp, float(pmm), cd, cmm, din, dmmd)
         else:                           # all other threads
@@ -228,20 +192,13 @@ class ThreadPool:
 
     def list_metric_threads(self):
         """Vrati metricke zavity v tuple."""
-        import sys
-        import os
-        sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
-        from daptools.myTools import contains as contain
         metric = []
         for t in self.threadBin:
-            if t.is_metric() and not contain(t.name, 'HOLTZ'):   # vyhazuji jine nez metricke a Holtzapfels zavity
+            if t.is_metric() and not _contains(t.name, 'HOLTZ'):   # vyhazuji jine nez metricke a Holtzapfels zavity
                 metric.append(t)
         return tuple(metric)
 
 def ui_inint():
-    import sys
-    import os
-    sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
     import daptools.myTools as myTools
     unit = 'N/A'
     kriterium = 'N/A'
@@ -285,9 +242,6 @@ if __name__ == "__main__":
             print(v.name)
     else:
         print("None found!")
-    import sys
-    import os
-    sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
     from daptools.myTools import str_enum_usr_in as userInput
     vypis = userInput('would you like to display list of thread descriptions? \nIf so, input y, otherwise anything else:\n',
                       ('y', '?'), 'n')

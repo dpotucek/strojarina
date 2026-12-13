@@ -9,6 +9,8 @@ viz https://en.wikipedia.org/wiki/Differential_screw
 @author: David Potucek
 """
 
+import sys
+
 
 class DifferentialThread:
     """Trida pro vypocty diferencialnich zavitu."""
@@ -94,9 +96,6 @@ def vyzkousej_kombinace(cislo, tpi, mm, units='mm'):
 
 
 if __name__ == "__main__":
-    import sys
-    import os
-    sys.path.append(os.path.join(os.path.dirname(__file__), '../DaPTools/src'))
     from daptools.myTools import read_data_file
     
     dt = DifferentialThread()

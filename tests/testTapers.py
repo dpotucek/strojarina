@@ -1,12 +1,7 @@
-import os
-import sys
 import unittest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 from flask_app import app
 from tapers import ISO_TAPERS, MORSE_TAPERS, angle_to_ratio, calculate_taper, ratio_to_angle
-
 
 class TestTaperCalculations(unittest.TestCase):
     def setUp(self):
@@ -94,7 +89,6 @@ class TestTaperCalculations(unittest.TestCase):
             angle_to_ratio(180)
         with self.assertRaises(ValueError):
             calculate_taper(20, 20, 10, 50)
-
 
 if __name__ == "__main__":
     unittest.main()
