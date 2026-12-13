@@ -148,7 +148,8 @@ rebuilding.
 ```
 strojarina/
 ├── src/                      # Application source code
-│   ├── flask_app.py          # Flask server: pages + REST API
+│   ├── app/                  # Flask blueprints: pages table + API per domain
+│   ├── flask_app.py          # compatibility entrypoint (create_app)
 │   ├── deleni.py             # Division head calculations
 │   ├── differentialThread.py # Differential threading
 │   ├── DivisionPlatePlain.py # Division plate calculations

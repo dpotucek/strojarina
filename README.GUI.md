@@ -10,7 +10,7 @@ and no separate calculation service.
 | Layer | Where | Responsibility |
 | --- | --- | --- |
 | GUI | `src/templates/*.html`, `src/static/` | Render forms, tables and results; language variants; user interaction; call the API via `fetch`. Some simple or older tools compute part of the results directly in JavaScript. |
-| Glue layer | `src/flask_app.py` | Flask app and routes. Renders templates, reads form/JSON payloads, converts and validates inputs (`safe_float`/`safe_int`), calls calculations, returns HTML or JSON. |
+| Glue layer | `src/app/` package (`flask_app.py` is the compatibility entrypoint) | Flask blueprints per feature domain. Page routes are registered from the `PAGES` table in `src/app/pages.py`; API routes live in `src/app/api/<domain>.py`. Reads form/JSON payloads, converts and validates inputs (`safe_float`/`safe_int` in `app/common.py`), calls calculations, returns HTML or JSON. |
 | Calculation backend | modules in `src/*.py`, `DaPTools` library | Calculation logic and domain data. Modules know nothing about web forms or HTTP: they accept plain values and return results. |
 
 Flask is the intermediary between GUI and calculations: templates never call
@@ -37,7 +37,7 @@ part of the logic in the browser. Always check the specific template and route.
 Error handling is unified: `ValueError`/`TypeError`/`ZeroDivisionError` from
 parsing or calculation map to HTTP 400 with
 `{"success": false, "error": "..."}` (helper `api_error_response` in
-`flask_app.py`). Any other exception is logged server-side with a traceback and
+`src/app/common.py`). Any other exception is logged server-side with a traceback and
 masked by a generic HTTP 500 message.
 
 Performance-relevant data is cached per process (`functools.lru_cache`): the
@@ -50,7 +50,7 @@ inputs instead of recomputing them on every request.
 
 - `src/templates/tapers.html` contains the form and JavaScript. It posts inputs
   to `/api/tapers/calculate`.
-- `calculate_taper_api()` in `src/flask_app.py` takes the JSON, converts the
+- `calculate_taper_api()` in `src/app/api/metrology.py` takes the JSON, converts the
   dimensions and calls the calculation function.
 - `calculate_taper()` in `src/tapers.py` performs the computation without
   knowing about Flask or HTML.
@@ -84,14 +84,17 @@ older ones) and rebuilds the image; if the version changed, bump
 
 ## 5. Routes and code layout
 
-- **Pages:** routes in `flask_app.py` returning `render_template(...)`. Czech
-  and English pages usually have distinct URLs and either two templates or one
-  template receiving localized labels, e.g. `/tapers` vs. `/en/tapers`,
-  `/cutting-conditions` vs. `/en/cutting-conditions`.
-- **Calculation API:** routes `/api/...` accept JSON and return results. Newer
-  tools have their own modules (`tapers.py`, `cutting_conditions.py`,
-  `hardness_conversion.py`); some older calculations live directly inside
-  `flask_app.py`.
+- **Pages:** registered from the `PAGES` table in `src/app/pages.py`, which
+  maps each calculator to its Czech/English URL pair, templates and context
+  factory — one handler serves both language variants. Czech and English pages
+  usually have distinct URLs and either two templates or one template receiving
+  localized labels, e.g. `/tapers` vs. `/en/tapers`, `/cutting-conditions` vs.
+  `/en/cutting-conditions`.
+- **Calculation API:** routes `/api/...` in `src/app/api/` grouped by domain
+  (`division.py`, `threads.py`, `machining.py`, `metrology.py`, `mechanics.py`,
+  `mixtures.py`). Tools with heavier logic have their own calculation modules
+  (`tapers.py`, `cutting_conditions.py`, `hardness_conversion.py`); some older
+  calculations still live directly in the API blueprint.
 - **Static assets and data:** `/static/data/<file>` serves files from `data/`
   (geometry images etc.); JavaScript lives in `src/static/`.
 - **Templates:** Jinja templates in `src/templates/`. Files ending in
@@ -107,10 +110,13 @@ explicitly.
 1. Put the calculation into a standalone module `src/<tool>.py` whenever it can
    be separated from HTTP and rendering. Functions accept plain values, return
    data, and raise `ValueError` on invalid input.
-2. Import it in `flask_app.py`, add the page route(s), and add an API route
-   that reads the request, converts inputs (`safe_float`/`safe_int`), calls the
-   calculation and converts the result to JSON inside a `try` block ending
-   with `except Exception as e: return api_error_response(e)`.
+2. Add the page row to the `PAGES` table in `src/app/pages.py` (Czech/English
+   URL pair, templates, optional context factory) and an API route in the
+   matching `src/app/api/<domain>.py` blueprint that reads the request,
+   converts inputs (`safe_float`/`safe_int`), calls the calculation and
+   converts the result to JSON inside a `try` block ending with
+   `except Exception as e: return api_error_response(e)`. For a brand-new
+   domain create a new blueprint and register it in `src/app/__init__.py`.
 3. Add a template in `src/templates/`. Use the API route for computing in the
    browser; independent formatting may stay in JavaScript, but do not split
    calculation logic into two implementations.
@@ -126,10 +132,10 @@ already checks it.
 ## 7. Example: changing a label in the taper calculator
 
 To change the user-facing label "Délka kužele l (mm)", edit the localization
-dictionary in `src/flask_app.py`:
+dictionary in `src/tapers.py`:
 
 ```python
-_TAPER_LABELS = {
+TAPER_LABELS = {
     "cs": {
         "taper_length": "Délka kužele l (mm)",
         # other Czech labels
@@ -143,8 +149,9 @@ _TAPER_LABELS = {
 
 Template `src/templates/tapers.html` renders it via `{{ labels.taper_length }}`
 at the input field. Usually it suffices to adjust the text in the correct
-language in `_TAPER_LABELS`; neither the template nor `src/tapers.py` needs to
-change.
+language in `TAPER_LABELS`; neither the template nor the calculation code needs
+to change. The cutting-conditions page labels live analogously in
+`CUTTING_LABELS` in `src/cutting_conditions.py`.
 
 If the label is composed directly in HTML or JavaScript, edit the respective
 place in `tapers.html`. If the meaning or the calculation itself changes, adapt

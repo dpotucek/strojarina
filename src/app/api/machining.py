@@ -1,0 +1,167 @@
+"""Machining endpoints: knurling, shaft surfaces, material bending, cutting conditions."""
+
+import math
+
+from flask import Blueprint, jsonify, request
+
+from app.common import api_error_response, safe_float, safe_int
+from knurling import count_crest_num4_dia
+from plochyNaHrideli import PlochyNaHrideli
+from cutting_conditions import (
+    DEFAULT_MACHINE_SPEEDS,
+    MATERIALS,
+    OPERATIONS,
+    TOOLS,
+    calculate_conditions,
+    get_recommendations,
+)
+
+
+bp = Blueprint('machining', __name__)
+
+
+@bp.route('/api/knurling', methods=['POST'])
+def calculate_knurling():
+    data = request.get_json(silent=True) or {}
+    try:
+        pitch = safe_float(data.get('pitch'), 'pitch')
+        diameter = safe_float(data.get('diameter'), 'diameter')
+        crest_count, required_circumference, ideal_diameter = count_crest_num4_dia(pitch, diameter)
+
+        result = {
+            'success': True,
+            'pitch': pitch,
+            'diameter': diameter,
+            'crest_count': crest_count,
+            'required_circumference': round(required_circumference, 3),
+            'ideal_diameter': round(ideal_diameter, 2),
+            'diameter_difference': round(ideal_diameter - diameter, 2)
+        }
+    except Exception as e:
+        return api_error_response(e)
+    return jsonify(result)
+
+
+@bp.route('/api/shaft-surfaces', methods=['POST'])
+def calculate_shaft_surfaces():
+    data = request.get_json(silent=True) or {}
+    try:
+        calculation_type = data.get('type')  # 'flat' or 'square'
+        diameter = safe_float(data.get('diameter'), 'diameter')
+        pnh = PlochyNaHrideli()
+
+        if calculation_type == 'square':
+            depth, edge_length = pnh.hloubka_ctverce(diameter)
+            result = {
+                'success': True,
+                'type': 'square',
+                'diameter': diameter,
+                'depth': round(depth, 2),
+                'edge_length': round(edge_length, 2)
+            }
+        elif calculation_type == 'square_custom':
+            edge_length = safe_float(data.get('edge_length'), 'edge_length')
+            depth = pnh.hloubka_ctverce_custom(diameter, edge_length)
+            result = {
+                'success': True,
+                'type': 'square_custom',
+                'diameter': diameter,
+                'edge_length': edge_length,
+                'depth': round(depth, 2)
+            }
+        else:  # flat surface
+            width = safe_float(data.get('width'), 'width')
+            depth = pnh.hloubka_plosky(diameter, width)
+            result = {
+                'success': True,
+                'type': 'flat',
+                'diameter': diameter,
+                'width': width,
+                'depth': round(depth, 2)
+            }
+    except Exception as e:
+        return api_error_response(e)
+    return jsonify(result)
+
+
+@bp.route('/api/material-bending', methods=['POST'])
+def calculate_material_bending():
+    data = request.get_json(silent=True) or {}
+    try:
+        thickness = safe_float(data.get('thickness'), 'thickness')  # mm
+        radius = safe_float(data.get('radius'), 'radius')        # mm
+        angle = safe_float(data.get('angle'), 'angle')          # degrees
+
+        # Convert to inches for calculation (as in original)
+        thickness_in = thickness / 25.4
+        radius_in = radius / 25.4
+
+        # Convert angle to radians
+        angle_rad = math.radians(angle)
+
+        # Calculate x factor based on radius/thickness ratio
+        x = 0.4 * thickness_in
+        if radius_in < (2 * thickness_in):
+            x = 0.3333 * thickness_in
+        if radius_in > (4 * thickness_in):
+            x = 0.5 * thickness_in
+
+        # Calculate lengths
+        material_length_in = angle_rad * (radius_in + x)
+        outer_length_in = angle_rad * (radius_in + thickness_in)
+        inner_length_in = angle_rad * radius_in
+
+        # Convert back to mm
+        material_length = material_length_in * 25.4
+        outer_length = outer_length_in * 25.4
+        inner_length = inner_length_in * 25.4
+
+        result = {
+            'success': True,
+            'thickness': thickness,
+            'radius': radius,
+            'angle': angle,
+            'material_length': round(material_length, 2),
+            'outer_length': round(outer_length, 2),
+            'inner_length': round(inner_length, 2)
+        }
+    except Exception as e:
+        return api_error_response(e)
+    return jsonify(result)
+
+
+@bp.route('/api/cutting-conditions/recommendations')
+def cutting_conditions_recommendations():
+    return jsonify({
+        "materials": MATERIALS,
+        "tools": TOOLS,
+        "operations": OPERATIONS,
+        "recommendations": get_recommendations(),
+    })
+
+
+@bp.route('/api/cutting-conditions/calculate', methods=['POST'])
+def calculate_cutting_conditions():
+    data = request.get_json(silent=True) or {}
+    try:
+        speed_values = data.get("machine_speeds", DEFAULT_MACHINE_SPEEDS)
+        if isinstance(speed_values, str):
+            speed_values = [safe_float(value.strip(), "machine_speeds")
+                            for value in speed_values.split(",") if value.strip()]
+        elif isinstance(speed_values, list):
+            speed_values = [safe_float(value, "machine_speeds") for value in speed_values]
+        else:
+            raise ValueError("Machine speeds must be a comma-separated string or a list")
+        result = calculate_conditions(
+            material=data.get("material"),
+            tool=data.get("tool"),
+            operation=data.get("operation"),
+            diameter=safe_float(data.get("diameter"), "diameter"),
+            cutting_speed=safe_float(data.get("cutting_speed"), "cutting_speed"),
+            feed=safe_float(data.get("feed"), "feed"),
+            machine_speeds=speed_values,
+            teeth=safe_int(data.get("teeth", 1), "teeth"),
+        )
+        return jsonify({"success": True, **result})
+    except (ValueError, TypeError) as error:
+        return jsonify({"success": False, "error": str(error)}), 400

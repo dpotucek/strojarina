@@ -90,3 +90,44 @@ def calculate_conditions(material, tool, operation, diameter, cutting_speed, fee
         "feed_rate": round(feed_rate, 1) if feed_rate is not None else None,
         "safe_machine_speeds": safe_speeds,
     }
+
+
+# UI labels per language for the cutting-conditions page.
+CUTTING_LABELS = {
+    "cs": {
+        "title": "Řezné podmínky",
+        "description": "Orientační doporučení řezné rychlosti a posuvu podle materiálu, nástroje a operace. Hodnoty upravte podle výrobce nástroje, tuhosti stroje a upnutí.",
+        "material": "Materiál obrobku", "tool": "Materiál nástroje", "operation": "Operace",
+        "diameter": "Průměr nástroje / obrobku (mm)", "cutting_speed": "Řezná rychlost Vc (m/min)",
+        "feed": "Posuv", "teeth": "Počet zubů frézy",
+        "machine_speeds": "Dostupné otáčky stroje (ot/min, oddělené čárkou)",
+        "calculate": "Vypočítat", "reference": "Tabulka doporučených rychlostí a posuvů",
+        "speed": "Řezná rychlost Vc (m/min)", "feed_range": "Doporučený posuv",
+        "ideal_rpm": "Teoretické otáčky", "selected_rpm": "Doporučené dostupné otáčky",
+        "actual_speed": "Skutečná řezná rychlost", "feed_rate": "Posuv za minutu",
+        "machine_list": "Dostupné otáčky pod cílovou hodnotou",
+        "no_safe_rpm": "Žádné zadané otáčky nejsou nižší než vypočtené. Zvyšte otáčky stroje nebo snižte řeznou rychlost.",
+        "warning": "Jde o orientační výchozí hodnoty, nikoli záruku. Ověřte doporučení výrobce nástroje a bezpečné limity stroje.",
+        "initial": "Zadejte parametry a klikněte na Vypočítat.", "back": "Zpět na hlavní stránku",
+        "result": "Výsledek výpočtu", "empty": "Nejsou dostupná žádná doporučení.",
+        "validation": "Zkontrolujte zadané hodnoty.",
+    },
+    "en": {
+        "title": "Cutting Conditions",
+        "description": "Indicative cutting speed and feed recommendations by workpiece material, tool and operation. Adjust for tool-maker data, machine rigidity and workholding.",
+        "material": "Workpiece material", "tool": "Tool material", "operation": "Operation",
+        "diameter": "Tool / workpiece diameter (mm)", "cutting_speed": "Cutting speed Vc (m/min)",
+        "feed": "Feed", "teeth": "Number of milling teeth",
+        "machine_speeds": "Available machine speeds (rpm, comma-separated)",
+        "calculate": "Calculate", "reference": "Recommended cutting speeds and feeds",
+        "speed": "Cutting speed Vc (m/min)", "feed_range": "Recommended feed",
+        "ideal_rpm": "Theoretical spindle speed", "selected_rpm": "Recommended available spindle speed",
+        "actual_speed": "Actual cutting speed", "feed_rate": "Feed rate",
+        "machine_list": "Available speeds at or below target",
+        "no_safe_rpm": "None of the entered machine speeds is below the calculated target. Increase the available speeds or reduce cutting speed.",
+        "warning": "These are indicative starting values, not guarantees. Check tool-maker recommendations and safe machine limits.",
+        "initial": "Enter the parameters and click Calculate.", "back": "Back to main menu",
+        "result": "Calculation result", "empty": "No recommendations are available.",
+        "validation": "Check the entered values.",
+    },
+}
