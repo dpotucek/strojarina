@@ -20,8 +20,8 @@ class TestDilutionTables(unittest.TestCase):
 
     def test_bilingual_pages_render_both_reference_tables_after_calculators(self):
         page_expectations = (
-            ("/redeni", "Tabulky pro cílovou koncentraci 40 %", "Voda potřebná k naředění alkoholu"),
-            ("/en/solution-dilution", "Reference tables for a 40% target concentration", "Water needed to dilute alcohol"),
+            ("/redeni", "Tabulky pro cílovou koncentraci 40 %", "Voda potřebná k naředění ředěné kapaliny"),
+            ("/en/solution-dilution", "Reference tables for a 40% target concentration", "Water needed to dilute the liquid"),
         )
         for path, first_heading, second_heading in page_expectations:
             with self.subTest(path=path):

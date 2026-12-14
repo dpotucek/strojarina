@@ -44,15 +44,15 @@ def calculate_mixing():
         c_poc = safe_float(data.get('c_poc'), 'c_poc')
         c_cil = safe_float(data.get('c_cil'), 'c_cil')
 
-        v_alkohol, v_voda = mixing(v_cil, c_poc, c_cil)
+        v_kapalina, v_voda = mixing(v_cil, c_poc, c_cil)
 
         result = {
             'success': True,
             'v_cil': v_cil,
             'c_poc': c_poc,
             'c_cil': c_cil,
-            'v_alkohol': round(v_alkohol, 4),
-            'v_alkohol_ml': round(v_alkohol * 1000, 1),
+            'v_kapalina': round(v_kapalina, 4),
+            'v_kapalina_ml': round(v_kapalina * 1000, 1),
             'v_voda': round(v_voda, 4),
             'v_voda_ml': round(v_voda * 1000, 1)
         }

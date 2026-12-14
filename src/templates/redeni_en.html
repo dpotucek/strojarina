@@ -68,13 +68,13 @@
         <!-- Dilution Tab -->
         <div id="dilution" class="tab-content active">
             <div class="info-box">
-                <h4>Dilution - Adding water to existing alcohol</h4>
-                <p>You have a certain volume of alcohol and want to dilute it to a lower concentration by adding water.</p>
+                <h4>Dilution - Adding water to an existing diluted liquid</h4>
+                <p>You have a certain volume of a diluted liquid and want to dilute it to a lower concentration by adding water.</p>
             </div>
             
             <form id="dilutionForm" onsubmit="calculateDilution(event)">
                 <div class="form-group">
-                    <label for="v_start">Initial alcohol volume (liters):</label>
+                    <label for="v_start">Initial volume of the diluted liquid (liters):</label>
                     <input type="text" inputmode="decimal" id="v_start" step="0.001" min="0.001" required placeholder="e.g. 1.0">
                 </div>
                 
@@ -98,7 +98,7 @@
         <div id="mixing" class="tab-content">
             <div class="info-box">
                 <h4>Mixing - Preparing solution from components</h4>
-                <p>You want to prepare a certain volume of solution with the desired concentration by mixing alcohol and water.</p>
+                <p>You want to prepare a certain volume of solution with the desired concentration by mixing the diluted liquid and water.</p>
             </div>
             
             <form id="mixingForm" onsubmit="calculateMixing(event)">
@@ -108,7 +108,7 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="c_poc_mix">Available alcohol concentration (%):</label>
+                    <label for="c_poc_mix">Available concentration of the diluted liquid (%):</label>
                     <input type="text" inputmode="decimal" id="c_poc_mix" step="0.1" min="0.1" max="100" required placeholder="e.g. 74">
                 </div>
                 
@@ -125,11 +125,11 @@
 
         <section class="reference-tables">
             <h2>Reference tables for a 40% target concentration</h2>
-            <h3>Water needed to dilute alcohol</h3>
-            <p>Water volume in ml to add to the listed alcohol volume to reach a final concentration of 40%.</p>
+            <h3>Water needed to dilute the liquid</h3>
+            <p>Water volume in ml to add to the listed volume of the diluted liquid to reach a final concentration of 40%.</p>
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Initial concentration</th>{% for volume in dilution_volumes_ml %}<th>{{ volume }} ml alcohol</th>{% endfor %}</tr></thead>
+                    <thead><tr><th>Initial concentration</th>{% for volume in dilution_volumes_ml %}<th>{{ volume }} ml liquid</th>{% endfor %}</tr></thead>
                     <tbody>
                         {% for concentration, amounts in dilution_water_table %}
                         <tr><th>{{ concentration }}</th>{% for amount in amounts %}<td>{{ amount }}</td>{% endfor %}</tr>
@@ -138,8 +138,8 @@
                 </table>
             </div>
 
-            <h3>Alcohol and water for a desired final volume</h3>
-            <p>Volumes in ml, shown as alcohol + water. The resulting solution has a concentration of 40%.</p>
+            <h3>Diluted liquid and water for a desired final volume</h3>
+            <p>Volumes in ml, shown as diluted liquid + water. The resulting solution has a concentration of 40%.</p>
             <div class="table-wrap">
                 <table>
                     <thead><tr><th>Initial concentration</th>{% for volume in mixing_volumes_l %}<th>{{ volume }} L</th>{% endfor %}</tr></thead>
@@ -231,7 +231,7 @@
                 <div class="result">
                     <h3>Result: Dilution</h3>
                     <div class="result-item">
-                        <span class="result-label">Initial alcohol volume:</span>
+                        <span class="result-label">Initial volume of the diluted liquid:</span>
                         <span class="result-value">${result.v_start} L</span>
                     </div>
                     <div class="result-item">
@@ -274,8 +274,8 @@
                         <span class="result-value">${result.c_cil} %</span>
                     </div>
                     <div class="result-item" style="background: #d4edda; font-weight: bold;">
-                        <span class="result-label">Alcohol (${result.c_poc}%):</span>
-                        <span class="result-value">${result.v_alkohol} L (${result.v_alkohol_ml} ml)</span>
+                        <span class="result-label">Diluted liquid (${result.c_poc}%):</span>
+                        <span class="result-value">${result.v_kapalina} L (${result.v_kapalina_ml} ml)</span>
                     </div>
                     <div class="result-item" style="background: #d4edda; font-weight: bold;">
                         <span class="result-label">Water (0%):</span>
@@ -283,7 +283,7 @@
                     </div>
                     <div class="result-item">
                         <span class="result-label">Total volume verification:</span>
-                        <span class="result-value">${(result.v_alkohol + result.v_voda).toFixed(4)} L</span>
+                        <span class="result-value">${(result.v_kapalina + result.v_voda).toFixed(4)} L</span>
                     </div>
                 </div>
             `;

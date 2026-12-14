@@ -68,13 +68,13 @@
         <!-- Dilution Tab -->
         <div id="dilution" class="tab-content active">
             <div class="info-box">
-                <h4>Ředění - Přidání vody k existujícímu alkoholu</h4>
-                <p>Máte určitý objem alkoholu a chcete ho zředit na nižší koncentraci přidáním vody.</p>
+                <h4>Ředění - Přidání vody k existující ředěné kapalině</h4>
+                <p>Máte určitý objem ředěné kapaliny a chcete ho zředit na nižší koncentraci přidáním vody.</p>
             </div>
             
             <form id="dilutionForm" onsubmit="calculateDilution(event)">
                 <div class="form-group">
-                    <label for="v_start">Počáteční objem alkoholu (litry):</label>
+                    <label for="v_start">Počáteční objem ředěné kapaliny (litry):</label>
                     <input type="text" inputmode="decimal" id="v_start" step="0.001" min="0.001" required placeholder="např. 1.0">
                 </div>
                 
@@ -97,8 +97,8 @@
         <!-- Mixing Tab -->
         <div id="mixing" class="tab-content">
             <div class="info-box">
-                <h4>Smíchávání - Příprava roztoku z alkoholu a vody</h4>
-                <p>Chcete připravit určitý objem roztoku s požadovanou koncentrací smícháním alkoholu a vody.</p>
+                <h4>Smíchávání - Příprava roztoku z ředěné kapaliny a vody</h4>
+                <p>Chcete připravit určitý objem roztoku s požadovanou koncentrací smícháním ředěné kapaliny a vody.</p>
             </div>
             
             <form id="mixingForm" onsubmit="calculateMixing(event)">
@@ -108,7 +108,7 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="c_poc_mix">Koncentrace dostupného alkoholu (%):</label>
+                    <label for="c_poc_mix">Koncentrace dostupné ředěné kapaliny (%):</label>
                     <input type="text" inputmode="decimal" id="c_poc_mix" step="0.1" min="0.1" max="100" required placeholder="např. 74">
                 </div>
                 
@@ -125,11 +125,11 @@
 
         <section class="reference-tables">
             <h2>Tabulky pro cílovou koncentraci 40 %</h2>
-            <h3>Voda potřebná k naředění alkoholu</h3>
-            <p>Objem vody v ml, který se přidá k uvedenému objemu alkoholu, aby výsledná koncentrace byla 40 %.</p>
+            <h3>Voda potřebná k naředění ředěné kapaliny</h3>
+            <p>Objem vody v ml, který se přidá k uvedenému objemu ředěné kapaliny, aby výsledná koncentrace byla 40 %.</p>
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Počáteční koncentrace</th>{% for volume in dilution_volumes_ml %}<th>{{ volume }} ml alkoholu</th>{% endfor %}</tr></thead>
+                    <thead><tr><th>Počáteční koncentrace</th>{% for volume in dilution_volumes_ml %}<th>{{ volume }} ml ředěné kapaliny</th>{% endfor %}</tr></thead>
                     <tbody>
                         {% for concentration, amounts in dilution_water_table %}
                         <tr><th>{{ concentration }}</th>{% for amount in amounts %}<td>{{ amount }}</td>{% endfor %}</tr>
@@ -138,8 +138,8 @@
                 </table>
             </div>
 
-            <h3>Alkohol a voda pro požadovaný výsledný objem</h3>
-            <p>Objemy v ml ve formátu alkohol + voda. Výsledný roztok má koncentraci 40 %.</p>
+            <h3>Ředěná kapalina a voda pro požadovaný výsledný objem</h3>
+            <p>Objemy v ml ve formátu ředěná kapalina + voda. Výsledný roztok má koncentraci 40 %.</p>
             <div class="table-wrap">
                 <table>
                     <thead><tr><th>Počáteční koncentrace</th>{% for volume in mixing_volumes_l %}<th>{{ volume }} l</th>{% endfor %}</tr></thead>
@@ -231,7 +231,7 @@
                 <div class="result">
                     <h3>Výsledek: Ředění</h3>
                     <div class="result-item">
-                        <span class="result-label">Původní objem alkoholu:</span>
+                        <span class="result-label">Původní objem ředěné kapaliny:</span>
                         <span class="result-value">${result.v_start} l</span>
                     </div>
                     <div class="result-item">
@@ -274,8 +274,8 @@
                         <span class="result-value">${result.c_cil} %</span>
                     </div>
                     <div class="result-item" style="background: #d4edda; font-weight: bold;">
-                        <span class="result-label">Alkohol (${result.c_poc}%):</span>
-                        <span class="result-value">${result.v_alkohol} l (${result.v_alkohol_ml} ml)</span>
+                        <span class="result-label">Ředěná kapalina (${result.c_poc}%):</span>
+                        <span class="result-value">${result.v_kapalina} l (${result.v_kapalina_ml} ml)</span>
                     </div>
                     <div class="result-item" style="background: #d4edda; font-weight: bold;">
                         <span class="result-label">Voda (0%):</span>
@@ -283,7 +283,7 @@
                     </div>
                     <div class="result-item">
                         <span class="result-label">Ověření celkového objemu:</span>
-                        <span class="result-value">${(result.v_alkohol + result.v_voda).toFixed(4)} l</span>
+                        <span class="result-value">${(result.v_kapalina + result.v_voda).toFixed(4)} l</span>
                     </div>
                 </div>
             `;
