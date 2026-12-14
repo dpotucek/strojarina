@@ -122,20 +122,28 @@ it is never hard-coded.
   dependencies in [`requirements-docker.txt`](requirements-docker.txt)
 - **requests** - optional, for the API client examples in `src/apiExample.py`
 
-### DaPTools version pinning
+### DaPTools dependency tracking
 
 DaPTools is published to [PyPI](https://pypi.org/project/daptools/) from its own
-repository (tag push `vX.Y.Z` → GitHub Actions → Trusted Publishing) and pinned
-explicitly in the requirements files:
+repository (tag push `vX.Y.Z` → GitHub Actions → Trusted Publishing). Strojarina
+always runs the **newest released version** — the dependency is unpinned:
 
 ```txt
 daptools  # always the newest PyPI release
 ```
 
-To update DaPTools: bump the version in `requirements-docker.txt`,
-`requirements-dev.txt`, commit and push — CI installs the new pin, builds and
-pushes the image, and Watchtower deploys it to the NAS. No local wheel builds
-are involved.
+How a new DaPTools release reaches the running app:
+
+1. **On any strojarina push to main** — CI resolves the current newest version
+   from PyPI and the image is built with it.
+2. **Weekly (Monday 04:30 UTC)** — a scheduled CI rebuild picks up new DaPTools
+   releases even when strojarina itself has no commits. Scheduled builds are
+   additionally tagged `scheduled-<date>` in GHCR for traceability.
+
+Safety net: the full test suite (106 tests) gates every image build. A broken
+DaPTools release fails CI and never reaches the NAS; Watchtower only deploys
+images that passed. If a release has to be held back urgently, temporarily
+pin `daptools==X.Y.Z` in `requirements-docker.txt` and `requirements-dev.txt`.
 
 ## Project Structure
 
