@@ -3,4 +3,4 @@
 # version here (and in requirements-dev.txt), then rebuilding the image.
 flask==2.3.3
 gunicorn==23.0.0
-daptools==1.2.1
+daptools==1.3.0
