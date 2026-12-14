@@ -1,6 +1,8 @@
 # Production dependencies for the container build.
-# daptools comes from PyPI, pinned explicitly - upgrade by bumping the
-# version here (and in requirements-dev.txt), then rebuilding the image.
+# daptools is intentionally NOT pinned to a fixed version - every image
+# build pulls the newest release from PyPI. Safety net: CI runs the full
+# test suite against whatever version resolves, so a broken DaPTools
+# release fails the build instead of reaching the NAS.
 flask==2.3.3
 gunicorn==23.0.0
-daptools==1.3.0
+daptools

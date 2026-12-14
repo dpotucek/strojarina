@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # Weekly rebuild - picks up the newest daptools release from PyPI.
+    # Tests gate the image: a broken DaPTools release fails here and
+    # never reaches the NAS. Monday 04:30 UTC (off-peak CET).
+    - cron: "30 4 * * 1"
 
 jobs:
   test:
@@ -63,6 +68,7 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=schedule,prefix=scheduled-
             type=sha,prefix=sha-
       - name: Build (PR check)
         if: github.event_name != 'push'

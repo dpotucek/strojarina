@@ -117,7 +117,7 @@ it is never hard-coded.
 - **Python 3.9+** (production image: Python 3.12-slim)
 - **Flask 2.3.3** and **Gunicorn 23.0.0** - pinned in [`requirements-docker.txt`](requirements-docker.txt),
   which is the master source for the container build
-- **[DaPTools](https://pypi.org/project/daptools/) 1.3.0** - personal Python utility
+- **[DaPTools](https://pypi.org/project/daptools/)** (unpinned, always newest release) - personal Python utility
   library ([source](../DaPTools)), installed from PyPI and pinned alongside the other
   dependencies in [`requirements-docker.txt`](requirements-docker.txt)
 - **requests** - optional, for the API client examples in `src/apiExample.py`
@@ -129,7 +129,7 @@ repository (tag push `vX.Y.Z` → GitHub Actions → Trusted Publishing) and pin
 explicitly in the requirements files:
 
 ```txt
-daptools==1.3.0
+daptools  # always the newest PyPI release
 ```
 
 To update DaPTools: bump the version in `requirements-docker.txt`,
