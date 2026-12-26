@@ -8,6 +8,8 @@ are drawn in ink.  The triangle is drawn to scale.
 """
 import math
 
+from svg_number import fmt
+
 W, H = 820, 620
 REGION = (140.0, 140.0, 680.0, 440.0)      # area the triangle must fit into
 
@@ -28,19 +30,6 @@ LABELS = {
 SIDE_VERTICES = {'A': ('beta', 'gamma'), 'B': ('alpha', 'gamma'), 'C': ('alpha', 'beta')}
 # vertex -> its two neighbours
 NEIGHBOURS = {'alpha': ('beta', 'gamma'), 'beta': ('alpha', 'gamma'), 'gamma': ('alpha', 'beta')}
-
-
-def fmt(v, digits, lang):
-    """Round to `digits` significant digits, locale decimal separator."""
-    if v == 0:
-        return "0"
-    d = max(digits - int(math.floor(math.log10(abs(v)))) - 1, 0)
-    s = f"{round(v, d):.{d}f}"
-    if "." in s:                       # strip only fractional zeros: 110 must not become 11
-        s = s.rstrip("0").rstrip(".")
-    if s in ("-0", ""):
-        s = "0"
-    return s.replace(".", "," if lang == "cz" else ".")
 
 
 def _unit(dx, dy):

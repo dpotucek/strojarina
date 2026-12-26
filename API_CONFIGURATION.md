@@ -35,9 +35,15 @@ so required fields produce a 400 rather than a crash.
 - **POST** `/api/deleni` - holes needed for a desired division
 - **POST** `/api/pocty` - achievable divisions for a given hole count
 - **POST** `/api/division-plate` - division plate small-disk calculations
+  (`divisions`, `diameter`, optional `lang` = `cz` | `en`, default `cz`). Response
+  includes `diagram`: the rosette as an inline SVG for exactly these N and R, with
+  r, 2r and R + r of this calculation printed in the formula band.
 - **GET** `/api/options` - available presets (also used as the healthcheck endpoint)
 
 ### Threads
+- **POST** `/api/differential` response includes `diagram` (optional `lang` in the
+  request): the differential-thread schematic as an inline SVG with the calculated
+  p₁, p₂ and effective pitch, in mm or converted inches for TPI.
 - **POST** `/api/find-thread` - search the thread database (`value`, `units`, `criterion`)
 - **POST** `/api/tapping-drills` - tapping drill size (`thread_strength`, `thread_diameter`, `thread_pitch`, or `thread_id`)
 - **POST** `/api/differential` - differential threading combinations. If the requested pitch is

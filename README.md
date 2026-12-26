@@ -51,7 +51,7 @@ Every push to `main` and every PR runs GitHub Actions
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 
 1. **Lint** — `ruff check src/ tests/` (rule set defined in `ruff.toml`)
-2. **Tests** — `python -m pytest tests -v` on Python 3.12 (106 tests)
+2. **Tests** — `python -m pytest tests -v` on Python 3.12 (131 tests)
 3. **Image** — on `main`, the container image is built and pushed to GHCR:
    `ghcr.io/dpotucek/strojarina:latest` (plus a `sha-<commit>` tag).
    PRs build the image and smoke-test it (boot + `/api/options`), but do not push.
@@ -195,6 +195,7 @@ python3 tests/testTriangles.py             # each file is also runnable via unit
 Test modules: `testDeleni.py` (4), `testDifferentialThread.py` (6),
 `testDivisionPlatePlain.py` (1), `testFindThread.py` (7), `testKnurling.py` (2),
 `testPlochyNaHrideli.py` (5), `testPulleys.py` (2), `testShaftSurfacesWeb.py` (5), `testSineBar.py` (2), `testTriangleDiagram.py` (8), `testTrianglesWeb.py` (6),
+`testDifferentialThreadWeb.py` (5), `testDivisionPlateWeb.py` (4),
 `testStrojarinaRuzna.py` (3), `testTappingDrills.py` (6), `testTriangles.py` (40)
 and others added since.
 

@@ -27,6 +27,9 @@ from tapers import (
 )
 from hardness_conversion import METAL_REFERENCE_MATERIALS
 from triangle_diagram import render as render_triangle_diagram
+from differential_diagram import render as render_differential_diagram
+from division_plate_diagram import render as render_plate_diagram
+from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
     DILUTION_WATER_TABLE,
@@ -61,6 +64,18 @@ def _cutting_context(language):
     }
 
 
+def _differential_context(language):
+    """Example diagram before the first calculation (2.00 mm / 1.75 mm -> 0.25 mm)."""
+    lang = 'cz' if language == 'cs' else 'en'
+    return {'differential_diagram': render_differential_diagram(2.0, 1.75, 0.25, lang=lang)}
+
+
+def _division_plate_context(language):
+    """Example diagram before the first calculation (the default form values 14 / 112)."""
+    lang = 'cz' if language == 'cs' else 'en'
+    return {'plate_diagram': render_plate_diagram(14, 112, calculate_disks_radius(14, 112), lang=lang)}
+
+
 def _triangle_context(language):
     """Symbol-only triangle sketches shown before the first calculation."""
     lang = 'cz' if language == 'cs' else 'en'
@@ -84,8 +99,10 @@ def _redeni_context():
 PAGES = [
     ('/', '/en', 'index.html', 'index_en.html', None),
     ('/deleni', '/en/dividing-head', 'deleni.html', 'deleni_en.html', None),
-    ('/differential', '/en/differential-thread', 'differential.html', 'differential_en.html', None),
-    ('/division-plate', '/en/division-plate', 'division_plate.html', 'division_plate_en.html', None),
+    ('/differential', '/en/differential-thread', 'differential.html', 'differential_en.html',
+     _differential_context),
+    ('/division-plate', '/en/division-plate', 'division_plate.html', 'division_plate_en.html',
+     _division_plate_context),
     ('/find-thread', '/en/find-thread', 'find_thread.html', 'find_thread_en.html', None),
     ('/knurling', '/en/knurling', 'knurling.html', 'knurling_en.html', None),
     ('/shaft-surfaces', '/en/shaft-surfaces', 'shaft_surfaces.html', 'shaft_surfaces_en.html', None),

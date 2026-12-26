@@ -6,17 +6,34 @@ class TestDifferentialThreadWeb(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
 
-    def test_differential_pages_display_image(self):
+    def test_differential_pages_display_diagram(self):
         for page in ("/differential", "/en/differential-thread"):
             with self.subTest(page=page):
                 response = self.client.get(page)
                 self.assertEqual(response.status_code, 200)
-                self.assertIn(b"/static/data/DifferentialThread.png", response.data)
+                self.assertEqual(response.data.count(b"<svg"), 1)
+                self.assertNotIn(b"DifferentialThread.png", response.data)
 
-    def test_differential_thread_image_is_available(self):
-        response = self.client.get("/static/data/DifferentialThread.png")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.mimetype, "image/png")
+    def test_differential_returns_dynamic_diagram(self):
+        response = self.client.post('/api/differential',
+                                    json={'pozadovane_stoupani': 1.8, 'jednotky': 'mm',
+                                          'lang': 'cz'})
+        data = response.get_json()
+        self.assertTrue(data['success'])
+        self.assertIn('<svg', data['diagram'])
+        # p1 = 0,6, p2 = 0,45, effective 1,8 mm (cz decimal comma)
+        self.assertIn('p₁ = 0,6 mm', data['diagram'])
+        self.assertIn('p₂ = 0,45 mm', data['diagram'])
+        self.assertIn('1,8', data['diagram'])
+
+    def test_differential_diagram_tpi_and_language(self):
+        # TPI: change 1.25 in/rev -> 0.8 in/rev = 1/0.8 TPI ... use a real pair
+        data = self.client.post('/api/differential',
+                                json={'pozadovane_stoupani': 60, 'jednotky': 'tpi',
+                                      'lang': 'en'}).get_json()
+        self.assertTrue(data['success'])
+        self.assertIn('TPI', data['diagram'])
+        self.assertIn('in/turn', data['diagram'])
 
     def test_directly_available_pitch_returns_thread_list(self):
         """Directly available pitch -> error plus the catalogue threads with that pitch."""

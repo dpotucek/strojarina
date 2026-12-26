@@ -7,6 +7,7 @@ from flask import Blueprint, jsonify, request
 
 from app.common import api_error_response, safe_float, safe_int
 from differentialThread import DifferentialThread
+from differential_diagram import render as render_differential_diagram
 from findThread import ThreadPool
 from tappingDrills import MetricThread
 
@@ -116,6 +117,7 @@ def calculate_differential():
         kombinace = dt.vyzkousej_kombinace(pozadovane_stoupani, STOUPANI_TPI, STOUPANI_MM, jednotky)
 
         if kombinace:
+            odchylka = abs(pozadovane_stoupani - kombinace[2])
             result = {
                 'success': True,
                 'pozadovane_stoupani': pozadovane_stoupani,
@@ -123,7 +125,12 @@ def calculate_differential():
                 'hruby_zavit': kombinace[0],
                 'jemny_zavit': kombinace[1],
                 'efektivni_stoupani': kombinace[2],
-                'odchylka': abs(pozadovane_stoupani - kombinace[2])
+                'odchylka': odchylka,
+                'diagram': render_differential_diagram(
+                    kombinace[0], kombinace[1], kombinace[2],
+                    lang=data.get('lang', 'cz'),
+                    tpi=jednotky in ('in', 'tpi'),
+                    deviation=odchylka, precise=odchylka < 1e-9),
             }
         else:
             result = {

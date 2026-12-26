@@ -13,7 +13,8 @@
             min-height: 100vh;
         }
         .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .division-plate-image { display: block; max-width: 100%; height: auto; margin: 0 auto 20px; }
+        .diagram { max-width: 100%; margin: 0 auto 20px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
         .lang-switcher { text-align: right; margin-bottom: 20px; }
         .lang-switcher a { margin: 0 5px; color: #007bff; text-decoration: none; }
         .lang-switcher a.active { font-weight: bold; color: #333; }
@@ -35,7 +36,9 @@
             <a href="/division-plate">CZ</a> | <a href="/en/division-plate" class="active">EN</a>
         </div>
         <h1>Division Plate</h1>
-        <img class="division-plate-image" src="/static/data/deleniKotoucky.png" alt="Division plate disks">
+        <div class="diagram" id="plate-diagram">
+            {{ plate_diagram | safe }}
+        </div>
         
         <div class="back-link">
             <a href="/en">&larr; Back to main menu</a>
@@ -84,7 +87,8 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         divisions: parseInt(divisions),
-                        diameter: parseFlexibleNumber(diameter)
+                        diameter: parseFlexibleNumber(diameter),
+                        lang: 'en'
                     })
                 });
                 
@@ -92,6 +96,7 @@
                 console.log('Response data:', data);
                 let html;
                 
+                if (data.diagram) document.getElementById('plate-diagram').innerHTML = data.diagram;
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
                     html += `<p><strong>Number of divisions:</strong> ${data.divisions}</p>`;

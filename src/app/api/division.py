@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, request
 
 from app.common import api_error_response, safe_float, safe_int
 from deleni import DeliciHlava
+from division_plate_diagram import render as render_plate_diagram
 from DivisionPlatePlain import calculate_disks_radius
 
 
@@ -85,7 +86,9 @@ def calculate_division_plate():
             'divisions': divisions,
             'diameter': diameter,
             'small_disk_radius': round(small_disk_radius, 4),
-            'small_disk_diameter': round(small_disk_diameter, 4)
+            'small_disk_diameter': round(small_disk_diameter, 4),
+            'diagram': render_plate_diagram(divisions, diameter, small_disk_radius,
+                                            lang=data.get('lang', 'cz')),
         }
     except Exception as e:
         return api_error_response(e)

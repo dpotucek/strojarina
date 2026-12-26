@@ -13,7 +13,8 @@
             min-height: 100vh;
         }
         .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .division-plate-image { display: block; max-width: 100%; height: auto; margin: 0 auto 20px; }
+        .diagram { max-width: 100%; margin: 0 auto 20px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
         input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 150px; }
@@ -29,7 +30,9 @@
 <body>
     <div class="container">
         <h1>Dělicí kotouček</h1>
-        <img class="division-plate-image" src="/static/data/deleniKotoucky.png" alt="Dělicí kotoučky">
+        <div class="diagram" id="plate-diagram">
+            {{ plate_diagram | safe }}
+        </div>
         
         <div class="description">
             <p>Program spočítá průměr kotoučků které je potřeba naskladat kolem disku daného průměru aby se dosáhlo potřebného dělení bez použití dělicí hlavy. Středy kotoučků reprezentují pozice bodů.</p>
@@ -79,7 +82,8 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         divisions: parseInt(divisions),
-                        diameter: parseFlexibleNumber(diameter)
+                        diameter: parseFlexibleNumber(diameter),
+                        lang: 'cz'
                     })
                 });
                 
@@ -87,6 +91,7 @@
                 console.log('Response data:', data);
                 let html;
                 
+                if (data.diagram) document.getElementById('plate-diagram').innerHTML = data.diagram;
                 if (data.success) {
                     html = `<h3>Výsledky výpočtu:</h3>`;
                     html += `<p><strong>Počet dělení:</strong> ${data.divisions}</p>`;

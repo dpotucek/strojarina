@@ -21,7 +21,8 @@
             box-shadow: 0 2px 20px rgba(0,0,0,0.3);
             backdrop-filter: blur(2px);
         }
-        .differential-thread-image { display: block; max-width: 100%; height: auto; margin: 0 auto 20px; }
+        .diagram { max-width: 100%; margin: 0 auto 20px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
         .back-link { margin-bottom: 20px; }
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
@@ -38,7 +39,9 @@
 <body>
     <div class="container">
         <h1>Diferenciální závit - výpočty</h1>
-        <img class="differential-thread-image" src="/static/data/DifferentialThread.png" alt="Diferenciální závit">
+        <div class="diagram" id="differential-diagram">
+            {{ differential_diagram | safe }}
+        </div>
         
         <div class="form-group">
             <label>Požadované stoupání:</label>
@@ -97,13 +100,14 @@
                 const response = await fetch('/api/differential', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({pozadovane_stoupani: parseFlexibleNumber(pozadovane_stoupani), jednotky: jednotky})
+                    body: JSON.stringify({pozadovane_stoupani: parseFlexibleNumber(pozadovane_stoupani), jednotky: jednotky, lang: 'cz'})
                 });
                 
                 const data = await response.json();
                 
                 let html = `<h3>Pro požadované stoupání ${data.pozadovane_stoupani} ${data.jednotky}:</h3>`;
                 
+                if (data.diagram) document.getElementById('differential-diagram').innerHTML = data.diagram;
                 if (data.success) {
                     html += `<p><strong>Hrubý závit:</strong> ${data.hruby_zavit} ${data.jednotky}</p>`;
                     html += `<p><strong>Jemný závit:</strong> ${data.jemny_zavit} ${data.jednotky}</p>`;
