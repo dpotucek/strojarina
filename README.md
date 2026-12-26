@@ -184,7 +184,7 @@ strojarina/
 
 ## Testing
 
-**106 unit tests** across the calculation modules. They use only the Python
+**115 unit tests** across the calculation modules. They use only the Python
 standard library plus the application modules, so they run anywhere:
 
 ```bash
@@ -194,7 +194,7 @@ python3 tests/testTriangles.py             # each file is also runnable via unit
 
 Test modules: `testDeleni.py` (4), `testDifferentialThread.py` (6),
 `testDivisionPlatePlain.py` (1), `testFindThread.py` (7), `testKnurling.py` (2),
-`testPlochyNaHrideli.py` (4), `testPulleys.py` (2), `testSineBar.py` (2),
+`testPlochyNaHrideli.py` (5), `testPulleys.py` (2), `testShaftSurfacesWeb.py` (5), `testSineBar.py` (2),
 `testStrojarinaRuzna.py` (3), `testTappingDrills.py` (6), `testTriangles.py` (40)
 and others added since.
 

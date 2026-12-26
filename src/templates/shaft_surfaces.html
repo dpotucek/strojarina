@@ -27,6 +27,7 @@
         .back-link { margin-bottom: 20px; }
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
+        .shaft-image { display: block; max-width: 100%; height: auto; margin: 10px auto 14px; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
     </style>
 </head>
@@ -46,6 +47,7 @@
         
         <div id="flat" class="tab-content active">
             <h3>Výpočet plošky na hřídeli pro danou šířku plošky</h3>
+            <img class="shaft-image" src="/static/data/shaft_ploska.png" alt="">
             <div class="form-group">
                 <label>Průměr hřídele (mm):</label>
                 <input type="text" inputmode="decimal" id="flat-diameter" value="25" step="0.1" min="1">
@@ -61,6 +63,7 @@
         
         <div id="square" class="tab-content">
             <h3>Výpočet maximálního čtverce na hřídeli</h3>
+            <img class="shaft-image" src="/static/data/shaft_ctverec_max.png" alt="">
             <div class="form-group">
                 <label>Průměr hřídele (mm):</label>
                 <input type="text" inputmode="decimal" id="square-diameter" value="25" step="0.1" min="1">
@@ -71,6 +74,7 @@
         
         <div id="square_custom" class="tab-content">
             <h3>Výpočet čtverce s vlastním rozměrem</h3>
+            <img class="shaft-image" src="/static/data/shaft_ctverec_hrana.png" alt="">
             <div class="form-group">
                 <label>Průměr hřídele (mm):</label>
                 <input type="text" inputmode="decimal" id="custom-diameter" value="25" step="0.1" min="1">
