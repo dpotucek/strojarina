@@ -29,20 +29,27 @@ class PlochyNaHrideli:
     
     def hloubka_plosky(self, prumer, sirka_plosky):
         """Vypocte hloubku plosky na hrideli.
+        Ploska je tetrava rovnobezna s osou; hloubka je vzdalenost tetivy od obvodu:
+        h = R - sqrt(R^2 - (w/2)^2).
         :param prumer: prumer hridele v mm
         :param sirka_plosky: sirka plosky v mm
         :return: hloubka rezu v mm
         """
-        h = prumer - sqrt((prumer/2) ** 2 - (sirka_plosky / 2) ** 2)
+        if sirka_plosky > prumer:
+            raise ValueError("Šířka plošky nemůže být větší než průměr hřídele")
+        polomer = prumer / 2
+        h = polomer - sqrt(polomer ** 2 - (sirka_plosky / 2) ** 2)
         return h
 
     def hloubka_ctverce(self, prumer):
-        """Vypocte hloubku ctverce na hrideli.
+        """Vypocte hloubku maximalniho ctverce na hrideli (ctverec vepsany kruznici).
+        Hrana a = D/sqrt(2), hrana je od osy ve vzdalenosti a/2, takze
+        h = R - a/2 = R * (1 - 1/sqrt(2)).
         :param prumer: prumer hridele v mm
         :return: tuple (hloubka rezu v mm, delka hrany ctverce v mm)
         """
-        hloubka = 0.125 * prumer
-        delka_hrany = prumer * 0.707  # prumer / sqrt(2)
+        delka_hrany = prumer / sqrt(2)
+        hloubka = prumer / 2 - delka_hrany / 2
         return hloubka, delka_hrany
     
     def hloubka_ctverce_custom(self, prumer, delka_hrany):
@@ -53,11 +60,9 @@ class PlochyNaHrideli:
         """
         if delka_hrany > prumer:
             raise ValueError("Délka hrany čtverce nemůže být větší než průměr hřídele")
-        
-        # Hloubka = prumer - vzdalenost od stredu k hrane ctverce
-        # Vzdalenost od stredu k hrane = delka_hrany / sqrt(2)
-        vzdalenost_k_hrane = delka_hrany / sqrt(2)
-        hloubka = prumer/2 - vzdalenost_k_hrane
+
+        # Ctverec je na ose; vzdalenost od stredu k jeho hrane je a/2.
+        hloubka = prumer / 2 - delka_hrany / 2
         return hloubka
 
 
