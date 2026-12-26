@@ -29,6 +29,8 @@
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .thread-list { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 24px; font-size: 14px; }
+        .thread-list li { break-inside: avoid; margin: 1px 0; }
     </style>
 </head>
 <body>
@@ -69,6 +71,24 @@
 
     <script src="/static/fraction-input.js"></script>
     <script>
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function fmtNum(v, digits) {
+        return Number(v.toFixed(digits)).toString();
+    }
+
+    function threadItem(t) {
+        const isMetric = t.name.indexOf('M') === 0;
+        let dia = '';
+        if (isMetric && t.diameter_mm) dia = fmtNum(t.diameter_mm, 2) + ' mm';
+        else if (t.diameter_in && t.diameter_mm)
+            dia = fmtNum(t.diameter_in, 4) + ' in (' + fmtNum(t.diameter_mm, 2) + ' mm)';
+        else if (t.diameter_in) dia = fmtNum(t.diameter_in, 4) + ' in';
+        else if (t.diameter_mm) dia = fmtNum(t.diameter_mm, 2) + ' mm';
+        return `<li>${escapeHtml(t.name)}${dia ? ` &mdash; &Oslash; ${escapeHtml(dia)}` : ''}</li>`;
+    }
         async function calculateDifferential() {
             const pitch = document.getElementById('pitch').value;
             const units = document.getElementById('units').value;
@@ -105,6 +125,12 @@
                     html += `<p><strong>Deviation:</strong> ${data.odchylka.toFixed(4)}</p>`;
                 } else {
                     html = `<p style="color: red;">Error: ${data.error}</p>`;
+                    if (data.threads && data.threads.length) {
+                        html += `<p><strong>Threads with this pitch (${data.threads.length}):</strong></p>`;
+                        html += `<ul class="thread-list">`;
+                        for (const t of data.threads) html += threadItem(t);
+                        html += `</ul>`;
+                    }
                 }
                 
                 document.getElementById('results').innerHTML = html;

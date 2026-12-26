@@ -36,7 +36,10 @@ so required fields produce a 400 rather than a crash.
 ### Threads
 - **POST** `/api/find-thread` - search the thread database (`value`, `units`, `criterion`)
 - **POST** `/api/tapping-drills` - tapping drill size (`thread_strength`, `thread_diameter`, `thread_pitch`, or `thread_id`)
-- **POST** `/api/differential` - differential threading combinations
+- **POST** `/api/differential` - differential threading combinations. If the requested pitch is
+  directly available, returns `success: false` together with `threads`: the catalogue threads
+  from `FINDTHRD.DAT` that have that pitch (each `name`, `diameter_mm`, `diameter_in`,
+  `pitch_mm`, `pitch_tpi`, sorted by major diameter), so the page can list them.
 
 ### Machining calculations
 - **POST** `/api/knurling` - knurl count and ideal diameter

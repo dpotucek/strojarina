@@ -72,6 +72,27 @@ def get_tapping_drill_page_data():
     }
 
 
+def _threads_with_pitch(pitch, jednotky):
+    """Return the catalogue threads (FINDTHRD.DAT) that have exactly this pitch.
+
+    Sorted by major diameter, then name. Used to tell the user *which* threads
+    make a directly available pitch, instead of just stating that it exists.
+    """
+    units = 'mm' if jednotky == 'mm' else 'tpi'
+    found = _thread_pool().search_threads(pitch, units, 'pitch')
+    threads = []
+    for t in found:
+        threads.append({
+            'name': t.name,
+            'diameter_mm': t.diaMM if isinstance(t.diaMM, (int, float)) else None,
+            'diameter_in': t.diaInch if isinstance(t.diaInch, (int, float)) else None,
+            'pitch_mm': t.pitchMM if isinstance(t.pitchMM, (int, float)) else None,
+            'pitch_tpi': t.pitchTPI if isinstance(t.pitchTPI, (int, float)) else None,
+        })
+    threads.sort(key=lambda item: (item['diameter_mm'] or 0, item['name']))
+    return threads
+
+
 @bp.route('/api/differential', methods=['POST'])
 def calculate_differential():
     data = request.get_json(silent=True) or {}
@@ -84,7 +105,10 @@ def calculate_differential():
         if pozadovane_stoupani in dostupne_hodnoty:
             return jsonify({
                 'success': False,
-                'error': f'Stoupání {pozadovane_stoupani} {jednotky} je přímo dostupné - nepotřebujete diferenciální závit!'
+                'pozadovane_stoupani': pozadovane_stoupani,
+                'jednotky': jednotky,
+                'error': f'Stoupání {pozadovane_stoupani} {jednotky} je přímo dostupné - nepotřebujete diferenciální závit!',
+                'threads': _threads_with_pitch(pozadovane_stoupani, jednotky),
             })
 
         dt = DifferentialThread()

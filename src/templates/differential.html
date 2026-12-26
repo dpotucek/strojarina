@@ -31,6 +31,8 @@
         button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; margin-left: 10px; }
         button:hover { background: #0056b3; }
         .results { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 4px; min-height: 200px; }
+        .thread-list { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 24px; font-size: 14px; }
+        .thread-list li { break-inside: avoid; margin: 1px 0; }
     </style>
 </head>
 <body>
@@ -64,6 +66,24 @@
 
     <script src="/static/fraction-input.js"></script>
     <script>
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function fmtNum(v, digits) {
+        return Number(v.toFixed(digits)).toString();
+    }
+
+    function threadItem(t) {
+        const isMetric = t.name.indexOf('M') === 0;
+        let dia = '';
+        if (isMetric && t.diameter_mm) dia = fmtNum(t.diameter_mm, 2) + ' mm';
+        else if (t.diameter_in && t.diameter_mm)
+            dia = fmtNum(t.diameter_in, 4) + ' in (' + fmtNum(t.diameter_mm, 2) + ' mm)';
+        else if (t.diameter_in) dia = fmtNum(t.diameter_in, 4) + ' in';
+        else if (t.diameter_mm) dia = fmtNum(t.diameter_mm, 2) + ' mm';
+        return `<li>${escapeHtml(t.name)}${dia ? ` &mdash; &Oslash; ${escapeHtml(dia)}` : ''}</li>`;
+    }
         async function vypocitatDifferential() {
             const pozadovane_stoupani = document.getElementById('pozadovane_stoupani').value;
             const jednotky = document.getElementById('jednotky').value;
@@ -91,6 +111,12 @@
                     html += `<p><strong>Odchylka:</strong> ${data.odchylka.toFixed(3)} ${data.jednotky}</p>`;
                 } else {
                     html += `<p style="color: red;">CHYBA: ${data.error}</p>`;
+                    if (data.threads && data.threads.length) {
+                        html += `<p><strong>Závity s tímto stoupáním (${data.threads.length}):</strong></p>`;
+                        html += `<ul class="thread-list">`;
+                        for (const t of data.threads) html += threadItem(t);
+                        html += `</ul>`;
+                    }
                 }
                 
                 document.getElementById('differential-results').innerHTML = html;
