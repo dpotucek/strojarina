@@ -26,6 +26,7 @@ from tapers import (
     taper_static_data,
 )
 from hardness_conversion import METAL_REFERENCE_MATERIALS
+from triangle_diagram import render as render_triangle_diagram
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
     DILUTION_WATER_TABLE,
@@ -60,6 +61,15 @@ def _cutting_context(language):
     }
 
 
+def _triangle_context(language):
+    """Symbol-only triangle sketches shown before the first calculation."""
+    lang = 'cz' if language == 'cs' else 'en'
+    return {
+        'right_diagram': render_triangle_diagram(lang=lang, kind='right'),
+        'common_diagram': render_triangle_diagram(lang=lang, kind='general'),
+    }
+
+
 def _redeni_context():
     return {
         'dilution_volumes_ml': DILUTION_VOLUMES_ML,
@@ -89,7 +99,7 @@ PAGES = [
     ('/cutting-conditions', '/en/cutting-conditions', 'cutting_conditions.html',
      'cutting_conditions.html', _cutting_context),
     ('/tapers', '/en/tapers', 'tapers.html', 'tapers.html', _taper_context),
-    ('/triangles', '/en/triangles', 'triangles.html', 'triangles_en.html', None),
+    ('/triangles', '/en/triangles', 'triangles.html', 'triangles_en.html', _triangle_context),
     ('/redeni', '/en/solution-dilution', 'redeni.html', 'redeni_en.html',
      lambda lang: _redeni_context()),
 ]

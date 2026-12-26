@@ -24,8 +24,12 @@ so required fields produce a 400 rather than a crash.
 ## Endpoints
 
 ### Triangles
-- **POST** `/api/triangles/right` - right triangle analysis (`a`, `b`, optional `precision`)
-- **POST** `/api/triangles/common` - general triangle analysis (`a`, `b`, `c`, optional `precision`)
+- **POST** `/api/triangles/right` - right triangle analysis (`a`, `b`, optional `precision`,
+  optional `lang` = `cz` | `en`, default `cz`). Response includes `diagram`: the triangle
+  as an inline SVG using the sides A, B, C and the angles α, β, γ notation, with the
+  values of this very calculation and the entered values highlighted.
+- **POST** `/api/triangles/common` - general triangle analysis (`a`, `b`, `c`, optional
+  `precision`, optional `lang`). Same `diagram` field.
 
 ### Division head / rotary table
 - **POST** `/api/deleni` - holes needed for a desired division

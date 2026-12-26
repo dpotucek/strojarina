@@ -4,7 +4,8 @@ from flask import Blueprint, jsonify, request
 
 from app.common import api_error_response, safe_float
 from pulleys import calculate2_pulleys, find_driven_diameter
-from triangles import CommonTriangle, RightTriangle
+from triangle_diagram import render as render_triangle_diagram
+from triangles import CommonTriangle, RightTriangle, PrecisionSettings
 
 
 bp = Blueprint('mechanics', __name__)
@@ -54,6 +55,23 @@ def calculate_pulleys():
     return jsonify(result)
 
 
+DIAGRAM_KEYS = {
+    'a': 'A', 'b': 'B', 'c': 'C',
+    'angle_A': 'alpha', 'angle_B': 'beta', 'angle_C': 'gamma',
+}
+
+
+def _triangle_diagram_values(triangle):
+    """Sides and angles of a solved triangle, keyed as the diagram expects.
+
+    API/module keys are lower-case (a, b, c, angle_A, angle_B, angle_C), the
+    diagram uses upper-case sides A, B, C and Greek angle names.
+    """
+    sides = {'A': triangle.a, 'B': triangle.b, 'C': triangle.c}
+    angles = {'alpha': triangle.angle_A, 'beta': triangle.angle_B, 'gamma': triangle.angle_C}
+    return sides, angles
+
+
 @bp.route('/api/triangles/right', methods=['POST'])
 def calculate_right_triangle():
     data = request.get_json(silent=True) or {}
@@ -68,13 +86,19 @@ def calculate_right_triangle():
 
         triangle = RightTriangle(precision=precision, **params)
 
+        sides, angles = _triangle_diagram_values(triangle)
         result = {
             'success': True,
             'precision': precision,
             'triangle': triangle.get_rounded_values(),
             'heights': triangle.get_all_heights(),
             'circles_geometry': triangle.get_circles_and_geometry(),
-            'mollweide_valid': triangle.verify_mollweide()
+            'mollweide_valid': triangle.verify_mollweide(),
+            'given': sorted(params.keys()),
+            'diagram': render_triangle_diagram(
+                sides, angles, given=[DIAGRAM_KEYS[k] for k in params],
+                lang=data.get('lang', 'cz'), kind='right',
+                digits=PrecisionSettings.get_digits(precision)),
         }
     except Exception as e:
         return api_error_response(e)
@@ -95,6 +119,7 @@ def calculate_common_triangle():
 
         triangle = CommonTriangle(precision=precision, **params)
 
+        sides, angles = _triangle_diagram_values(triangle)
         result = {
             'success': True,
             'precision': precision,
@@ -106,7 +131,12 @@ def calculate_common_triangle():
                 'right': triangle.is_right_triangle(),
                 'isosceles': triangle.is_isosceles(),
                 'equilateral': triangle.is_equilateral()
-            }
+            },
+            'given': sorted(params.keys()),
+            'diagram': render_triangle_diagram(
+                sides, angles, given=[DIAGRAM_KEYS[k] for k in params],
+                lang=data.get('lang', 'cz'), kind='general',
+                digits=PrecisionSettings.get_digits(precision)),
         }
     except Exception as e:
         return api_error_response(e)

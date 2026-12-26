@@ -39,6 +39,8 @@
         .navigation { margin-top: 30px; }
         .back-link { color: #007bff; text-decoration: none; }
         .back-link:hover { text-decoration: underline; }
+        .triangle-diagram { flex: 0 0 420px; display: flex; align-items: center; justify-content: center; }
+        .triangle-diagram svg { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
     </style>
 </head>
 <body>
@@ -70,34 +72,34 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="a">Side a:</label>
+                    <label for="a">Side A (opposite α):</label>
                     <input type="text" inputmode="decimal" id="a" name="a" step="any" placeholder="Side opposite to angle A">
                 </div>
 
                 <div class="form-group">
-                    <label for="b">Side b:</label>
+                    <label for="b">Side B (opposite β):</label>
                     <input type="text" inputmode="decimal" id="b" name="b" step="any" placeholder="Side opposite to angle B">
                 </div>
 
                 <div class="form-group">
-                    <label for="c">Hypotenuse c:</label>
+                    <label for="c">Hypotenuse C (opposite γ):</label>
                     <input type="text" inputmode="decimal" id="c" name="c" step="any" placeholder="Hypotenuse">
                 </div>
 
                 <div class="form-group">
-                    <label for="angle_A">Angle A (°):</label>
+                    <label for="angle_A">Angle α (°):</label>
                     <input type="text" inputmode="decimal" id="angle_A" name="angle_A" step="any" placeholder="Angle opposite to side a">
                 </div>
 
                 <div class="form-group">
-                    <label for="angle_B">Angle B (°):</label>
+                    <label for="angle_B">Angle β (°):</label>
                     <input type="text" inputmode="decimal" id="angle_B" name="angle_B" step="any" placeholder="Angle opposite to side b">
                 </div>
 
                 <button type="submit">Calculate</button>
                 </form>
-                <div style="flex: 0 0 400px; display: flex; align-items: center; justify-content: center;">
-                    <img src="/static/data/PravouhlyTrjuhelnik.png" alt="Right Triangle" style="width: 100%; max-width: 400px; height: auto; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="triangle-diagram" id="right-diagram">
+                    {{ right_diagram | safe }}
                 </div>
             </div>
 
@@ -119,39 +121,39 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="common-a">Side a:</label>
+                    <label for="common-a">Side A (opposite α):</label>
                     <input type="text" inputmode="decimal" id="common-a" name="a" step="any" placeholder="Side opposite to angle A">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-b">Side b:</label>
+                    <label for="common-b">Side B (opposite β):</label>
                     <input type="text" inputmode="decimal" id="common-b" name="b" step="any" placeholder="Side opposite to angle B">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-c">Side c:</label>
+                    <label for="common-c">Side C (opposite γ):</label>
                     <input type="text" inputmode="decimal" id="common-c" name="c" step="any" placeholder="Side opposite to angle C">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-angle_A">Angle A (°):</label>
+                    <label for="common-angle_A">Angle α (°):</label>
                     <input type="text" inputmode="decimal" id="common-angle_A" name="angle_A" step="any" placeholder="Angle opposite to side a">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-angle_B">Angle B (°):</label>
+                    <label for="common-angle_B">Angle β (°):</label>
                     <input type="text" inputmode="decimal" id="common-angle_B" name="angle_B" step="any" placeholder="Angle opposite to side b">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-angle_C">Angle C (°):</label>
+                    <label for="common-angle_C">Angle γ (°):</label>
                     <input type="text" inputmode="decimal" id="common-angle_C" name="angle_C" step="any" placeholder="Angle opposite to side c">
                 </div>
 
                 <button type="submit">Calculate</button>
                 </form>
-                <div style="flex: 0 0 400px; display: flex; align-items: center; justify-content: center;">
-                    <img src="/static/data/ObecnyTrjuhelnik.png" alt="General Triangle" style="width: 100%; max-width: 400px; height: auto; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="triangle-diagram" id="common-diagram">
+                    {{ common_diagram | safe }}
                 </div>
             </div>
 
@@ -202,6 +204,7 @@
                 return;
             }
             
+            data.lang = 'en';
             fetch('/api/triangles/right', {
                 method: 'POST',
                 headers: {
@@ -213,19 +216,20 @@
             .then(result => {
                 const resultDiv = document.getElementById('right-result');
                 if (result.success) {
+                    if (result.diagram) document.getElementById('right-diagram').innerHTML = result.diagram;
                     const t = result.triangle;
                     const h = result.heights;
                     const cg = result.circles_geometry;
                     resultDiv.innerHTML = `
                         <h3>Result:</h3>
-                        <p><strong>Sides:</strong> a = ${t.a}, b = ${t.b}, c = ${t.c}</p>
-                        <p><strong>Angles:</strong> A = ${t.angle_A}°, B = ${t.angle_B}°, C = 90.0°</p>
+                        <p><strong>Sides:</strong> A = ${t.a}, B = ${t.b}, C = ${t.c}</p>
+                        <p><strong>Angles:</strong> α = ${t.angle_A}°, β = ${t.angle_B}°, γ = 90.0°</p>
                         <p><strong>Area:</strong> ${t.area}</p>
                         <p><strong>Perimeter:</strong> ${t.perimeter}</p>
-                        <p><strong>Heights:</strong> h_a = ${h.h_a}, h_b = ${h.h_b}, h_c = ${h.h_c}</p>
+                        <p><strong>Heights:</strong> h_A = ${h.h_a}, h_B = ${h.h_b}, h_C = ${h.h_c}</p>
                         <p><strong>Incircle:</strong> r = ${cg.inradius}</p>
                         <p><strong>Circumcircle:</strong> R = ${cg.circumradius}</p>
-                        <p><strong>Medians:</strong> m_a = ${cg.medians.m_a}, m_b = ${cg.medians.m_b}, m_c = ${cg.medians.m_c}</p>
+                        <p><strong>Medians:</strong> m_A = ${cg.medians.m_a}, m_B = ${cg.medians.m_b}, m_C = ${cg.medians.m_c}</p>
                         <p><strong>Centroid:</strong> (${cg.centroid[0]}, ${cg.centroid[1]})</p>
                         <p><strong>Mollweide verification:</strong> ${result.mollweide_valid ? 'Valid' : 'Invalid'}</p>
                         <p><strong>Precision:</strong> ${result.precision}</p>
@@ -261,6 +265,7 @@
                 return;
             }
             
+            data.lang = 'en';
             fetch('/api/triangles/common', {
                 method: 'POST',
                 headers: {
@@ -272,6 +277,7 @@
             .then(result => {
                 const resultDiv = document.getElementById('common-result');
                 if (result.success) {
+                    if (result.diagram) document.getElementById('common-diagram').innerHTML = result.diagram;
                     const t = result.triangle;
                     const h = result.heights;
                     const cg = result.circles_geometry;
@@ -283,14 +289,14 @@
                     
                     resultDiv.innerHTML = `
                         <h3>Result:</h3>
-                        <p><strong>Sides:</strong> a = ${t.a}, b = ${t.b}, c = ${t.c}</p>
-                        <p><strong>Angles:</strong> A = ${t.angle_A}°, B = ${t.angle_B}°, C = ${t.angle_C}°</p>
+                        <p><strong>Sides:</strong> A = ${t.a}, B = ${t.b}, C = ${t.c}</p>
+                        <p><strong>Angles:</strong> α = ${t.angle_A}°, β = ${t.angle_B}°, γ = ${t.angle_C}°</p>
                         <p><strong>Area:</strong> ${t.area}</p>
                         <p><strong>Perimeter:</strong> ${t.perimeter}</p>
-                        <p><strong>Heights:</strong> h_a = ${h.h_a}, h_b = ${h.h_b}, h_c = ${h.h_c}</p>
+                        <p><strong>Heights:</strong> h_A = ${h.h_a}, h_B = ${h.h_b}, h_C = ${h.h_c}</p>
                         <p><strong>Incircle:</strong> r = ${cg.inradius}</p>
                         <p><strong>Circumcircle:</strong> R = ${cg.circumradius}</p>
-                        <p><strong>Medians:</strong> m_a = ${cg.medians.m_a}, m_b = ${cg.medians.m_b}, m_c = ${cg.medians.m_c}</p>
+                        <p><strong>Medians:</strong> m_A = ${cg.medians.m_a}, m_B = ${cg.medians.m_b}, m_C = ${cg.medians.m_c}</p>
                         <p><strong>Centroid:</strong> (${cg.centroid[0]}, ${cg.centroid[1]})</p>
                         <p><strong>Triangle type:</strong> ${typeStr.length > 0 ? typeStr.join(', ') : 'general'}</p>
                         <p><strong>Mollweide verification:</strong> ${result.mollweide_valid ? 'Valid' : 'Invalid'}</p>

@@ -39,6 +39,8 @@
         .navigation { margin-top: 30px; }
         .back-link { color: #007bff; text-decoration: none; }
         .back-link:hover { text-decoration: underline; }
+        .triangle-diagram { flex: 0 0 420px; display: flex; align-items: center; justify-content: center; }
+        .triangle-diagram svg { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
     </style>
 </head>
 <body>
@@ -70,34 +72,34 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="a">Strana a:</label>
-                    <input type="text" inputmode="decimal" id="a" name="a" step="any" placeholder="Strana protilehlá úhlu A">
+                    <label for="a">Strana A (proti α):</label>
+                    <input type="text" inputmode="decimal" id="a" name="a" step="any" placeholder="strana protilehlá úhlu α">
                 </div>
 
                 <div class="form-group">
-                    <label for="b">Strana b:</label>
-                    <input type="text" inputmode="decimal" id="b" name="b" step="any" placeholder="Strana protilehlá úhlu B">
+                    <label for="b">Strana B (proti β):</label>
+                    <input type="text" inputmode="decimal" id="b" name="b" step="any" placeholder="strana protilehlá úhlu β">
                 </div>
 
                 <div class="form-group">
-                    <label for="c">Přepona c:</label>
-                    <input type="text" inputmode="decimal" id="c" name="c" step="any" placeholder="Přepona">
+                    <label for="c">Přepona C (proti γ):</label>
+                    <input type="text" inputmode="decimal" id="c" name="c" step="any" placeholder="přepona">
                 </div>
 
                 <div class="form-group">
-                    <label for="angle_A">Úhel A (°):</label>
-                    <input type="text" inputmode="decimal" id="angle_A" name="angle_A" step="any" placeholder="Úhel protilehlý straně a">
+                    <label for="angle_A">Úhel α (°):</label>
+                    <input type="text" inputmode="decimal" id="angle_A" name="angle_A" step="any" placeholder="úhel protilehlý straně A">
                 </div>
 
                 <div class="form-group">
-                    <label for="angle_B">Úhel B (°):</label>
-                    <input type="text" inputmode="decimal" id="angle_B" name="angle_B" step="any" placeholder="Úhel protilehlý straně b">
+                    <label for="angle_B">Úhel β (°):</label>
+                    <input type="text" inputmode="decimal" id="angle_B" name="angle_B" step="any" placeholder="úhel protilehlý straně B">
                 </div>
 
                 <button type="submit">Vypočítat</button>
                 </form>
-                <div style="flex: 0 0 400px; display: flex; align-items: center; justify-content: center;">
-                    <img src="/static/data/PravouhlyTrjuhelnik.png" alt="Pravoúhlý trojúhelník" style="width: 100%; max-width: 400px; height: auto; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="triangle-diagram" id="right-diagram">
+                    {{ right_diagram | safe }}
                 </div>
             </div>
 
@@ -119,39 +121,39 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="common-a">Strana a:</label>
-                    <input type="text" inputmode="decimal" id="common-a" name="a" step="any" placeholder="Strana protilehlá úhlu A">
+                    <label for="common-a">Strana A (proti α):</label>
+                    <input type="text" inputmode="decimal" id="common-a" name="a" step="any" placeholder="strana protilehlá úhlu α">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-b">Strana b:</label>
-                    <input type="text" inputmode="decimal" id="common-b" name="b" step="any" placeholder="Strana protilehlá úhlu B">
+                    <label for="common-b">Strana B (proti β):</label>
+                    <input type="text" inputmode="decimal" id="common-b" name="b" step="any" placeholder="strana protilehlá úhlu β">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-c">Strana c:</label>
-                    <input type="text" inputmode="decimal" id="common-c" name="c" step="any" placeholder="Strana protilehlá úhlu C">
+                    <label for="common-c">Strana C (proti γ):</label>
+                    <input type="text" inputmode="decimal" id="common-c" name="c" step="any" placeholder="strana protilehlá úhlu γ">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-angle_A">Úhel A (°):</label>
-                    <input type="text" inputmode="decimal" id="common-angle_A" name="angle_A" step="any" placeholder="Úhel protilehlý straně a">
+                    <label for="common-angle_A">Úhel α (°):</label>
+                    <input type="text" inputmode="decimal" id="common-angle_A" name="angle_A" step="any" placeholder="úhel protilehlý straně A">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-angle_B">Úhel B (°):</label>
-                    <input type="text" inputmode="decimal" id="common-angle_B" name="angle_B" step="any" placeholder="Úhel protilehlý straně b">
+                    <label for="common-angle_B">Úhel β (°):</label>
+                    <input type="text" inputmode="decimal" id="common-angle_B" name="angle_B" step="any" placeholder="úhel protilehlý straně B">
                 </div>
 
                 <div class="form-group">
-                    <label for="common-angle_C">Úhel C (°):</label>
-                    <input type="text" inputmode="decimal" id="common-angle_C" name="angle_C" step="any" placeholder="Úhel protilehlý straně c">
+                    <label for="common-angle_C">Úhel γ (°):</label>
+                    <input type="text" inputmode="decimal" id="common-angle_C" name="angle_C" step="any" placeholder="úhel protilehlý straně C">
                 </div>
 
                 <button type="submit">Vypočítat</button>
                 </form>
-                <div style="flex: 0 0 400px; display: flex; align-items: center; justify-content: center;">
-                    <img src="/static/data/ObecnyTrjuhelnik.png" alt="Obecný trojúhelník" style="width: 100%; max-width: 400px; height: auto; border: 1px solid #ddd; border-radius: 4px;">
+                <div class="triangle-diagram" id="common-diagram">
+                    {{ common_diagram | safe }}
                 </div>
             </div>
 
@@ -202,6 +204,7 @@
                 return;
             }
             
+            data.lang = 'cz';
             fetch('/api/triangles/right', {
                 method: 'POST',
                 headers: {
@@ -213,19 +216,20 @@
             .then(result => {
                 const resultDiv = document.getElementById('right-result');
                 if (result.success) {
+                    if (result.diagram) document.getElementById('right-diagram').innerHTML = result.diagram;
                     const t = result.triangle;
                     const h = result.heights;
                     const cg = result.circles_geometry;
                     resultDiv.innerHTML = `
                         <h3>Výsledek:</h3>
-                        <p><strong>Strany:</strong> a = ${t.a}, b = ${t.b}, c = ${t.c}</p>
-                        <p><strong>Úhly:</strong> A = ${t.angle_A}°, B = ${t.angle_B}°, C = 90.0°</p>
+                        <p><strong>Strany:</strong> A = ${t.a}, B = ${t.b}, C = ${t.c}</p>
+                        <p><strong>Úhly:</strong> α = ${t.angle_A}°, β = ${t.angle_B}°, γ = 90.0°</p>
                         <p><strong>Obsah:</strong> ${t.area}</p>
                         <p><strong>Obvod:</strong> ${t.perimeter}</p>
-                        <p><strong>Výšky:</strong> h_a = ${h.h_a}, h_b = ${h.h_b}, h_c = ${h.h_c}</p>
+                        <p><strong>Výšky:</strong> h_A = ${h.h_a}, h_B = ${h.h_b}, h_C = ${h.h_c}</p>
                         <p><strong>Vepsaná kružnice:</strong> r = ${cg.inradius}</p>
                         <p><strong>Opsaná kružnice:</strong> R = ${cg.circumradius}</p>
-                        <p><strong>Těžnice:</strong> m_a = ${cg.medians.m_a}, m_b = ${cg.medians.m_b}, m_c = ${cg.medians.m_c}</p>
+                        <p><strong>Těžnice:</strong> m_A = ${cg.medians.m_a}, m_B = ${cg.medians.m_b}, m_C = ${cg.medians.m_c}</p>
                         <p><strong>Těžiště:</strong> (${cg.centroid[0]}, ${cg.centroid[1]})</p>
                         <p><strong>Mollweide ověření:</strong> ${result.mollweide_valid ? 'Platné' : 'Neplatné'}</p>
                         <p><strong>Přesnost:</strong> ${result.precision}</p>
@@ -261,6 +265,7 @@
                 return;
             }
             
+            data.lang = 'cz';
             fetch('/api/triangles/common', {
                 method: 'POST',
                 headers: {
@@ -272,6 +277,7 @@
             .then(result => {
                 const resultDiv = document.getElementById('common-result');
                 if (result.success) {
+                    if (result.diagram) document.getElementById('common-diagram').innerHTML = result.diagram;
                     const t = result.triangle;
                     const h = result.heights;
                     const cg = result.circles_geometry;
@@ -283,14 +289,14 @@
                     
                     resultDiv.innerHTML = `
                         <h3>Výsledek:</h3>
-                        <p><strong>Strany:</strong> a = ${t.a}, b = ${t.b}, c = ${t.c}</p>
-                        <p><strong>Úhly:</strong> A = ${t.angle_A}°, B = ${t.angle_B}°, C = ${t.angle_C}°</p>
+                        <p><strong>Strany:</strong> A = ${t.a}, B = ${t.b}, C = ${t.c}</p>
+                        <p><strong>Úhly:</strong> α = ${t.angle_A}°, β = ${t.angle_B}°, γ = ${t.angle_C}°</p>
                         <p><strong>Obsah:</strong> ${t.area}</p>
                         <p><strong>Obvod:</strong> ${t.perimeter}</p>
-                        <p><strong>Výšky:</strong> h_a = ${h.h_a}, h_b = ${h.h_b}, h_c = ${h.h_c}</p>
+                        <p><strong>Výšky:</strong> h_A = ${h.h_a}, h_B = ${h.h_b}, h_C = ${h.h_c}</p>
                         <p><strong>Vepsaná kružnice:</strong> r = ${cg.inradius}</p>
                         <p><strong>Opsaná kružnice:</strong> R = ${cg.circumradius}</p>
-                        <p><strong>Těžnice:</strong> m_a = ${cg.medians.m_a}, m_b = ${cg.medians.m_b}, m_c = ${cg.medians.m_c}</p>
+                        <p><strong>Těžnice:</strong> m_A = ${cg.medians.m_a}, m_B = ${cg.medians.m_b}, m_C = ${cg.medians.m_c}</p>
                         <p><strong>Těžiště:</strong> (${cg.centroid[0]}, ${cg.centroid[1]})</p>
                         <p><strong>Typ trojúhelníku:</strong> ${typeStr.length > 0 ? typeStr.join(', ') : 'obecný'}</p>
                         <p><strong>Mollweide ověření:</strong> ${result.mollweide_valid ? 'Platné' : 'Neplatné'}</p>
