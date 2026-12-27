@@ -183,8 +183,11 @@ def _build(c1, r1, c2, r2, label1, label2, dashed2=False):
     return "\n".join(o)
 
 
-def render(kind='drive'):
+def render(kind='drive', lang='cz'):
     """Return the SVG text of the belt-drive schematic for the given tab."""
+    if kind == 'compound':
+        return _compound(lang)
+
     if kind == 'drive':
         c1, r1 = (300.0, 420.0), 95.0      # driver pulley (small)
         c2, r2 = (760.0, 350.0), 170.0     # driven pulley (large)
@@ -200,6 +203,123 @@ def render(kind='drive'):
         return _build(c1, r1, c2, r2, label1, label2, dashed2=True)
 
     raise ValueError(f"unknown schematic kind: {kind!r}")
+
+
+# ---------------------------------------------------------------------------
+# two-stage compound drive: d1 -> d2 (stage 1), d2 and d3 on one shaft,
+# d3 -> d4 (stage 2)
+# ---------------------------------------------------------------------------
+
+COMPOUND_LABELS = {
+    'cz': {'shaft': 'spole\u010dn\u00e1 h\u0159\u00eddel',
+           'formula': 'n\u2082 = n\u2081\u00b7(d\u2081/d\u2082)   '
+                      'n\u2084 = n\u2082\u00b7(d\u2083/d\u2084) = '
+                      'n\u2081\u00b7(d\u2081/d\u2082)\u00b7(d\u2083/d\u2084)'},
+    'en': {'shaft': 'common shaft',
+           'formula': 'n\u2082 = n\u2081\u00b7(d\u2081/d\u2082)   '
+                      'n\u2084 = n\u2082\u00b7(d\u2083/d\u2084) = '
+                      'n\u2081\u00b7(d\u2081/d\u2082)\u00b7(d\u2083/d\u2084)'},
+}
+
+
+def _belt_path(c1, r1, c2, r2):
+    """Closed open-belt outline around two pulleys (exact external tangents)."""
+    dx, dy = c2[0] - c1[0], c2[1] - c1[1]
+    dist = math.hypot(dx, dy)
+    gamma = math.atan2(dy, dx)
+    beta = math.acos((r1 - r2) / dist)
+    n_up = (math.cos(gamma - beta), math.sin(gamma - beta))
+    n_lo = (math.cos(gamma + beta), math.sin(gamma + beta))
+    T1u = (c1[0] + r1 * n_up[0], c1[1] + r1 * n_up[1])
+    T2u = (c2[0] + r2 * n_up[0], c2[1] + r2 * n_up[1])
+    T1l = (c1[0] + r1 * n_lo[0], c1[1] + r1 * n_lo[1])
+    T2l = (c2[0] + r2 * n_lo[0], c2[1] + r2 * n_lo[1])
+    la2 = _arc_flags(c2, T2u, T2l, 1)
+    la1 = _arc_flags(c1, T1l, T1u, 1)
+    return (f'M {_fmt(T1u[0])},{_fmt(T1u[1])} '
+            f'L {_fmt(T2u[0])},{_fmt(T2u[1])} '
+            f'A {_fmt(r2)},{_fmt(r2)} 0 {la2} 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
+            f'L {_fmt(T1l[0])},{_fmt(T1l[1])} '
+            f'A {_fmt(r1)},{_fmt(r1)} 0 {la1} 1 {_fmt(T1u[0])},{_fmt(T1u[1])} Z')
+
+
+def _pulley_icon(c, r, hub_r=22):
+    """Body, hub and radial spokes so the rotation reads clearly."""
+    o = [f'<circle cx="{_fmt(c[0])}" cy="{_fmt(c[1])}" r="{_fmt(r)}" '
+         f'fill="{FILL}" stroke="{NAVY}" stroke-width="5"/>']
+    n_spokes = max(10, round(2 * math.pi * r / 34))
+    for k in range(n_spokes):
+        a = 2 * math.pi * k / n_spokes
+        x1 = c[0] + (hub_r + 6) * math.cos(a)
+        y1 = c[1] + (hub_r + 6) * math.sin(a)
+        x2 = c[0] + (r - 8) * math.cos(a)
+        y2 = c[1] + (r - 8) * math.sin(a)
+        o.append(f'<line x1="{_fmt(x1)}" y1="{_fmt(y1)}" x2="{_fmt(x2)}" y2="{_fmt(y2)}" '
+                 f'stroke="{NAVY}" stroke-width="3" opacity="0.45"/>')
+    o.append(f'<circle cx="{_fmt(c[0])}" cy="{_fmt(c[1])}" r="{_fmt(hub_r)}" fill="#ffffff" '
+             f'stroke="{INK}" stroke-width="4"/>')
+    return "\n    ".join(o)
+
+
+def _compound_label(x, y, idx, anchor='middle'):
+    """Bold 'd<sub>idx</sub> , n<sub>idx</sub>' label."""
+    sub = 30
+    return (f'<text x="{_fmt(x)}" y="{_fmt(y)}" text-anchor="{anchor}" font-size="44" '
+            f'font-weight="700" fill="{INK}">d<tspan dy="12" font-size="{sub}">{idx}</tspan>'
+            f'<tspan dy="-12"> , n</tspan><tspan dy="12" font-size="{sub}">{idx}</tspan></text>')
+
+
+def _compound(lang='cz'):
+    """Two-stage compound drive: d1 -> d2 on the intermediate shaft, then
+    d3 (same shaft) -> d4."""
+    lab = COMPOUND_LABELS.get(lang, COMPOUND_LABELS['cz'])
+    w, h = 1000, 780
+
+    c1, r1 = (160.0, 430.0), 60.0       # driver pulley d1
+    c2, r2 = (470.0, 240.0), 105.0      # driven pulley d2 (stage 1)
+    c3, r3 = (470.0, 520.0), 70.0       # driving pulley d3 (stage 2, same shaft)
+    c4, r4 = (800.0, 520.0), 110.0      # final driven pulley d4
+
+    o = []
+    o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+             f'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">')
+    o.append(f'<rect width="{w}" height="{h}" fill="#ffffff"/>')
+
+    # common intermediate shaft - dashed line through d2 and d3
+    o.append(f'<line x1="{_fmt(c2[0])}" y1="110" x2="{_fmt(c2[0])}" y2="610" '
+             f'stroke="{MUTED}" stroke-width="6" stroke-dasharray="26 14" opacity="0.5"/>')
+    o.append(f'<text x="{_fmt(c2[0] + 18)}" y="122" font-size="20" fill="{MUTED}" '
+             f'font-style="italic">{lab["shaft"]}</text>')
+
+    # belts
+    o.append(f'<path d="{_belt_path(c1, r1, c2, r2)}" fill="none" stroke="{NAVY}" '
+             f'stroke-width="16" stroke-linejoin="round"/>')
+    o.append(f'<path d="{_belt_path(c3, r3, c4, r4)}" fill="none" stroke="{NAVY}" '
+             f'stroke-width="16" stroke-linejoin="round"/>')
+
+    # pulleys
+    o.append(_pulley_icon(c1, r1, 18))
+    o.append(_pulley_icon(c2, r2, 26))
+    o.append(_pulley_icon(c3, r3, 20))
+    o.append(_pulley_icon(c4, r4, 30))
+
+    # rotation arrows on the outer pulleys
+    o.append(_rot_arrow(c1, 34, math.radians(-160), math.radians(-70)))
+    o.append(_rot_arrow(c4, 90, math.radians(-150), math.radians(-60)))
+
+    # labels
+    o.append(_compound_label(c1[0], c1[1] + r1 + 62, '1'))
+    o.append(_compound_label(c2[0] + r2 + 18, c2[1] + 16, '2', anchor='start'))
+    o.append(_compound_label(c3[0], c3[1] + r3 + 66, '3'))
+    o.append(_compound_label(c4[0], c4[1] - r4 - 40, '4'))
+
+    # legend / formula strip
+    o.append(f'<line x1="40" y1="690" x2="{w - 40}" y2="690" stroke="#cbd5e1" stroke-width="2"/>')
+    o.append(f'<text x="40" y="725" font-size="19" fill="{MUTED}" '
+             f'font-family="DejaVu Sans Mono, Liberation Mono, monospace">{lab["formula"]}</text>')
+
+    o.append('</svg>')
+    return "\n".join(o)
 
 
 if __name__ == '__main__':

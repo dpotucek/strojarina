@@ -60,3 +60,31 @@ def test_pulley():
 if __name__ == "__main__":
     test_pulley()
 
+def calculate_compound_pulleys(RPM, d1, d2, d3, d4, c1, c2):
+    """Two-stage compound belt drive on a shared intermediate shaft.
+
+    Stage 1: driver d1 (RPM) -> d2 on the intermediate shaft.
+    Stage 2: d3 on the same shaft -> d4.
+
+    Returns (n2, n4, ratio, L1, L2):
+      n2     intermediate-shaft RPM (= d3 RPM, they share the shaft)
+      n4     final driven pulley RPM
+      ratio  total speed ratio i = (d2/d1) * (d4/d3)
+      L1, L2 open-belt lengths of stage 1 and stage 2 (same approximation
+             as calculate2_pulleys)
+    """
+    for name, value in (('RPM', RPM), ('d1', d1), ('d2', d2), ('d3', d3),
+                        ('d4', d4), ('c1', c1), ('c2', c2)):
+        if value <= 0:
+            raise ValueError(f"{name} must be greater than 0")
+
+    n2 = RPM * (d1 / d2)
+    n4 = n2 * (d3 / d4)
+    ratio = (d2 / d1) * (d4 / d3)
+    length1 = (2 * c1
+               + (pi * (d1 + d2)) / 2
+               + (d2 - d1) ** 2 / (4 * c1))
+    length2 = (2 * c2
+               + (pi * (d3 + d4)) / 2
+               + (d4 - d3) ** 2 / (4 * c2))
+    return (n2, n4, ratio, length1, length2)

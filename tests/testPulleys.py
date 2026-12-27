@@ -6,7 +6,7 @@ Unit tests for pulleys module.
 """
 
 import unittest
-from pulleys import calculate2_pulleys, find_driven_diameter
+from pulleys import calculate2_pulleys, calculate_compound_pulleys, find_driven_diameter
 
 class TestPulleys(unittest.TestCase):
 
@@ -65,6 +65,38 @@ class TestPulleys(unittest.TestCase):
         # Use case 6: Speed increase (overdrive)
         result = find_driven_diameter(1000, 2000, 5)
         self.assertAlmostEqual(result, 2.5, places=1)
+
+
+    def test_compound_pulleys(self):
+        # 1450 RPM, d1=10 -> d2=20 halves the speed; d3=8 -> d4=16 halves it again
+        n2, n4, ratio, L1, L2 = calculate_compound_pulleys(1450, 10, 20, 8, 16, 65, 45)
+        self.assertAlmostEqual(n2, 725.0, places=6)
+        self.assertAlmostEqual(n4, 362.5, places=6)
+        self.assertAlmostEqual(ratio, 4.0, places=6)
+        # stage lengths match the two-pulley formula for the same pair
+        _, expected1 = calculate2_pulleys(1450, 10, 20, 65)
+        _, expected2 = calculate2_pulleys(725, 8, 16, 45)
+        self.assertAlmostEqual(L1, expected1, places=6)
+        self.assertAlmostEqual(L2, expected2, places=6)
+
+    def test_compound_speed_increase(self):
+        n2, n4, ratio, _, _ = calculate_compound_pulleys(1000, 20, 10, 16, 8, 50, 50)
+        self.assertAlmostEqual(n2, 2000.0, places=6)
+        self.assertAlmostEqual(n4, 4000.0, places=6)
+        self.assertAlmostEqual(ratio, 0.25, places=6)
+
+    def test_compound_ratio_identity(self):
+        n2, n4, ratio, _, _ = calculate_compound_pulleys(1500, 8, 12, 9, 18, 40, 60)
+        self.assertAlmostEqual(ratio, 1500 / n4, places=6)
+        self.assertAlmostEqual(n2, 1500 * 8 / 12, places=6)
+
+    def test_compound_rejects_non_positive(self):
+        for args in ((0, 10, 20, 8, 16, 65, 45),
+                     (1450, 0, 20, 8, 16, 65, 45),
+                     (1450, 10, 20, 8, 16, -1, 45)):
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    calculate_compound_pulleys(*args)
 
 if __name__ == '__main__':
     unittest.main()

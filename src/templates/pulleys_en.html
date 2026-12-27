@@ -56,10 +56,14 @@
         <div class="diagram" id="diagram-find_diameter" style="display:none;">
             {{ pulleys_find_diagram | safe }}
         </div>
+        <div class="diagram" id="diagram-compound" style="display:none;">
+            {{ pulleys_compound_diagram | safe }}
+        </div>
         
         <div class="tabs">
             <button class="tab active" onclick="showTab('calculate')">Calculate RPM & Length</button>
             <button class="tab" onclick="showTab('find_diameter')">Find Diameter</button>
+            <button class="tab" onclick="showTab('compound')">Three Pulleys (Compound Drive)</button>
         </div>
         
         <div id="calculate" class="tab-content active">
@@ -105,6 +109,40 @@
             </div>
             
             <button onclick="findDiameter()">Calculate</button>
+        </div>
+
+        <div id="compound" class="tab-content">
+            <h3>Two-stage compound drive (three pulleys)</h3>
+            <p>Driver pulley d₁ (n₁) drives pulley d₂ on the intermediate shaft. Pulley d₃ on the same shaft then drives the output pulley d₄.</p>
+            <div class="form-group">
+                <label>n₁ – Driver pulley RPM:</label>
+                <input type="text" inputmode="decimal" id="comp-driver-rpm" value="1450" step="1" min="1">
+            </div>
+            <div class="form-group">
+                <label>d₁ – Driver pulley diameter (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d1" value="10" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>d₂ – Intermediate shaft pulley, stage 1 (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d2" value="20" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>d₃ – Intermediate shaft pulley, stage 2 (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d3" value="8" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>d₄ – Output pulley diameter (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d4" value="16" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>c₁ – Center distance d₁–d₂ (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-c1" value="65" step="0.1" min="1">
+            </div>
+            <div class="form-group">
+                <label>c₂ – Center distance d₃–d₄ (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-c2" value="45" step="0.1" min="1">
+            </div>
+            <button onclick="calculateCompound()">Calculate</button>
         </div>
         
         <div id="results" class="results">
@@ -174,6 +212,29 @@
             });
         }
         
+        async function calculateCompound() {
+            const ids = ['comp-driver-rpm', 'comp-d1', 'comp-d2', 'comp-d3', 'comp-d4', 'comp-c1', 'comp-c2'];
+            const values = {};
+            for (const id of ids) values[id] = document.getElementById(id).value;
+            if (ids.some(id => !values[id])) {
+                alert('Enter all parameters');
+                return;
+            }
+            if (ids.some(id => parseFlexibleNumber(values[id]) <= 0)) {
+                alert('All values must be greater than 0');
+                return;
+            }
+            await calculatePulley('compound', {
+                driver_rpm: parseFlexibleNumber(values['comp-driver-rpm']),
+                d1: parseFlexibleNumber(values['comp-d1']),
+                d2: parseFlexibleNumber(values['comp-d2']),
+                d3: parseFlexibleNumber(values['comp-d3']),
+                d4: parseFlexibleNumber(values['comp-d4']),
+                c1: parseFlexibleNumber(values['comp-c1']),
+                c2: parseFlexibleNumber(values['comp-c2'])
+            });
+        }
+
         async function calculatePulley(type, params) {
             try {
                 const response = await fetch('/api/pulleys', {
@@ -195,7 +256,18 @@
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
                     
-                    if (data.type === 'calculate') {
+                    if (data.type === 'compound') {
+                        html += `<p><strong>Stage 1:</strong> d₁ = ${data.d1} cm (n₁ = ${data.driver_rpm} RPM) → d₂ = ${data.d2} cm</p>`;
+                        html += `<p><strong>Intermediate shaft:</strong> n₂ = ${data.n2} RPM, d₃ = ${data.d3} cm</p>`;
+                        html += `<p><strong>Stage 2:</strong> d₃ = ${data.d3} cm → d₄ = ${data.d4} cm</p>`;
+                        html += `<p><strong>Center distances:</strong> c₁ = ${data.c1} cm, c₂ = ${data.c2} cm</p>`;
+                        html += `<hr>`;
+                        html += `<p style="color: #007bff;"><strong>Total gear ratio i = n₁/n₄:</strong> ${data.ratio}</p>`;
+                        html += `<p style="color: #007bff;"><strong>Intermediate shaft RPM:</strong> n₂ = ${data.n2} RPM</p>`;
+                        html += `<p style="color: #007bff;"><strong>Output pulley RPM:</strong> n₄ = ${data.n4} RPM</p>`;
+                        html += `<p style="color: #007bff;"><strong>Belt length, stage 1:</strong> ${data.belt_length1} cm</p>`;
+                        html += `<p style="color: #007bff;"><strong>Belt length, stage 2:</strong> ${data.belt_length2} cm</p>`;
+                    } else if (data.type === 'calculate') {
                         html += `<p><strong>Driver pulley:</strong> d₁ = ${data.driver_dia} cm, n₁ = ${data.driver_rpm} RPM</p>`;
                         html += `<p><strong>Driven pulley:</strong> d₂ = ${data.driven_dia} cm</p>`;
                         html += `<p><strong>Center distance:</strong> c = ${data.distance} cm</p>`;

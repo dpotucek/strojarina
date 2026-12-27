@@ -52,10 +52,14 @@
         <div class="diagram" id="diagram-find_diameter" style="display:none;">
             {{ pulleys_find_diagram | safe }}
         </div>
+        <div class="diagram" id="diagram-compound" style="display:none;">
+            {{ pulleys_compound_diagram | safe }}
+        </div>
         
         <div class="tabs">
             <button class="tab active" onclick="showTab('calculate')">Výpočet otáček a délky</button>
             <button class="tab" onclick="showTab('find_diameter')">Hledání průměru</button>
+            <button class="tab" onclick="showTab('compound')">Tři řemenice (složený převod)</button>
         </div>
         
         <div id="calculate" class="tab-content active">
@@ -101,6 +105,40 @@
             </div>
             
             <button onclick="findDiameter()">Vypočítat</button>
+        </div>
+
+        <div id="compound" class="tab-content">
+            <h3>Dvoustupňový složený převod (tři řemenice)</h3>
+            <p>Hnací řemenice d₁ (n₁) pohání řemenici d₂ na mezihřídeli. Na téže hřídeli je řemenice d₃, která pohání výstupní řemenici d₄.</p>
+            <div class="form-group">
+                <label>n₁ – Otáčky hnací řemenice (RPM):</label>
+                <input type="text" inputmode="decimal" id="comp-driver-rpm" value="1450" step="1" min="1">
+            </div>
+            <div class="form-group">
+                <label>d₁ – Průměr hnací řemenice (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d1" value="10" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>d₂ – Průměr řemenice na mezihřídeli, 1. stupeň (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d2" value="20" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>d₃ – Průměr řemenice na mezihřídeli, 2. stupeň (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d3" value="8" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>d₄ – Průměr výstupní řemenice (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-d4" value="16" step="0.1" min="0.1">
+            </div>
+            <div class="form-group">
+                <label>c₁ – Vzdálenost středů d₁–d₂ (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-c1" value="65" step="0.1" min="1">
+            </div>
+            <div class="form-group">
+                <label>c₂ – Vzdálenost středů d₃–d₄ (cm):</label>
+                <input type="text" inputmode="decimal" id="comp-c2" value="45" step="0.1" min="1">
+            </div>
+            <button onclick="calculateCompound()">Vypočítat</button>
         </div>
         
         <div id="results" class="results">
@@ -175,6 +213,29 @@
             });
         }
         
+        async function calculateCompound() {
+            const ids = ['comp-driver-rpm', 'comp-d1', 'comp-d2', 'comp-d3', 'comp-d4', 'comp-c1', 'comp-c2'];
+            const values = {};
+            for (const id of ids) values[id] = document.getElementById(id).value;
+            if (ids.some(id => !values[id])) {
+                alert('Zadejte všechny parametry');
+                return;
+            }
+            if (ids.some(id => parseFlexibleNumber(values[id]) <= 0)) {
+                alert('Všechny hodnoty musí být větší než 0');
+                return;
+            }
+            await calculatePulley('compound', {
+                driver_rpm: parseFlexibleNumber(values['comp-driver-rpm']),
+                d1: parseFlexibleNumber(values['comp-d1']),
+                d2: parseFlexibleNumber(values['comp-d2']),
+                d3: parseFlexibleNumber(values['comp-d3']),
+                d4: parseFlexibleNumber(values['comp-d4']),
+                c1: parseFlexibleNumber(values['comp-c1']),
+                c2: parseFlexibleNumber(values['comp-c2'])
+            });
+        }
+
         async function calculatePulley(type, params) {
             try {
                 const response = await fetch('/api/pulleys', {
@@ -196,7 +257,18 @@
                 if (data.success) {
                     html = `<h3>Výsledky výpočtu:</h3>`;
                     
-                    if (data.type === 'calculate') {
+                    if (data.type === 'compound') {
+                        html += `<p><strong>1. stupeň:</strong> d₁ = ${data.d1} cm (n₁ = ${data.driver_rpm} RPM) → d₂ = ${data.d2} cm</p>`;
+                        html += `<p><strong>Mezihřídel:</strong> n₂ = ${data.n2} RPM, d₃ = ${data.d3} cm</p>`;
+                        html += `<p><strong>2. stupeň:</strong> d₃ = ${data.d3} cm → d₄ = ${data.d4} cm</p>`;
+                        html += `<p><strong>Vzdálenosti středů:</strong> c₁ = ${data.c1} cm, c₂ = ${data.c2} cm</p>`;
+                        html += `<hr>`;
+                        html += `<p style="color: #007bff;"><strong>Celkový převodový poměr i = n₁/n₄:</strong> ${data.ratio}</p>`;
+                        html += `<p style="color: #007bff;"><strong>Otáčky mezihřídele:</strong> n₂ = ${data.n2} RPM</p>`;
+                        html += `<p style="color: #007bff;"><strong>Otáčky výstupní řemenice:</strong> n₄ = ${data.n4} RPM</p>`;
+                        html += `<p style="color: #007bff;"><strong>Délka řemene 1. stupně:</strong> ${data.belt_length1} cm</p>`;
+                        html += `<p style="color: #007bff;"><strong>Délka řemene 2. stupně:</strong> ${data.belt_length2} cm</p>`;
+                    } else if (data.type === 'calculate') {
                         html += `<p><strong>Hnací řemenice:</strong> d₁ = ${data.driver_dia} cm, n₁ = ${data.driver_rpm} RPM</p>`;
                         html += `<p><strong>Hnaná řemenice:</strong> d₂ = ${data.driven_dia} cm</p>`;
                         html += `<p><strong>Vzdálenost středů:</strong> c = ${data.distance} cm</p>`;

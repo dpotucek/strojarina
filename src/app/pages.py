@@ -105,9 +105,11 @@ def _material_bending_context(language):
 
 def _pulleys_context(language):
     """Belt-drive schematic shown above both calculation tabs."""
+    lang = 'en' if language == 'en' else 'cz'
     return {
         'pulleys_drive_diagram': render_pulleys_diagram('drive'),
         'pulleys_find_diagram': render_pulleys_diagram('find'),
+        'pulleys_compound_diagram': render_pulleys_diagram('compound', lang),
     }
 
 

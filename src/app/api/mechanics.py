@@ -3,7 +3,7 @@
 from flask import Blueprint, jsonify, request
 
 from app.common import api_error_response, safe_float
-from pulleys import calculate2_pulleys, find_driven_diameter
+from pulleys import calculate2_pulleys, calculate_compound_pulleys, find_driven_diameter
 from triangle_diagram import render as render_triangle_diagram
 from triangles import CommonTriangle, IsoscelesTriangle, RightTriangle, PrecisionSettings
 
@@ -17,7 +17,31 @@ def calculate_pulleys():
     calculation_type = data.get('type')
 
     try:
-        if calculation_type == 'calculate':
+        if calculation_type == 'compound':
+            driver_rpm = safe_float(data.get('driver_rpm'), 'driver_rpm')
+            d1 = safe_float(data.get('d1'), 'd1')
+            d2 = safe_float(data.get('d2'), 'd2')
+            d3 = safe_float(data.get('d3'), 'd3')
+            d4 = safe_float(data.get('d4'), 'd4')
+            c1 = safe_float(data.get('c1'), 'c1')
+            c2 = safe_float(data.get('c2'), 'c2')
+
+            n2, n4, ratio, length1, length2 = calculate_compound_pulleys(
+                driver_rpm, d1, d2, d3, d4, c1, c2)
+
+            result = {
+                'success': True,
+                'type': 'compound',
+                'driver_rpm': driver_rpm,
+                'd1': d1, 'd2': d2, 'd3': d3, 'd4': d4,
+                'c1': c1, 'c2': c2,
+                'n2': round(n2, 2),
+                'n4': round(n4, 2),
+                'ratio': round(ratio, 3),
+                'belt_length1': round(length1, 2),
+                'belt_length2': round(length2, 2)
+            }
+        elif calculation_type == 'calculate':
             driver_rpm = safe_float(data.get('driver_rpm'), 'driver_rpm')
             driver_dia = safe_float(data.get('driver_dia'), 'driver_dia')
             driven_dia = safe_float(data.get('driven_dia'), 'driven_dia')
