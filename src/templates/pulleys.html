@@ -46,8 +46,11 @@
             <p>Výpočty parametrů řemenic - otáčky, průměry a délka řemene.</p>
         </div>
 
-        <div class="diagram" id="pulleys-diagram">
-            {{ pulleys_diagram | safe }}
+        <div class="diagram" id="diagram-calculate">
+            {{ pulleys_drive_diagram | safe }}
+        </div>
+        <div class="diagram" id="diagram-find_diameter" style="display:none;">
+            {{ pulleys_find_diagram | safe }}
         </div>
         
         <div class="tabs">
@@ -118,6 +121,10 @@
             
             event.target.classList.add('active');
             document.getElementById(tabName).classList.add('active');
+            
+            document.querySelectorAll('.diagram').forEach(d => d.style.display = 'none');
+            const diagram = document.getElementById('diagram-' + tabName);
+            if (diagram) diagram.style.display = 'block';
             
             document.getElementById('results').innerHTML = '<p>Zadejte parametry a klikněte na Vypočítat</p>';
         }

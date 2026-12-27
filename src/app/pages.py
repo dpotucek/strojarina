@@ -97,7 +97,10 @@ def _redeni_context():
 
 def _pulleys_context(language):
     """Belt-drive schematic shown above both calculation tabs."""
-    return {'pulleys_diagram': render_pulleys_diagram()}
+    return {
+        'pulleys_drive_diagram': render_pulleys_diagram('drive'),
+        'pulleys_find_diagram': render_pulleys_diagram('find'),
+    }
 
 
 # (cs_path, en_path, cs_template, en_template, context factory)

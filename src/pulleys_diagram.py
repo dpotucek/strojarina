@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Static SVG schematic of a two-pulley open belt drive.
+"""SVG schematics of a two-pulley open belt drive for the pulleys module.
 
-Draws the approved schematic for the pulleys module: two toothed pulleys
-(driver d1, driven d2) connected by an open belt tangent to both pulley
-circles, centre distance c, rotation arrows and labels matching the
-form fields (d1, n1, d2, n2, c).
+Two approved variants, selected by `kind`:
+
+- 'drive'  - calculation of driven RPM and belt length: small driver
+  pulley (d1, n1), large driven pulley (d2, n2), centre distance c.
+- 'find'   - finding the driven diameter: large driver pulley (d1, n1),
+  unknown driven pulley drawn dashed with "d2 = ?", target RPM n2.
 
 Geometry is exact: for unequal radii the common external tangent normals
 are computed from the centre-line angle gamma and half-wrap correction
-beta = acos((r2 - r1) / c_distance).
+beta = acos((r2 - r1) / c_distance).  Labels use tspan subscripts so the
+symbols match the form fields (d1, n1, d2, n2, c).
 """
 import math
 
@@ -20,8 +23,6 @@ FILL  = "#dce6f2"
 MUTED = "#64748b"
 
 W, H = 1000, 660
-C1 = (300.0, 420.0); r1 = 95.0      # driver pulley (small)
-C2 = (760.0, 350.0); r2 = 170.0     # driven pulley (large)
 
 
 def _fmt(v):
@@ -58,9 +59,20 @@ def _rot_arrow(c, r_arc, a1, a2, colour=BLUE, width=4):
     )
 
 
-def render():
-    """Return the SVG text of the belt-drive schematic."""
-    dx, dy = C2[0] - C1[0], C2[1] - C1[1]
+def _sub_label(x, y, sym, idx, extra="", size=44, sub=30):
+    """Label like d<sub>1</sub> , n<sub>1</sub> or d<sub>2</sub> = ?"""
+    if extra:
+        return (f'<text x="{_fmt(x)}" y="{_fmt(y)}" font-size="{size}" font-weight="700" fill="{INK}">'
+                f'{sym}<tspan dy="12" font-size="{sub}">{idx}</tspan>'
+                f'<tspan dy="-12"> {extra}</tspan></text>')
+    return (f'<text x="{_fmt(x)}" y="{_fmt(y)}" font-size="{size}" font-weight="700" fill="{INK}">'
+            f'{sym}<tspan dy="12" font-size="{sub}">{idx}</tspan>'
+            f'<tspan dy="-12"> , n</tspan><tspan dy="12" font-size="{sub}">{idx}</tspan></text>')
+
+
+def _build(c1, r1, c2, r2, label1, label2, dashed2=False):
+    """Draw the drive with driver (c1, r1) and driven (c2, r2) pulleys."""
+    dx, dy = c2[0] - c1[0], c2[1] - c1[1]
     dist = math.hypot(dx, dy)
     gamma = math.atan2(dy, dx)
     beta = math.acos((r2 - r1) / dist)
@@ -71,10 +83,10 @@ def render():
     def on_circle(c, r, nv):
         return (c[0] + r * nv[0], c[1] + r * nv[1])
 
-    T1u = on_circle(C1, r1, n_up); T2u = on_circle(C2, r2, n_up)
-    T1l = on_circle(C1, r1, n_lo); T2l = on_circle(C2, r2, n_lo)
+    T1u = on_circle(c1, r1, n_up); T2u = on_circle(c2, r2, n_up)
+    T1l = on_circle(c1, r1, n_lo); T2l = on_circle(c2, r2, n_lo)
 
-    mid = ((C1[0] + C2[0]) / 2, (C1[1] + C2[1]) / 2)
+    mid = ((c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2)
     slope = dy / dx
 
     o = []
@@ -83,8 +95,8 @@ def render():
     o.append(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 
     # centre line and vertical axis with arrowhead
-    o.append(f'<line x1="{_fmt(C1[0] - 60)}" y1="{_fmt(C1[1] - (C1[0] - 240) * slope)}" '
-             f'x2="{_fmt(C2[0] + 60)}" y2="{_fmt(C1[1] + (C2[0] + 60 - C1[0]) * slope)}" '
+    o.append(f'<line x1="{_fmt(c1[0] - 60)}" y1="{_fmt(c1[1] - (c1[0] - 240) * slope)}" '
+             f'x2="{_fmt(c2[0] + 60)}" y2="{_fmt(c1[1] + (c2[0] + 60 - c1[0]) * slope)}" '
              f'stroke="{MUTED}" stroke-width="2.5" stroke-dasharray="12 9"/>')
     o.append(f'<line x1="{_fmt(mid[0])}" y1="588" x2="{_fmt(mid[0])}" y2="128" '
              f'stroke="{MUTED}" stroke-width="2.5" stroke-dasharray="12 9"/>')
@@ -92,55 +104,93 @@ def render():
              f'fill="{MUTED}"/>')
 
     # vertical drop lines from centres down to the c dimension line
-    for c in (C1, C2):
+    for c in (c1, c2):
         o.append(f'<line x1="{_fmt(c[0])}" y1="{_fmt(c[1])}" x2="{_fmt(c[0])}" y2="588" '
                  f'stroke="{MUTED}" stroke-width="1.6" stroke-dasharray="6 6" opacity="0.7"/>')
 
-    # pulleys: teeth, body, hub
-    o.append(_teeth(C1, r1, round(2 * math.pi * r1 / 26)))
-    o.append(_teeth(C2, r2, round(2 * math.pi * r2 / 26)))
-    o.append(f'<circle cx="{_fmt(C1[0])}" cy="{_fmt(C1[1])}" r="{_fmt(r1)}" '
+    # driven pulley may be unknown: dashed outline, no teeth, lighter fill
+    o.append(_teeth(c1, r1, round(2 * math.pi * r1 / 26)))
+    if not dashed2:
+        o.append(_teeth(c2, r2, round(2 * math.pi * r2 / 26)))
+    if dashed2:
+        o.append(f'<circle cx="{_fmt(c2[0])}" cy="{_fmt(c2[1])}" r="{_fmt(r2)}" fill="#f1f5f9" '
+                 f'stroke="{NAVY}" stroke-width="5" stroke-dasharray="16 12"/>')
+    else:
+        o.append(f'<circle cx="{_fmt(c2[0])}" cy="{_fmt(c2[1])}" r="{_fmt(r2)}" '
+                 f'fill="{FILL}" stroke="{NAVY}" stroke-width="5"/>')
+    o.append(f'<circle cx="{_fmt(c1[0])}" cy="{_fmt(c1[1])}" r="{_fmt(r1)}" '
              f'fill="{FILL}" stroke="{NAVY}" stroke-width="5"/>')
-    o.append(f'<circle cx="{_fmt(C2[0])}" cy="{_fmt(C2[1])}" r="{_fmt(r2)}" '
-             f'fill="{FILL}" stroke="{NAVY}" stroke-width="5"/>')
-    o.append(f'<circle cx="{_fmt(C1[0])}" cy="{_fmt(C1[1])}" r="20" fill="#ffffff" '
+    o.append(f'<circle cx="{_fmt(c1[0])}" cy="{_fmt(c1[1])}" r="20" fill="#ffffff" '
              f'stroke="{INK}" stroke-width="4"/>')
-    o.append(f'<circle cx="{_fmt(C2[0])}" cy="{_fmt(C2[1])}" r="30" fill="#ffffff" '
-             f'stroke="{INK}" stroke-width="4"/>')
+    if dashed2:
+        o.append(f'<circle cx="{_fmt(c2[0])}" cy="{_fmt(c2[1])}" r="30" fill="#ffffff" '
+                 f'stroke="{INK}" stroke-width="4" stroke-dasharray="10 8"/>')
+    else:
+        o.append(f'<circle cx="{_fmt(c2[0])}" cy="{_fmt(c2[1])}" r="30" fill="#ffffff" '
+                 f'stroke="{INK}" stroke-width="4"/>')
 
     # rotation arrows
-    o.append(_rot_arrow(C1, 48, math.radians(-160), math.radians(-70)))
-    o.append(_rot_arrow(C2, 72, math.radians(-150), math.radians(-60)))
+    o.append(_rot_arrow(c1, 48, math.radians(-160), math.radians(-70)))
+    o.append(_rot_arrow(c2, 72, math.radians(-150), math.radians(-60)))
 
     # belt: upper tangent -> wrap on driven -> lower tangent -> wrap on driver
-    o.append(f'<path d="M {_fmt(T1u[0])},{_fmt(T1u[1])} '
-             f'L {_fmt(T2u[0])},{_fmt(T2u[1])} '
-             f'A {_fmt(r2)},{_fmt(r2)} 0 0 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
-             f'L {_fmt(T1l[0])},{_fmt(T1l[1])} '
-             f'A {_fmt(r1)},{_fmt(r1)} 0 1 1 {_fmt(T1u[0])},{_fmt(T1u[1])} Z" '
-             f'fill="none" stroke="{NAVY}" stroke-width="18" stroke-linejoin="round"/>')
+    belt_common = f'fill="none" stroke="{NAVY}" stroke-width="18" stroke-linejoin="round"'
+    if dashed2:
+        # known part solid, the wrap on the unknown pulley and the lower
+        # tangent (its position depends on the unknown radius) dashed
+        o.append(f'<path d="M {_fmt(T1u[0])},{_fmt(T1u[1])} L {_fmt(T2u[0])},{_fmt(T2u[1])}" '
+                 f'{belt_common}/>')
+        o.append(f'<path d="M {_fmt(T2u[0])},{_fmt(T2u[1])} '
+                 f'A {_fmt(r2)},{_fmt(r2)} 0 0 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
+                 f'L {_fmt(T1l[0])},{_fmt(T1l[1])}" '
+                 f'{belt_common} stroke-dasharray="24 16"/>')
+        o.append(f'<path d="M {_fmt(T1l[0])},{_fmt(T1l[1])} '
+                 f'A {_fmt(r1)},{_fmt(r1)} 0 1 1 {_fmt(T1u[0])},{_fmt(T1u[1])}" '
+                 f'{belt_common}/>')
+    else:
+        o.append(f'<path d="M {_fmt(T1u[0])},{_fmt(T1u[1])} '
+                 f'L {_fmt(T2u[0])},{_fmt(T2u[1])} '
+                 f'A {_fmt(r2)},{_fmt(r2)} 0 0 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
+                 f'L {_fmt(T1l[0])},{_fmt(T1l[1])} '
+                 f'A {_fmt(r1)},{_fmt(r1)} 0 1 1 {_fmt(T1u[0])},{_fmt(T1u[1])} Z" '
+                 f'{belt_common}/>')
 
     # centre-distance dimension line with arrowheads
     cy = 588
-    o.append(f'<line x1="{_fmt(C1[0] + 10)}" y1="{cy}" x2="{_fmt(C2[0] - 10)}" y2="{cy}" '
+    o.append(f'<line x1="{_fmt(c1[0] + 10)}" y1="{cy}" x2="{_fmt(c2[0] - 10)}" y2="{cy}" '
              f'stroke="{MUTED}" stroke-width="2.5" stroke-dasharray="12 9"/>')
-    o.append(f'<path d="M {_fmt(C1[0])},{cy} L {_fmt(C1[0] + 22)},{cy - 8} L {_fmt(C1[0] + 22)},{cy + 8} Z" '
+    o.append(f'<path d="M {_fmt(c1[0])},{cy} L {_fmt(c1[0] + 22)},{cy - 8} L {_fmt(c1[0] + 22)},{cy + 8} Z" '
              f'fill="{MUTED}"/>')
-    o.append(f'<path d="M {_fmt(C2[0])},{cy} L {_fmt(C2[0] - 22)},{cy - 8} L {_fmt(C2[0] - 22)},{cy + 8} Z" '
+    o.append(f'<path d="M {_fmt(c2[0])},{cy} L {_fmt(c2[0] - 22)},{cy - 8} L {_fmt(c2[0] - 22)},{cy + 8} Z" '
              f'fill="{MUTED}"/>')
 
-    # labels (tspan subscripts survive every renderer)
-    o.append(f'<text x="150" y="245" font-size="44" font-weight="700" fill="{INK}">'
-             f'd<tspan dy="12" font-size="30">1</tspan><tspan dy="-12"> , n</tspan>'
-             f'<tspan dy="12" font-size="30">1</tspan></text>')
-    o.append(f'<text x="795" y="115" font-size="44" font-weight="700" fill="{INK}">'
-             f'd<tspan dy="12" font-size="30">2</tspan><tspan dy="-12"> , n</tspan>'
-             f'<tspan dy="12" font-size="30">2</tspan></text>')
+    # labels
+    o.append(label1)
+    o.append(label2)
     o.append(f'<text x="{_fmt(mid[0])}" y="648" text-anchor="middle" font-size="44" '
              f'font-weight="700" font-style="italic" fill="{INK}">c</text>')
 
     o.append('</svg>')
     return "\n".join(o)
+
+
+def render(kind='drive'):
+    """Return the SVG text of the belt-drive schematic for the given tab."""
+    if kind == 'drive':
+        c1, r1 = (300.0, 420.0), 95.0      # driver pulley (small)
+        c2, r2 = (760.0, 350.0), 170.0     # driven pulley (large)
+        label1 = _sub_label(150, 245, 'd', '1')
+        label2 = _sub_label(770, 115, 'd', '2')
+        return _build(c1, r1, c2, r2, label1, label2)
+
+    if kind == 'find':
+        c1, r1 = (300.0, 380.0), 170.0     # driver pulley (large, known)
+        c2, r2 = (760.0, 420.0), 95.0      # driven pulley (small, sought)
+        label1 = _sub_label(140, 130, 'd', '1')
+        label2 = _sub_label(795, 648, 'd', '2', extra='= ?')
+        return _build(c1, r1, c2, r2, label1, label2, dashed2=True)
+
+    raise ValueError(f"unknown schematic kind: {kind!r}")
 
 
 if __name__ == '__main__':
