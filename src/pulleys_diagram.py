@@ -11,7 +11,7 @@ Two approved variants, selected by `kind`:
 
 Geometry is exact: for unequal radii the common external tangent normals
 are computed from the centre-line angle gamma and half-wrap correction
-beta = acos((r2 - r1) / c_distance).  Labels use tspan subscripts so the
+beta = acos((r1 - r2) / c_distance).  Labels use tspan subscripts so the
 symbols match the form fields (d1, n1, d2, n2, c).
 """
 import math
@@ -70,12 +70,26 @@ def _sub_label(x, y, sym, idx, extra="", size=44, sub=30):
             f'<tspan dy="-12"> , n</tspan><tspan dy="12" font-size="{sub}">{idx}</tspan></text>')
 
 
+
+def _arc_flags(c, p_from, p_to, sweep=1):
+    """Return the SVG large-arc flag for an arc around centre c from p_from
+    to p_to travelled in the direction given by sweep (1 = clockwise in
+    SVG's y-down coordinates).  large=1 when the covered angle exceeds 180."""
+    a1 = math.atan2(p_from[1] - c[1], p_from[0] - c[0])
+    a2 = math.atan2(p_to[1] - c[1], p_to[0] - c[0])
+    if sweep:
+        span = (a2 - a1) % (2 * math.pi)
+    else:
+        span = (a1 - a2) % (2 * math.pi)
+    return 1 if span > math.pi else 0
+
+
 def _build(c1, r1, c2, r2, label1, label2, dashed2=False):
     """Draw the drive with driver (c1, r1) and driven (c2, r2) pulleys."""
     dx, dy = c2[0] - c1[0], c2[1] - c1[1]
     dist = math.hypot(dx, dy)
     gamma = math.atan2(dy, dx)
-    beta = math.acos((r2 - r1) / dist)
+    beta = math.acos((r1 - r2) / dist)
 
     n_up = (math.cos(gamma - beta), math.sin(gamma - beta))
     n_lo = (math.cos(gamma + beta), math.sin(gamma + beta))
@@ -114,7 +128,7 @@ def _build(c1, r1, c2, r2, label1, label2, dashed2=False):
         o.append(_teeth(c2, r2, round(2 * math.pi * r2 / 26)))
     if dashed2:
         o.append(f'<circle cx="{_fmt(c2[0])}" cy="{_fmt(c2[1])}" r="{_fmt(r2)}" fill="#f1f5f9" '
-                 f'stroke="{NAVY}" stroke-width="5" stroke-dasharray="16 12"/>')
+                 f'stroke="{NAVY}" stroke-width="4" stroke-dasharray="14 10"/>')
     else:
         o.append(f'<circle cx="{_fmt(c2[0])}" cy="{_fmt(c2[1])}" r="{_fmt(r2)}" '
                  f'fill="{FILL}" stroke="{NAVY}" stroke-width="5"/>')
@@ -135,25 +149,15 @@ def _build(c1, r1, c2, r2, label1, label2, dashed2=False):
 
     # belt: upper tangent -> wrap on driven -> lower tangent -> wrap on driver
     belt_common = f'fill="none" stroke="{NAVY}" stroke-width="18" stroke-linejoin="round"'
-    if dashed2:
-        # known part solid, the wrap on the unknown pulley and the lower
-        # tangent (its position depends on the unknown radius) dashed
-        o.append(f'<path d="M {_fmt(T1u[0])},{_fmt(T1u[1])} L {_fmt(T2u[0])},{_fmt(T2u[1])}" '
-                 f'{belt_common}/>')
-        o.append(f'<path d="M {_fmt(T2u[0])},{_fmt(T2u[1])} '
-                 f'A {_fmt(r2)},{_fmt(r2)} 0 0 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
-                 f'L {_fmt(T1l[0])},{_fmt(T1l[1])}" '
-                 f'{belt_common} stroke-dasharray="24 16"/>')
-        o.append(f'<path d="M {_fmt(T1l[0])},{_fmt(T1l[1])} '
-                 f'A {_fmt(r1)},{_fmt(r1)} 0 1 1 {_fmt(T1u[0])},{_fmt(T1u[1])}" '
-                 f'{belt_common}/>')
-    else:
-        o.append(f'<path d="M {_fmt(T1u[0])},{_fmt(T1u[1])} '
-                 f'L {_fmt(T2u[0])},{_fmt(T2u[1])} '
-                 f'A {_fmt(r2)},{_fmt(r2)} 0 0 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
-                 f'L {_fmt(T1l[0])},{_fmt(T1l[1])} '
-                 f'A {_fmt(r1)},{_fmt(r1)} 0 1 1 {_fmt(T1u[0])},{_fmt(T1u[1])} Z" '
-                 f'{belt_common}/>')
+    # the belt itself is always a solid band - only the unknown pulley is dashed
+    la2 = _arc_flags(c2, T2u, T2l, 1)     # wrap around the driven pulley
+    la1 = _arc_flags(c1, T1l, T1u, 1)     # wrap around the driver pulley
+    o.append(f'<path d="M {_fmt(T1u[0])},{_fmt(T1u[1])} '
+             f'L {_fmt(T2u[0])},{_fmt(T2u[1])} '
+             f'A {_fmt(r2)},{_fmt(r2)} 0 {la2} 1 {_fmt(T2l[0])},{_fmt(T2l[1])} '
+             f'L {_fmt(T1l[0])},{_fmt(T1l[1])} '
+             f'A {_fmt(r1)},{_fmt(r1)} 0 {la1} 1 {_fmt(T1u[0])},{_fmt(T1u[1])} Z" '
+             f'{belt_common}/>')
 
     # centre-distance dimension line with arrowheads
     cy = 588
