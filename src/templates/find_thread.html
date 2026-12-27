@@ -61,17 +61,10 @@
         <div class="form-group">
             <label>Jednotky:</label>
             <select id="units">
-                <option value="mm">mm</option>
-                <option value="in">palce (in)</option>
-                <option value="tpi">TPI (závity na palec)</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label>Hledat podle:</label>
-            <select id="criterion">
-                <option value="diameter">Průměr</option>
-                <option value="pitch">Stoupání</option>
+                <option value="mm">průměr [mm]</option>
+                <option value="in">průměr [in]</option>
+                <option value="pitch_mm">stoupaní [mm]</option>
+                <option value="tpi">stoupaní [TPI]</option>
             </select>
         </div>
         
@@ -92,7 +85,7 @@
         async function findThreads() {
             const value = document.getElementById('value').value;
             const units = document.getElementById('units').value;
-            const criterion = document.getElementById('criterion').value;
+            const criterion = units === 'pitch_mm' ? 'pitch' : (units === 'tpi' ? 'pitch' : 'diameter');
             
             if (!value) {
                 alert('Zadejte hodnotu');
@@ -110,7 +103,7 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         value: parseFlexibleNumber(value),
-                        units: units,
+                        units: units === 'pitch_mm' ? 'mm' : units,
                         criterion: criterion
                     })
                 });
@@ -156,15 +149,6 @@
             }
         }
         
-        // Update units dropdown based on criterion
-        document.getElementById('criterion').addEventListener('change', function() {
-            const unitsSelect = document.getElementById('units');
-            if (this.value === 'pitch') {
-                unitsSelect.innerHTML = '<option value="mm">mm</option><option value="tpi">TPI</option>';
-            } else {
-                unitsSelect.innerHTML = '<option value="mm">mm</option><option value="in">palce (in)</option>';
-            }
-        });
     </script>
 </body>
 </html>

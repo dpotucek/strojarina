@@ -65,17 +65,10 @@
         <div class="form-group">
             <label>Units:</label>
             <select id="units">
-                <option value="mm">mm</option>
-                <option value="in">inches (in)</option>
-                <option value="tpi">TPI (threads per inch)</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label>Search by:</label>
-            <select id="criterion">
-                <option value="diameter">Diameter</option>
-                <option value="pitch">Pitch</option>
+                <option value="mm">diameter [mm]</option>
+                <option value="in">diameter [in]</option>
+                <option value="pitch_mm">pitch [mm]</option>
+                <option value="tpi">pitch [TPI]</option>
             </select>
         </div>
         
@@ -91,7 +84,7 @@
         async function findThreads() {
             const value = document.getElementById('value').value;
             const units = document.getElementById('units').value;
-            const criterion = document.getElementById('criterion').value;
+            const criterion = units === 'pitch_mm' ? 'pitch' : (units === 'tpi' ? 'pitch' : 'diameter');
             
             if (!value) {
                 alert('Enter value');
@@ -109,7 +102,7 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         value: parseFlexibleNumber(value),
-                        units: units,
+                        units: units === 'pitch_mm' ? 'mm' : units,
                         criterion: criterion
                     })
                 });
@@ -155,14 +148,6 @@
             }
         }
         
-        document.getElementById('criterion').addEventListener('change', function() {
-            const unitsSelect = document.getElementById('units');
-            if (this.value === 'pitch') {
-                unitsSelect.innerHTML = '<option value="mm">mm</option><option value="tpi">TPI</option>';
-            } else {
-                unitsSelect.innerHTML = '<option value="mm">mm</option><option value="in">inches (in)</option>';
-            }
-        });
     </script>
 </body>
 </html>
