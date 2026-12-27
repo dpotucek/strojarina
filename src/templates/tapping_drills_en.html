@@ -141,9 +141,7 @@
                 
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
-                    html += `<p><strong>Thread:</strong> ${data.thread_name}</p>`;
-                    html += `<p><strong>Thread strength:</strong> ${data.thread_strength}%</p>`;
-                    html += `<hr>`;
+                                                            html += `<hr>`;
                     html += `<p style="color: #007bff; font-size: 18px;"><strong>Drill diameter:</strong> ${data.drill_diameter_mm} mm`;
                     if (data.unit === 'in') html += ` (${data.drill_diameter_in} in)`;
                     html += `</p>`;

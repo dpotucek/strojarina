@@ -111,7 +111,7 @@
                 
                 const data = await response.json();
                 
-                let html = `<h3>Pro požadované stoupání ${data.pozadovane_stoupani} ${data.jednotky}:</h3>`;
+                let html = `<h3>Výsledek výpočtu:</h3>`;
                 
                 if (data.diagram) document.getElementById('differential-diagram').innerHTML = data.diagram;
                 if (data.success) {

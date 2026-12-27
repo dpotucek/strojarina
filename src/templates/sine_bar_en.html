@@ -201,10 +201,7 @@
                 if (data.success) {
                     if (data.diagram) document.getElementById('diagram-' + method).innerHTML = data.diagram;
                     html = `<h3>Calculation Results:</h3>`;
-                    html += `<p><strong>Method:</strong> ${data.method === 'link' ? 'link' : 'contact'}</p>`;
-                    html += `<p><strong>Required angle:</strong> ${data.angle}°</p>`;
-                    html += `<p><strong>Bigger cylinder diameter:</strong> ${data.big_cylinder}</p>`;
-                    
+                                                                                
                     if (data.method === 'link') {
                         html += `<p><strong>Center distance:</strong> ${data.center_distance}</p>`;
                         html += `<p><strong>Minimum center distance:</strong> ${data.min_center_distance}</p>`;

@@ -124,8 +124,7 @@
                 
                 if (data.success) {
                     html = `<h3>Search Results:</h3>`;
-                    html += `<p><strong>Searched:</strong> ${criterion === 'diameter' ? 'diameter' : 'pitch'} ${data.value} ${data.units}</p>`;
-                    html += `<p><strong>Found:</strong> ${data.count} threads</p>`;
+                                        html += `<p><strong>Found:</strong> ${data.count} threads</p>`;
                     
                     if (data.threads.length > 0) {
                         html += `<table class="thread-table">`;

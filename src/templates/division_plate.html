@@ -100,9 +100,7 @@
                 if (data.diagram) document.getElementById('plate-diagram').innerHTML = data.diagram;
                 if (data.success) {
                     html = `<h3>Výsledky výpočtu:</h3>`;
-                    html += `<p><strong>Počet dělení:</strong> ${data.divisions}</p>`;
-                    html += `<p><strong>Průměr hlavního disku:</strong> ${data.diameter} mm</p>`;
-                    html += `<p><strong>Poloměr malých kotoučků:</strong> ${data.small_disk_radius} mm</p>`;
+                                                            html += `<p><strong>Poloměr malých kotoučků:</strong> ${data.small_disk_radius} mm</p>`;
                     html += `<p><strong>Průměr malých kotoučků:</strong> ${data.small_disk_diameter} mm</p>`;
                 } else {
                     html = `<p style="color: red;">Chyba: ${data.error}</p>`;

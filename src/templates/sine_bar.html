@@ -201,10 +201,7 @@
                 if (data.success) {
                     if (data.diagram) document.getElementById('diagram-' + method).innerHTML = data.diagram;
                     html = `<h3>Výsledky výpočtu:</h3>`;
-                    html += `<p><strong>Metoda:</strong> ${data.method === 'link' ? 'spojek' : 'dotýkajících se válečků'}</p>`;
-                    html += `<p><strong>Požadovaný úhel:</strong> ${data.angle}°</p>`;
-                    html += `<p><strong>Průměr většího válečku:</strong> ${data.big_cylinder}</p>`;
-                    
+                                                                                
                     if (data.method === 'link') {
                         html += `<p><strong>Vzdálenost středů:</strong> ${data.center_distance}</p>`;
                         html += `<p><strong>Minimální vzdálenost středů:</strong> ${data.min_center_distance}</p>`;

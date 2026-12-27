@@ -99,9 +99,7 @@
                 if (data.diagram) document.getElementById('plate-diagram').innerHTML = data.diagram;
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
-                    html += `<p><strong>Number of divisions:</strong> ${data.divisions}</p>`;
-                    html += `<p><strong>Main disk diameter:</strong> ${data.diameter} mm</p>`;
-                    html += `<p><strong>Small disk radius:</strong> ${data.small_disk_radius} mm</p>`;
+                                                            html += `<p><strong>Small disk radius:</strong> ${data.small_disk_radius} mm</p>`;
                     html += `<p><strong>Small disk diameter:</strong> ${data.small_disk_diameter} mm</p>`;
                 } else {
                     html = `<p style="color: red;">Error: ${data.error}</p>`;

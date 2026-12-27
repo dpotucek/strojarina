@@ -203,17 +203,13 @@
                 
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
-                    html += `<p><strong>Shaft diameter:</strong> ${data.diameter} mm</p>`;
-                    
+                                        
                     if (data.type === 'flat') {
-                        html += `<p><strong>Flat width:</strong> ${data.width} mm</p>`;
-                        html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
+                                                html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
                     } else if (data.type === 'square') {
                         html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
-                        html += `<p><strong>Square edge length:</strong> ${data.edge_length} mm</p>`;
-                    } else if (data.type === 'square_custom') {
-                        html += `<p><strong>Square edge length:</strong> ${data.edge_length} mm</p>`;
-                        html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
+                                            } else if (data.type === 'square_custom') {
+                                                html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
                     }
                 } else {
                     html = `<p style="color: red;">Error: ${data.error}</p>`;

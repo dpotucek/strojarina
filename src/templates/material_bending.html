@@ -120,10 +120,7 @@
                 if (data.success) {
                     if (data.diagram) document.getElementById('bending-diagram').innerHTML = data.diagram;
                     html = `<h3>Výsledky výpočtu:</h3>`;
-                    html += `<p><strong>Tloušťka materiálu:</strong> ${data.thickness} mm</p>`;
-                    html += `<p><strong>Poloměr ohybu:</strong> ${data.radius} mm</p>`;
-                    html += `<p><strong>Úhel ohybu:</strong> ${data.angle}°</p>`;
-                    html += `<hr>`;
+                                                                                html += `<hr>`;
                     html += `<p><strong>Délka vnějšku ohybu:</strong> ${data.outer_length} mm</p>`;
                     html += `<p><strong>Délka vnitřku ohybu:</strong> ${data.inner_length} mm</p>`;
                     html += `<p style="color: #007bff;"><strong>Délka materiálu nutná pro ohyb:</strong> ${data.material_length} mm</p>`;

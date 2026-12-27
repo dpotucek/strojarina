@@ -123,8 +123,7 @@
                 if (data.diagram) document.getElementById('differential-diagram').innerHTML = data.diagram;
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
-                    html += `<p><strong>Required pitch:</strong> ${data.pozadovane_stoupani} ${data.jednotky}</p>`;
-                    html += `<p><strong>Coarse thread:</strong> ${data.hruby_zavit}</p>`;
+                                        html += `<p><strong>Coarse thread:</strong> ${data.hruby_zavit}</p>`;
                     html += `<p><strong>Fine thread:</strong> ${data.jemny_zavit}</p>`;
                     html += `<p><strong>Effective pitch:</strong> ${data.efektivni_stoupani}</p>`;
                     html += `<p><strong>Deviation:</strong> ${data.odchylka.toFixed(4)}</p>`;

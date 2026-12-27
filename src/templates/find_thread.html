@@ -125,8 +125,7 @@
                 
                 if (data.success) {
                     html = `<h3>Výsledky hledání:</h3>`;
-                    html += `<p><strong>Hledáno:</strong> ${criterion === 'diameter' ? 'průměr' : 'stoupání'} ${data.value} ${data.units}</p>`;
-                    html += `<p><strong>Nalezeno:</strong> ${data.count} závitů</p>`;
+                                        html += `<p><strong>Nalezeno:</strong> ${data.count} závitů</p>`;
                     
                     if (data.threads.length > 0) {
                         html += `<table class="thread-table">`;

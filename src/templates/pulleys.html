@@ -258,27 +258,18 @@
                     html = `<h3>Výsledky výpočtu:</h3>`;
                     
                     if (data.type === 'compound') {
-                        html += `<p><strong>1. stupeň:</strong> d₁ = ${data.d1} cm (n₁ = ${data.driver_rpm} RPM) → d₂ = ${data.d2} cm</p>`;
-                        html += `<p><strong>Mezihřídel:</strong> n₂ = ${data.n2} RPM, d₃ = ${data.d3} cm</p>`;
-                        html += `<p><strong>2. stupeň:</strong> d₃ = ${data.d3} cm → d₄ = ${data.d4} cm</p>`;
-                        html += `<p><strong>Vzdálenosti středů:</strong> c₁ = ${data.c1} cm, c₂ = ${data.c2} cm</p>`;
-                        html += `<hr>`;
+                                                                                                                        html += `<hr>`;
                         html += `<p style="color: #007bff;"><strong>Celkový převodový poměr i = n₁/n₄:</strong> ${data.ratio}</p>`;
                         html += `<p style="color: #007bff;"><strong>Otáčky mezihřídele:</strong> n₂ = ${data.n2} RPM</p>`;
                         html += `<p style="color: #007bff;"><strong>Otáčky výstupní řemenice:</strong> n₄ = ${data.n4} RPM</p>`;
                         html += `<p style="color: #007bff;"><strong>Délka řemene 1. stupně:</strong> ${data.belt_length1} cm</p>`;
                         html += `<p style="color: #007bff;"><strong>Délka řemene 2. stupně:</strong> ${data.belt_length2} cm</p>`;
                     } else if (data.type === 'calculate') {
-                        html += `<p><strong>Hnací řemenice:</strong> d₁ = ${data.driver_dia} cm, n₁ = ${data.driver_rpm} RPM</p>`;
-                        html += `<p><strong>Hnaná řemenice:</strong> d₂ = ${data.driven_dia} cm</p>`;
-                        html += `<p><strong>Vzdálenost středů:</strong> c = ${data.distance} cm</p>`;
-                        html += `<hr>`;
+                                                                                                html += `<hr>`;
                         html += `<p style="color: #007bff;"><strong>Otáčky hnané řemenice:</strong> n₂ = ${data.driven_rpm} RPM</p>`;
                         html += `<p style="color: #007bff;"><strong>Délka řemene:</strong> ${data.belt_length} cm</p>`;
                     } else {
-                        html += `<p><strong>Hnací řemenice:</strong> d₁ = ${data.driver_dia} cm, n₁ = ${data.driver_rpm} RPM</p>`;
-                        html += `<p><strong>Požadované otáčky:</strong> n₂ = ${data.target_rpm} RPM</p>`;
-                        html += `<hr>`;
+                                                                        html += `<hr>`;
                         html += `<p style="color: #007bff;"><strong>Potřebný průměr hnané řemenice:</strong> d₂ = ${data.driven_dia} cm</p>`;
                     }
                 } else {
