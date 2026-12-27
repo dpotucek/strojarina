@@ -6,6 +6,7 @@ from flask import Blueprint, jsonify, request
 
 from app.common import api_error_response, safe_float, safe_int
 from knurling import count_crest_num4_dia
+from material_bending_diagram import render as render_bending_diagram
 from plochyNaHrideli import PlochyNaHrideli
 from cutting_conditions import (
     DEFAULT_MACHINE_SPEEDS,
@@ -123,7 +124,9 @@ def calculate_material_bending():
             'angle': angle,
             'material_length': round(material_length, 2),
             'outer_length': round(outer_length, 2),
-            'inner_length': round(inner_length, 2)
+            'inner_length': round(inner_length, 2),
+            'diagram': render_bending_diagram(radius, thickness, angle,
+                                              lang=data.get('lang', 'cz')),
         }
     except Exception as e:
         return api_error_response(e)

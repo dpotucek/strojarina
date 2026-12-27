@@ -30,6 +30,7 @@ from triangle_diagram import render as render_triangle_diagram
 from differential_diagram import render as render_differential_diagram
 from division_plate_diagram import render as render_plate_diagram
 from pulleys_diagram import render as render_pulleys_diagram
+from material_bending_diagram import render as render_material_bending_diagram
 from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
@@ -96,6 +97,12 @@ def _redeni_context():
     }
 
 
+def _material_bending_context(language):
+    """Default bend schematic (3 mm sheet, R 76 mm, 90 deg) above the form."""
+    lang = 'en' if language == 'en' else 'cz'
+    return {'bending_diagram': render_material_bending_diagram(76.0, 3.0, 90.0, lang=lang)}
+
+
 def _pulleys_context(language):
     """Belt-drive schematic shown above both calculation tabs."""
     return {
@@ -116,7 +123,8 @@ PAGES = [
     ('/find-thread', '/en/find-thread', 'find_thread.html', 'find_thread_en.html', None),
     ('/knurling', '/en/knurling', 'knurling.html', 'knurling_en.html', None),
     ('/shaft-surfaces', '/en/shaft-surfaces', 'shaft_surfaces.html', 'shaft_surfaces_en.html', None),
-    ('/material-bending', '/en/material-bending', 'material_bending.html', 'material_bending_en.html', None),
+    ('/material-bending', '/en/material-bending', 'material_bending.html', 'material_bending_en.html',
+     _material_bending_context),
     ('/hardness', '/en/hardness', 'hardness.html', 'hardness_en.html',
      lambda lang: {'metal_materials': METAL_REFERENCE_MATERIALS}),
     ('/pulleys', '/en/pulleys', 'pulleys.html', 'pulleys_en.html', _pulleys_context),
