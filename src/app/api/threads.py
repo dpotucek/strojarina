@@ -10,6 +10,7 @@ from differentialThread import DifferentialThread
 from differential_diagram import render as render_differential_diagram
 from findThread import ThreadPool
 from tappingDrills import MetricThread
+from thread_order import sorted_threads
 
 
 # Thread pitch constants for performance
@@ -67,7 +68,8 @@ def get_tapping_drill_page_data():
         })
     return {
         'metric_threads': metric_threads,
-        'inch_threads': [thread for thread in threads if not thread['is_metric']],
+        'inch_threads': sorted_threads(
+            (thread for thread in threads if not thread['is_metric'])),
         'strength_values': strength_values,
         'metric_drill_table': metric_drill_table,
     }
@@ -76,8 +78,9 @@ def get_tapping_drill_page_data():
 def _threads_with_pitch(pitch, jednotky):
     """Return the catalogue threads (FINDTHRD.DAT) that have exactly this pitch.
 
-    Sorted by major diameter, then name. Used to tell the user *which* threads
-    make a directly available pitch, instead of just stating that it exists.
+    Ordered metric-first (see thread_order). Used to tell the user *which*
+    threads make a directly available pitch, instead of just stating that it
+    exists.
     """
     units = 'mm' if jednotky == 'mm' else 'tpi'
     found = _thread_pool().search_threads(pitch, units, 'pitch')
@@ -90,8 +93,7 @@ def _threads_with_pitch(pitch, jednotky):
             'pitch_mm': t.pitchMM if isinstance(t.pitchMM, (int, float)) else None,
             'pitch_tpi': t.pitchTPI if isinstance(t.pitchTPI, (int, float)) else None,
         })
-    threads.sort(key=lambda item: (item['diameter_mm'] or 0, item['name']))
-    return threads
+    return sorted_threads(threads)
 
 
 @bp.route('/api/differential', methods=['POST'])
@@ -164,6 +166,7 @@ def find_thread_api():
                 'pitch_mm': thread.pitchMM if thread.pitchMM != 'N/A' else None,
                 'pitch_tpi': thread.pitchTPI if thread.pitchTPI != 'N/A' else None
             })
+        threads_data = sorted_threads(threads_data)
 
         result = {
             'success': True,
