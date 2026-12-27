@@ -128,6 +128,18 @@
                     html += `<p><strong>Fine thread:</strong> ${data.jemny_zavit}</p>`;
                     html += `<p><strong>Effective pitch:</strong> ${data.efektivni_stoupani}</p>`;
                     html += `<p><strong>Deviation:</strong> ${data.odchylka.toFixed(4)}</p>`;
+                    if (data.hruby_zavity && data.hruby_zavity.length) {
+                        html += `<p><strong>Threads with the coarse pitch (${data.hruby_zavit}) — ${data.hruby_zavity.length}:</strong></p>`;
+                        html += `<ul class="thread-list">`;
+                        for (const t of data.hruby_zavity) html += threadItem(t);
+                        html += `</ul>`;
+                    }
+                    if (data.jemny_zavity && data.jemny_zavity.length) {
+                        html += `<p><strong>Threads with the fine pitch (${data.jemny_zavit}) — ${data.jemny_zavity.length}:</strong></p>`;
+                        html += `<ul class="thread-list">`;
+                        for (const t of data.jemny_zavity) html += threadItem(t);
+                        html += `</ul>`;
+                    }
                 } else {
                     html = `<p style="color: red;">Error: ${data.error}</p>`;
                     if (data.threads && data.threads.length) {

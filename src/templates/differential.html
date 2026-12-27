@@ -119,6 +119,18 @@
                     html += `<p><strong>Jemný závit:</strong> ${data.jemny_zavit} ${data.jednotky}</p>`;
                     html += `<p><strong>Efektivní stoupání:</strong> ${data.efektivni_stoupani.toFixed(3)} ${data.jednotky}</p>`;
                     html += `<p><strong>Odchylka:</strong> ${data.odchylka.toFixed(3)} ${data.jednotky}</p>`;
+                    if (data.hruby_zavity && data.hruby_zavity.length) {
+                        html += `<p><strong>Závity s hrubým stoupáním (${data.hruby_zavit} ${data.jednotky}) — ${data.hruby_zavity.length}:</strong></p>`;
+                        html += `<ul class="thread-list">`;
+                        for (const t of data.hruby_zavity) html += threadItem(t);
+                        html += `</ul>`;
+                    }
+                    if (data.jemny_zavity && data.jemny_zavity.length) {
+                        html += `<p><strong>Závity s jemným stoupáním (${data.jemny_zavit} ${data.jednotky}) — ${data.jemny_zavity.length}:</strong></p>`;
+                        html += `<ul class="thread-list">`;
+                        for (const t of data.jemny_zavity) html += threadItem(t);
+                        html += `</ul>`;
+                    }
                 } else {
                     html += `<p style="color: red;">CHYBA: ${data.error}</p>`;
                     if (data.threads && data.threads.length) {

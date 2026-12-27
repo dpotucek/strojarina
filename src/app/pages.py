@@ -34,6 +34,7 @@ from division_plate_diagram import render as render_plate_diagram
 from pulleys_diagram import render as render_pulleys_diagram
 from sine_bar_diagram import render as render_sine_bar_diagram
 from material_bending_diagram import render as render_material_bending_diagram
+from tapping_drill_diagram import render as render_tapping_drill_diagram
 from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
@@ -139,6 +140,14 @@ def _pulleys_context(language):
     }
 
 
+def _tapping_drills_context(language):
+    """Thread catalogue/table plus the illustrative schematic (M6 x 1, 75 %)."""
+    lang = 'cz' if language == 'cs' else 'en'
+    context = get_tapping_drill_page_data()
+    context['tapping_drill_diagram'] = render_tapping_drill_diagram(lang=lang)
+    return context
+
+
 # (cs_path, en_path, cs_template, en_template, context factory)
 # context factory receives the language code and returns template kwargs.
 PAGES = [
@@ -158,7 +167,7 @@ PAGES = [
     ('/pulleys', '/en/pulleys', 'pulleys.html', 'pulleys_en.html', _pulleys_context),
     ('/sine-bar', '/en/sine-bar', 'sine_bar.html', 'sine_bar_en.html', _sine_bar_context),
     ('/tapping-drills', '/en/tapping-drills', 'tapping_drills.html', 'tapping_drills_en.html',
-     lambda lang: get_tapping_drill_page_data()),
+     _tapping_drills_context),
     ('/cutting-conditions', '/en/cutting-conditions', 'cutting_conditions.html',
      'cutting_conditions.html', _cutting_context),
     ('/tapers', '/en/tapers', 'tapers.html', 'tapers.html', _taper_context),

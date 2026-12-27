@@ -26,6 +26,9 @@
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .illustration-figure { margin: 0 0 20px; }
+        .illustration-figure svg { width: 100%; height: auto; display: block; border: 1px solid #dee2e6; border-radius: 4px; background: #fff; }
+        .illustration-caption { font-size: 13px; color: #6c757d; margin-top: 5px; }
         .strength-info { margin-top: 10px; padding: 10px; background: #d1ecf1; border-radius: 4px; font-size: 14px; }
         .table-wrap { overflow-x: auto; margin-top: 20px; }
         table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 14px; }
@@ -44,6 +47,11 @@
         <div class="description">
             <p>Výpočet průměru vrtáku pro předvrtání závitu podle průměru závitu, stoupání a požadované síly závitu.</p>
         </div>
+
+        <figure class="illustration-figure">
+            {{ tapping_drill_diagram | safe }}
+            <figcaption class="illustration-caption">Volba vrtáku pro závit: průměr vrtáku odvozen od jmenovitého průměru d a stoupání P; stupnice ukazuje sílu závitu v procentech.</figcaption>
+        </figure>
         
         <div class="form-group">
             <label for="thread-id">Závit:</label>

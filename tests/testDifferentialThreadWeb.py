@@ -68,5 +68,36 @@ class TestDifferentialThreadWeb(unittest.TestCase):
         self.assertTrue(data['success'])
         self.assertNotIn('threads', data)
 
+    def test_successful_calculation_lists_threads_for_both_pitches(self):
+        """Success response carries catalogue threads realizing both pitches."""
+        response = self.client.post('/api/differential',
+                                    json={'pozadovane_stoupani': 1.8, 'jednotky': 'mm'})
+        data = response.get_json()
+        self.assertTrue(data['success'])
+        # the pair itself: 0.6 mm coarse, 0.45 mm fine
+        self.assertEqual(data['hruby_zavit'], 0.6)
+        self.assertEqual(data['jemny_zavit'], 0.45)
+        # every listed coarse thread really has the coarse pitch (ThreadPool search)
+        self.assertTrue(all(t['pitch_mm'] == 0.6 for t in data['hruby_zavity']))
+        self.assertTrue(all(t['pitch_mm'] == 0.45 for t in data['jemny_zavity']))
+        names_coarse = [t['name'] for t in data['hruby_zavity']]
+        names_fine = [t['name'] for t in data['jemny_zavity']]
+        self.assertIn('M3.5 Coarse', names_coarse)
+        self.assertIn('M2.5 Coarse', names_fine)
+
+    def test_thread_lists_tpi(self):
+        data = self.client.post('/api/differential',
+                                json={'pozadovane_stoupani': 60, 'jednotky': 'tpi'}).get_json()
+        self.assertTrue(data['success'])
+        self.assertTrue(data['hruby_zavity'])
+        self.assertTrue(all(t['pitch_tpi'] == 40 for t in data['hruby_zavity']))
+
+    def test_templates_render_thread_lists_labels(self):
+        """Templates ship the JS branch rendering both thread lists."""
+        for template, needle in (('differential.html', b'hruby_zavity'),
+                                 ('differential_en.html', b'the coarse pitch')):
+            with open(f'src/templates/{template}', 'rb') as fh:
+                self.assertIn(needle, fh.read())
+
 if __name__ == "__main__":
     unittest.main()

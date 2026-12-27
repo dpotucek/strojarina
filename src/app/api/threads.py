@@ -126,6 +126,8 @@ def calculate_differential():
                 'jemny_zavit': kombinace[1],
                 'efektivni_stoupani': kombinace[2],
                 'odchylka': odchylka,
+                'hruby_zavity': _threads_with_pitch(kombinace[0], jednotky),
+                'jemny_zavity': _threads_with_pitch(kombinace[1], jednotky),
                 'diagram': render_differential_diagram(
                     kombinace[0], kombinace[1], kombinace[2],
                     lang=data.get('lang', 'cz'),
