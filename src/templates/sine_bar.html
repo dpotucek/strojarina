@@ -31,6 +31,8 @@
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .diagram { max-width: 100%; margin: 0 0 20px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
     </style>
 </head>
 <body>
@@ -43,6 +45,11 @@
         <div class="description">
             <p>Výpočet průměrů válečků pro sinusové pravítko podle požadovaného úhlu.</p>
         </div>
+        
+        <div class="diagram" id="sine-bar-diagram">
+            {{ sine_bar_diagram | safe }}
+        </div>
+
         
         <div class="tabs">
             <button class="tab active" onclick="showTab('link')">Metoda spojek</button>
@@ -63,7 +70,7 @@
             
             <div class="form-group">
                 <label>Vzdálenost středů válečků:</label>
-                <input type="text" inputmode="decimal" id="link-center-distance" value="3" step="0.1" min="0.1">
+                <input type="text" inputmode="decimal" id="link-center-distance" value="40" step="0.1" min="0.1">
             </div>
             
             <button onclick="calculateLink()">Vypočítat</button>
@@ -124,7 +131,15 @@
                 alert('Všechny hodnoty musí být větší než 0');
                 return;
             }
-            
+
+            const sinHalf = Math.sin(parseFlexibleNumber(angle) * Math.PI / 360);
+            const minDist = parseFlexibleNumber(bigCylinder) / (1 - sinHalf);
+            if (parseFlexibleNumber(centerDistance) < minDist - 1e-9) {
+                alert('Válečky by se překrývaly! Vzdálenost středů válečků musí být ' +
+                      'nejméně ' + minDist.toFixed(2) + '.');
+                return;
+            }
+
             await calculateSineBar('link', {
                 angle: parseFlexibleNumber(angle),
                 big_cylinder: parseFlexibleNumber(bigCylinder),
@@ -164,6 +179,7 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         method: method,
+                        lang: document.documentElement.lang === 'en' ? 'en' : 'cz',
                         ...params
                     })
                 });
@@ -176,6 +192,7 @@
                 let html;
                 
                 if (data.success) {
+                    if (data.diagram) document.getElementById('sine-bar-diagram').innerHTML = data.diagram;
                     html = `<h3>Výsledky výpočtu:</h3>`;
                     html += `<p><strong>Metoda:</strong> ${data.method === 'link' ? 'spojek' : 'dotýkajících se válečků'}</p>`;
                     html += `<p><strong>Požadovaný úhel:</strong> ${data.angle}°</p>`;
@@ -183,6 +200,9 @@
                     
                     if (data.method === 'link') {
                         html += `<p><strong>Vzdálenost středů:</strong> ${data.center_distance}</p>`;
+                        html += `<p><strong>Minimální vzdálenost středů:</strong> ${data.min_center_distance}</p>`;
+                    } else {
+                        html += `<p><strong>Vzdálenost středů (válečky se dotýkají):</strong> ${data.center_distance}</p>`;
                     }
                     
                     html += `<hr>`;

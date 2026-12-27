@@ -31,6 +31,8 @@
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .diagram { max-width: 100%; margin: 0 0 20px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
     </style>
 </head>
 <body>
@@ -47,6 +49,11 @@
         <div class="description">
             <p>Calculate cylinder diameters for sine bar based on required angle.</p>
         </div>
+        
+        <div class="diagram" id="sine-bar-diagram">
+            {{ sine_bar_diagram | safe }}
+        </div>
+
         
         <div class="tabs">
             <button class="tab active" onclick="showTab('link')">Link Method</button>
@@ -67,7 +74,7 @@
             
             <div class="form-group">
                 <label>Cylinder center distance:</label>
-                <input type="text" inputmode="decimal" id="link-center-distance" value="3" step="0.1" min="0.1">
+                <input type="text" inputmode="decimal" id="link-center-distance" value="40" step="0.1" min="0.1">
             </div>
             
             <button onclick="calculateLink()">Calculate</button>
@@ -124,7 +131,15 @@
                 alert('All values must be greater than 0');
                 return;
             }
-            
+
+            const sinHalf = Math.sin(parseFlexibleNumber(angle) * Math.PI / 360);
+            const minDist = parseFlexibleNumber(bigCylinder) / (1 - sinHalf);
+            if (parseFlexibleNumber(centerDistance) < minDist - 1e-9) {
+                alert('The rollers would overlap! Centre distance must be at least ' +
+                      minDist.toFixed(2) + '.');
+                return;
+            }
+
             await calculateSineBar('link', {
                 angle: parseFlexibleNumber(angle),
                 big_cylinder: parseFlexibleNumber(bigCylinder),
@@ -164,6 +179,7 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         method: method,
+                        lang: document.documentElement.lang === 'en' ? 'en' : 'cz',
                         ...params
                     })
                 });
@@ -176,6 +192,7 @@
                 let html;
                 
                 if (data.success) {
+                    if (data.diagram) document.getElementById('sine-bar-diagram').innerHTML = data.diagram;
                     html = `<h3>Calculation Results:</h3>`;
                     html += `<p><strong>Method:</strong> ${data.method === 'link' ? 'link' : 'contact'}</p>`;
                     html += `<p><strong>Required angle:</strong> ${data.angle}°</p>`;
@@ -183,6 +200,9 @@
                     
                     if (data.method === 'link') {
                         html += `<p><strong>Center distance:</strong> ${data.center_distance}</p>`;
+                        html += `<p><strong>Minimum center distance:</strong> ${data.min_center_distance}</p>`;
+                    } else {
+                        html += `<p><strong>Center distance (rollers touch):</strong> ${data.center_distance}</p>`;
                     }
                     
                     html += `<hr>`;

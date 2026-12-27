@@ -9,6 +9,8 @@ Routes are registered from the PAGES table via add_url_rule, which keeps
 the ~35 former duplicate handler functions down to a single factory.
 """
 
+import math
+
 from flask import Blueprint, render_template
 
 from app.api.threads import get_tapping_drill_page_data
@@ -30,6 +32,7 @@ from triangle_diagram import render as render_triangle_diagram
 from differential_diagram import render as render_differential_diagram
 from division_plate_diagram import render as render_plate_diagram
 from pulleys_diagram import render as render_pulleys_diagram
+from sine_bar_diagram import render as render_sine_bar_diagram
 from material_bending_diagram import render as render_material_bending_diagram
 from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
@@ -103,6 +106,23 @@ def _material_bending_context(language):
     return {'bending_diagram': render_material_bending_diagram(76.0, 3.0, 90.0, lang=lang)}
 
 
+def _sine_bar_contact_diameter(angle, big_cylinder):
+    """Smaller roller diameter for the contact (touch) method."""
+    sin_half = math.sin(math.radians(angle) / 2.0)
+    return big_cylinder * (1.0 - sin_half) / (1.0 + sin_half)
+
+
+def _sine_bar_context(language):
+    """Default sine-bar schematic: 15 deg, big roller 20 mm, contact method
+    (the rollers touch, so L = (d1 + d2)/2).  Values are computed exactly so
+    the angle drawn from the geometry equals the 15 deg entered."""
+    lang = 'en' if language == 'en' else 'cz'
+    angle, d1 = 15.0, 20.0
+    d2 = _sine_bar_contact_diameter(angle, d1)
+    return {'sine_bar_diagram': render_sine_bar_diagram(angle, d1, d2,
+                                                         (d1 + d2) / 2.0, lang=lang)}
+
+
 def _pulleys_context(language):
     """Belt-drive schematic shown above both calculation tabs."""
     lang = 'en' if language == 'en' else 'cz'
@@ -130,7 +150,7 @@ PAGES = [
     ('/hardness', '/en/hardness', 'hardness.html', 'hardness_en.html',
      lambda lang: {'metal_materials': METAL_REFERENCE_MATERIALS}),
     ('/pulleys', '/en/pulleys', 'pulleys.html', 'pulleys_en.html', _pulleys_context),
-    ('/sine-bar', '/en/sine-bar', 'sine_bar.html', 'sine_bar_en.html', None),
+    ('/sine-bar', '/en/sine-bar', 'sine_bar.html', 'sine_bar_en.html', _sine_bar_context),
     ('/tapping-drills', '/en/tapping-drills', 'tapping_drills.html', 'tapping_drills_en.html',
      lambda lang: get_tapping_drill_page_data()),
     ('/cutting-conditions', '/en/cutting-conditions', 'cutting_conditions.html',

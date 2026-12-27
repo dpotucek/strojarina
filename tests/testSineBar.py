@@ -6,7 +6,8 @@ Unit tests for sineBar module.
 """
 
 import unittest
-from sineBar import calculate_link_sine_bar, calculate_contact_sine_bar
+from sineBar import (calculate_link_sine_bar, calculate_contact_sine_bar,
+                     validate_sine_bar_geometry)
 
 class TestSineBar(unittest.TestCase):
 
@@ -67,6 +68,32 @@ class TestSineBar(unittest.TestCase):
         # Use case 6: Very small angle - 0.5°, 0.25" cylinder
         result = calculate_contact_sine_bar(0.5, 0.25)
         self.assertAlmostEqual(result, 0.2478, places=3)
+
+
+    def test_validate_geometry_accepts_valid_setups(self):
+        # simple non-overlapping link-method setup
+        validate_sine_bar_geometry(15.0, 20.0, 30.4421, 40.0)
+        # touching rollers = contact method, allowed
+        validate_sine_bar_geometry(15.0, 20.0, 15.3818, 17.6909)
+
+    def test_validate_geometry_rejects_overlap(self):
+        for angle, d1, d2, dist in ((15.0, 20.0, 60.0, 30.0),
+                                    (10.0, 40.0, 60.0, 45.0)):
+            with self.subTest(args=(angle, d1, d2, dist)):
+                with self.assertRaises(ValueError) as ctx:
+                    validate_sine_bar_geometry(angle, d1, d2, dist)
+                self.assertIn('overlap', str(ctx.exception))
+
+    def test_validate_geometry_rejects_bad_angle_and_diameters(self):
+        with self.assertRaises(ValueError):
+            validate_sine_bar_geometry(0, 20, 15, 40)
+        with self.assertRaises(ValueError):
+            validate_sine_bar_geometry(95, 20, 15, 40)
+        with self.assertRaises(ValueError):
+            validate_sine_bar_geometry(15, 0, 15, 40)
+        with self.assertRaises(ValueError):
+            validate_sine_bar_geometry(15, 20, -1, 40)
+
 
 if __name__ == '__main__':
     unittest.main()
