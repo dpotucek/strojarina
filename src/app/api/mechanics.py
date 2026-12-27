@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from app.common import api_error_response, safe_float
 from pulleys import calculate2_pulleys, find_driven_diameter
 from triangle_diagram import render as render_triangle_diagram
-from triangles import CommonTriangle, RightTriangle, PrecisionSettings
+from triangles import CommonTriangle, IsoscelesTriangle, RightTriangle, PrecisionSettings
 
 
 bp = Blueprint('mechanics', __name__)
@@ -136,6 +136,40 @@ def calculate_common_triangle():
             'diagram': render_triangle_diagram(
                 sides, angles, given=[DIAGRAM_KEYS[k] for k in params],
                 lang=data.get('lang', 'cz'), kind='general',
+                digits=PrecisionSettings.get_digits(precision)),
+        }
+    except Exception as e:
+        return api_error_response(e)
+    return jsonify(result)
+
+
+@bp.route('/api/triangles/isosceles', methods=['POST'])
+def calculate_isosceles_triangle():
+    data = request.get_json(silent=True) or {}
+    precision = data.get('precision', '10min')
+
+    try:
+        params = {}
+        for key in ['a', 'b', 'c', 'angle_A', 'angle_B', 'angle_C']:
+            value = data.get(key)
+            if value is not None and value != '':
+                params[key] = safe_float(value, key)
+
+        triangle = IsoscelesTriangle(precision=precision, **params)
+
+        sides, angles = _triangle_diagram_values(triangle)
+        result = {
+            'success': True,
+            'precision': precision,
+            'triangle': triangle.get_rounded_values(),
+            'heights': triangle.get_all_heights(),
+            'height_to_base': triangle.get_height_to_base(),
+            'circles_geometry': triangle.get_circles_and_geometry(),
+            'mollweide_valid': triangle.verify_mollweide(),
+            'given': sorted(params.keys()),
+            'diagram': render_triangle_diagram(
+                sides, angles, given=[DIAGRAM_KEYS[k] for k in params],
+                lang=data.get('lang', 'cz'), kind='isosceles',
                 digits=PrecisionSettings.get_digits(precision)),
         }
     except Exception as e:

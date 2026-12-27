@@ -165,6 +165,19 @@ class BaseTriangle:
             PrecisionSettings.round_value(centroid_y, self.precision)
         )
     
+    def is_isosceles(self, tolerance=1e-6):
+        """Check if triangle is isosceles."""
+        sides = [self.a, self.b, self.c]
+        return (abs(sides[0] - sides[1]) < tolerance or
+                abs(sides[0] - sides[2]) < tolerance or
+                abs(sides[1] - sides[2]) < tolerance)
+
+    def is_equilateral(self, tolerance=1e-6):
+        """Check if triangle is equilateral."""
+        return (abs(self.a - self.b) < tolerance and
+                abs(self.b - self.c) < tolerance and
+                abs(self.a - self.c) < tolerance)
+
     def get_circles_and_geometry(self):
         """Get all circle and geometric properties."""
         return {
@@ -653,19 +666,6 @@ class CommonTriangle(BaseTriangle):
         angles = [self.angle_A, self.angle_B, self.angle_C]
         return any(abs(angle - 90) < tolerance for angle in angles)
     
-    def is_isosceles(self, tolerance=1e-6):
-        """Check if triangle is isosceles."""
-        sides = [self.a, self.b, self.c]
-        return (abs(sides[0] - sides[1]) < tolerance or 
-                abs(sides[0] - sides[2]) < tolerance or 
-                abs(sides[1] - sides[2]) < tolerance)
-    
-    def is_equilateral(self, tolerance=1e-6):
-        """Check if triangle is equilateral."""
-        return (abs(self.a - self.b) < tolerance and 
-                abs(self.b - self.c) < tolerance and 
-                abs(self.a - self.c) < tolerance)
-    
     def __str__(self):
         a = PrecisionSettings.round_value(self.a, self.precision)
         b = PrecisionSettings.round_value(self.b, self.precision)
@@ -678,3 +678,150 @@ class CommonTriangle(BaseTriangle):
     
     def __repr__(self):
         return f"CommonTriangle(a={self.a}, b={self.b}, c={self.c})"
+
+
+class IsoscelesTriangle(BaseTriangle):
+    """Isosceles triangle: legs a = b, base c, apex angle C, base angles A = B.
+
+    Notation follows the rest of the module: side a is opposite angle A,
+    side b opposite angle B, side c opposite angle C.  For the isosceles
+    triangle a == b (the legs) and angle_A == angle_B (the base angles);
+    angle_C is the apex angle.
+
+    Supported input combinations (two independent quantities):
+    - leg + base:            a (or b) with c
+    - leg + apex angle:      a with angle_C
+    - leg + base angle:      a with angle_A (or angle_B)
+    - base + apex angle:     c with angle_C
+    - base + base angle:     c with angle_A (or angle_B)
+
+    A third input is accepted only when it is consistent (e.g. leg a and
+    leg b with the same value, or base angle A and B equal).
+    """
+
+    def __init__(self, precision=None, **kwargs):
+        super().__init__(precision)
+        self._validate_and_calculate(**kwargs)
+
+    def _validate_and_calculate(self, **kwargs):
+        a = self._validate_input(kwargs.get('a'), 'side a')
+        b = self._validate_input(kwargs.get('b'), 'side b')
+        c = self._validate_input(kwargs.get('c'), 'side c')
+        angle_A = self._validate_input(kwargs.get('angle_A'), 'angle A', 0, 180)
+        angle_B = self._validate_input(kwargs.get('angle_B'), 'angle B', 0, 180)
+        angle_C = self._validate_input(kwargs.get('angle_C'), 'angle C', 0, 180)
+
+        # The two legs must be equal - both may be given only with the same value.
+        leg = None
+        if a is not None and b is not None:
+            if abs(a - b) > 1e-10 * max(a, b):
+                raise ValueError(
+                    f"Inconsistent parameters: an isosceles triangle needs equal legs, "
+                    f"got a={a} and b={b}")
+            leg = a
+        elif a is not None:
+            leg = a
+        elif b is not None:
+            leg = b
+
+        # Both base angles must be equal - same rule as for the legs.
+        base_angle = None
+        if angle_A is not None and angle_B is not None:
+            if abs(angle_A - angle_B) > 1e-10:
+                raise ValueError(
+                    f"Inconsistent parameters: an isosceles triangle needs equal base angles, "
+                    f"got A={angle_A} and B={angle_B}")
+            base_angle = angle_A
+        elif angle_A is not None:
+            base_angle = angle_A
+        elif angle_B is not None:
+            base_angle = angle_B
+
+        # With the apex angle C given, a lone base-angle input is redundant
+        # (C determines it), so it does not count as a separate parameter -
+        # but it must still be consistent: C + 2 x base angle = 180.
+        if angle_C is not None and base_angle is not None:
+            if abs(angle_C + 2 * base_angle - 180.0) > 1e-9:
+                raise ValueError(
+                    f"Inconsistent angles: apex C={angle_C}° + 2 x base angle "
+                    f"{base_angle}° must equal 180°")
+            base_angle = None
+
+        # Independent quantities: leg, base c, apex angle C, base angle.
+        given = [x for x in (leg, c, angle_C, base_angle) if x is not None]
+        if len(given) < 2:
+            raise ValueError("At least 2 parameters required")
+        if len(given) > 2:
+            raise ValueError("Maximum 2 independent parameters allowed "
+                             "(leg, base, apex angle, base angle)")
+
+        if leg is not None and c is not None:
+            self._from_leg_base(leg, c)
+        elif leg is not None and angle_C is not None:
+            self._from_leg_apex(leg, angle_C)
+        elif leg is not None and base_angle is not None:
+            self._from_leg_base_angle(leg, base_angle)
+        elif c is not None and angle_C is not None:
+            self._from_base_apex(c, angle_C)
+        elif c is not None and base_angle is not None:
+            self._from_base_base_angle(c, base_angle)
+        else:
+            raise ValueError("Unsupported parameter combination: both angles given "
+                             "without any side - triangle size is undetermined")
+
+    def _from_leg_base(self, leg, base):
+        if base >= 2 * leg:
+            raise ValueError(
+                f"Triangle inequality violated: base c={base} must be smaller than 2 x leg = {2 * leg}")
+        self.a = self.b = leg
+        self.c = base
+        self.angle_C = 2.0 * math.degrees(math.asin(base / (2.0 * leg)))
+        self.angle_A = self.angle_B = (180.0 - self.angle_C) / 2.0
+
+    def _from_leg_apex(self, leg, apex):
+        self.a = self.b = leg
+        self.angle_C = apex
+        self.angle_A = self.angle_B = (180.0 - apex) / 2.0
+        self.c = 2.0 * leg * math.sin(math.radians(apex / 2.0))
+
+    def _from_leg_base_angle(self, leg, base_angle):
+        self.a = self.b = leg
+        self.angle_A = self.angle_B = base_angle
+        self.angle_C = 180.0 - 2.0 * base_angle
+        if self.angle_C <= 0:
+            raise ValueError(
+                f"Invalid isosceles triangle: base angle {base_angle}° gives apex angle "
+                f"{self.angle_C}° <= 0")
+        self.c = 2.0 * leg * math.cos(math.radians(base_angle))
+
+    def _from_base_apex(self, base, apex):
+        self.c = base
+        self.angle_C = apex
+        self.angle_A = self.angle_B = (180.0 - apex) / 2.0
+        self.a = self.b = base / (2.0 * math.sin(math.radians(apex / 2.0)))
+
+    def _from_base_base_angle(self, base, base_angle):
+        self.c = base
+        self.angle_A = self.angle_B = base_angle
+        self.angle_C = 180.0 - 2.0 * base_angle
+        if self.angle_C <= 0:
+            raise ValueError(
+                f"Invalid isosceles triangle: base angle {base_angle}° gives apex angle "
+                f"{self.angle_C}° <= 0")
+        self.a = self.b = base / (2.0 * math.cos(math.radians(base_angle)))
+
+    def get_height_to_base(self):
+        """Height to the base c (also the axis of symmetry and a median/bisector)."""
+        area = self.get_area()
+        return PrecisionSettings.round_value((2 * area) / self.c, self.precision)
+
+    def __str__(self):
+        a = PrecisionSettings.round_value(self.a, self.precision)
+        c = PrecisionSettings.round_value(self.c, self.precision)
+        angle_A = PrecisionSettings.round_value(self.angle_A, self.precision)
+        angle_C = PrecisionSettings.round_value(self.angle_C, self.precision)
+        return (f"Isosceles Triangle: a=b={a}, c={c}, "
+                f"∠A=∠B={angle_A}°, ∠C={angle_C}°")
+
+    def __repr__(self):
+        return f"IsoscelesTriangle(a={self.a}, b={self.b}, c={self.c})"

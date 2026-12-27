@@ -55,6 +55,7 @@
         <div class="tabs">
             <button class="tab-button active" onclick="openTab(event, 'right-triangle')">Right Triangle</button>
             <button class="tab-button" onclick="openTab(event, 'common-triangle')">General Triangle</button>
+            <button class="tab-button" onclick="openTab(event, 'isosceles-triangle')">Isosceles Triangle</button>
         </div>
 
         <div id="right-triangle" class="tab-content active">
@@ -158,6 +159,51 @@
             </div>
 
             <div id="common-result" class="result"></div>
+        </div>
+
+        <div id="isosceles-triangle" class="tab-content">
+            <h2>Isosceles Triangle</h2>
+            <p style="margin-top:0;">Legs A = B, base C, apex angle γ, base angles α = β.</p>
+            <div style="display: flex; gap: 20px; align-items: stretch; min-height: 400px;">
+                <form id="isosceles-triangle-form" style="flex: 1;">
+                <div class="form-group">
+                    <label for="iso-precision">Precision:</label>
+                    <select id="iso-precision" name="precision">
+                        <option value="10min" selected>10 angular minutes (3 significant digits)</option>
+                        <option value="1min">1 angular minute (4 significant digits)</option>
+                        <option value="10sec">10 angular seconds (5 significant digits)</option>
+                        <option value="1sec">1 angular second (6 significant digits)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-a">Leg A = B:</label>
+                    <input type="text" inputmode="decimal" id="iso-a" name="a" step="any" placeholder="leg length">
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-c">Base C:</label>
+                    <input type="text" inputmode="decimal" id="iso-c" name="c" step="any" placeholder="base length">
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-angle_C">Apex angle γ (°):</label>
+                    <input type="text" inputmode="decimal" id="iso-angle_C" name="angle_C" step="any" placeholder="angle opposite the base">
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-angle_A">Base angle α = β (°):</label>
+                    <input type="text" inputmode="decimal" id="iso-angle_A" name="angle_A" step="any" placeholder="angle at the base">
+                </div>
+
+                <button type="submit">Calculate</button>
+                </form>
+                <div class="triangle-diagram" id="isosceles-diagram">
+                    {{ isosceles_diagram | safe }}
+                </div>
+            </div>
+
+            <div id="isosceles-result" class="result"></div>
         </div>
 
     </div>
@@ -308,6 +354,69 @@
             })
             .catch(error => {
                 document.getElementById('common-result').innerHTML = `<p class="error">Connection error: ${error.message}</p>`;
+            });
+        });
+
+        document.getElementById('isosceles-triangle-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                if (value !== '') {
+                    data[key] = value;
+                }
+            }
+
+            // two independent quantities (leg, base, apex angle, base angle)
+            const inputCount = Object.keys(data).filter(key => key !== 'precision').length;
+            if (inputCount < 2) {
+                document.getElementById('isosceles-result').innerHTML = '<p class="error">Enter at least 2 parameters</p>';
+                return;
+            }
+            if (inputCount > 2) {
+                document.getElementById('isosceles-result').innerHTML = '<p class="error">Enter maximum 2 independent parameters (leg, base, apex angle, base angle)</p>';
+                return;
+            }
+
+            data.lang = 'en';
+            fetch('/api/triangles/isosceles', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                const resultDiv = document.getElementById('isosceles-result');
+                if (result.success) {
+                    if (result.diagram) document.getElementById('isosceles-diagram').innerHTML = result.diagram;
+                    const t = result.triangle;
+                    const h = result.heights;
+                    const cg = result.circles_geometry;
+                    resultDiv.innerHTML = `
+                        <h3>Result:</h3>
+                        <p><strong>Leg:</strong> A = B = ${t.a}</p>
+                        <p><strong>Base:</strong> C = ${t.c}</p>
+                        <p><strong>Angles:</strong> α = β = ${t.angle_A}°, γ = ${t.angle_C}°</p>
+                        <p><strong>Area:</strong> ${t.area}</p>
+                        <p><strong>Perimeter:</strong> ${t.perimeter}</p>
+                        <p><strong>Height to base:</strong> h = ${result.height_to_base}</p>
+                        <p><strong>Heights:</strong> h_A = ${h.h_a}, h_B = ${h.h_b}, h_C = ${h.h_c}</p>
+                        <p><strong>Incircle:</strong> r = ${cg.inradius}</p>
+                        <p><strong>Circumcircle:</strong> R = ${cg.circumradius}</p>
+                        <p><strong>Medians:</strong> m_A = ${cg.medians.m_a}, m_B = ${cg.medians.m_b}, m_C = ${cg.medians.m_c}</p>
+                        <p><strong>Centroid:</strong> (${cg.centroid[0]}, ${cg.centroid[1]})</p>
+                        <p><strong>Mollweide verification:</strong> ${result.mollweide_valid ? 'Valid' : 'Invalid'}</p>
+                        <p><strong>Precision:</strong> ${result.precision}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">Error: ${result.error}</p>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('isosceles-result').innerHTML = `<p class="error">Connection error: ${error.message}</p>`;
             });
         });
     </script>

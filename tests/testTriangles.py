@@ -9,7 +9,7 @@ Project: strojarina
 import unittest
 import math
 
-from triangles import RightTriangle, CommonTriangle
+from triangles import RightTriangle, CommonTriangle, IsoscelesTriangle
 
 class TestRightTriangle(unittest.TestCase):
     """Test cases for RightTriangle class."""
@@ -604,3 +604,96 @@ class TestTriangleIntegration(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestIsoscelesTriangle(unittest.TestCase):
+    """Test cases for IsoscelesTriangle class."""
+
+    def setUp(self):
+        self.tolerance = 1e-6
+
+    def test_leg_and_base_5_6(self):
+        triangle = IsoscelesTriangle(a=5, c=6)
+        self.assertAlmostEqual(triangle.a, 5.0, places=10)
+        self.assertAlmostEqual(triangle.b, 5.0, places=10)
+        self.assertAlmostEqual(triangle.c, 6.0, places=10)
+        self.assertAlmostEqual(triangle.angle_A, triangle.angle_B, places=6)
+        self.assertAlmostEqual(triangle.angle_C, 73.73979529168804, places=6)
+        self.assertAlmostEqual(triangle.get_area(), 12.0, places=6)
+        self.assertAlmostEqual(triangle.get_height_to_base(), 4.0, places=6)
+        self.assertTrue(triangle.is_isosceles())
+        self.assertTrue(triangle.verify_mollweide())
+
+    def test_leg_and_base_swapped_names(self):
+        triangle = IsoscelesTriangle(b=5, c=6)
+        self.assertAlmostEqual(triangle.a, 5.0, places=10)
+        self.assertAlmostEqual(triangle.c, 6.0, places=10)
+
+    def test_both_legs_given_equal(self):
+        triangle = IsoscelesTriangle(a=5, b=5, c=6)
+        self.assertAlmostEqual(triangle.get_area(), 12.0, places=6)
+
+    def test_both_legs_given_unequal_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(a=5, b=6, c=6)
+
+    def test_leg_and_apex_angle(self):
+        triangle = IsoscelesTriangle(a=5, angle_C=60)
+        # apex 60 -> equilateral
+        self.assertAlmostEqual(triangle.c, 5.0, places=6)
+        self.assertAlmostEqual(triangle.angle_A, 60.0, places=6)
+        self.assertTrue(triangle.is_equilateral())
+        self.assertTrue(triangle.verify_mollweide())
+
+    def test_leg_and_base_angle(self):
+        triangle = IsoscelesTriangle(a=5, angle_A=53.130102354156)
+        self.assertAlmostEqual(triangle.c, 6.0, places=5)
+        self.assertAlmostEqual(triangle.angle_C, 73.73979529168804, places=5)
+        self.assertTrue(triangle.verify_mollweide())
+
+    def test_base_and_apex_angle(self):
+        triangle = IsoscelesTriangle(c=6, angle_C=73.73979529168804)
+        self.assertAlmostEqual(triangle.a, 5.0, places=5)
+        self.assertTrue(triangle.verify_mollweide())
+
+    def test_base_and_base_angle(self):
+        triangle = IsoscelesTriangle(c=6, angle_B=53.130102354156)
+        self.assertAlmostEqual(triangle.a, 5.0, places=5)
+        self.assertAlmostEqual(triangle.angle_C, 73.73979529168804, places=5)
+
+    def test_both_base_angles_equal(self):
+        triangle = IsoscelesTriangle(c=6, angle_A=50, angle_B=50)
+        self.assertAlmostEqual(triangle.angle_C, 80.0, places=6)
+
+    def test_both_base_angles_unequal_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(c=6, angle_A=50, angle_B=60)
+
+    def test_apex_and_base_angle_consistent_ok(self):
+        triangle = IsoscelesTriangle(a=5, angle_C=80, angle_A=50)
+        self.assertAlmostEqual(triangle.angle_C, 80.0, places=6)
+
+    def test_apex_and_base_angle_inconsistent_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(a=5, angle_C=80, angle_A=60)
+
+    def test_base_too_long_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(a=5, c=11)
+
+    def test_base_angle_too_large_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(c=6, angle_A=95)
+
+    def test_only_one_parameter_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(a=5)
+
+    def test_two_angles_no_side_raises(self):
+        with self.assertRaises(ValueError):
+            IsoscelesTriangle(angle_C=80, angle_A=50)
+
+    def test_precision_rounding(self):
+        triangle = IsoscelesTriangle(a=5, c=6, precision='10min')
+        values = triangle.get_rounded_values()
+        self.assertEqual(values['angle_C'], 73.7)

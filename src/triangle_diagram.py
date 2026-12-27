@@ -45,6 +45,9 @@ DEFAULT_SHAPE = {
     'right': ({'A': 3.0, 'B': 4.0, 'C': 5.0},
               {'alpha': math.degrees(math.atan2(3.0, 4.0)), 'gamma': 90.0}),
     'general': ({'A': 5.0, 'B': 6.0, 'C': 7.0}, {'alpha': 44.4, 'beta': 57.1, 'gamma': 78.5}),
+    # isosceles: legs A = B, base C, apex angle gamma, base angles alpha = beta
+    'isosceles': ({'A': 5.0, 'B': 5.0, 'C': 6.0},
+                  {'alpha': 53.13, 'beta': 53.13, 'gamma': 73.74}),
 }
 
 
@@ -166,6 +169,10 @@ def render(sides=None, angles=None, given=(), lang="cz", kind="right", digits=3)
     if kind == "right":
         lines = ["C\u00b2 = A\u00b2 + B\u00b2     \u00b7     \u03b1 + \u03b2 + \u03b3 = 180\u00b0"
                  "     \u00b7     \u03b3 = 90\u00b0"]
+    elif kind == "isosceles":
+        lines = ["A = B     \u00b7     \u03b1 = \u03b2 = (180\u00b0 \u2212 \u03b3) / 2"
+                 "     \u00b7     C = 2\u00b7A\u00b7sin(\u03b3/2)",
+                 "A\u00b2 = (C/2)\u00b2 + h\u00b2     \u00b7     \u03b3 + 2\u00b7\u03b1 = 180\u00b0"]
     else:
         lines = ["A / sin \u03b1 = B / sin \u03b2 = C / sin \u03b3",
                  "A\u00b2 = B\u00b2 + C\u00b2 \u2212 2\u00b7B\u00b7C\u00b7cos \u03b1     \u00b7     "

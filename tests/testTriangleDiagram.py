@@ -69,3 +69,22 @@ class TestTriangleDiagram(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_isosceles_render_labels_and_formulas(self):
+        svg = render({'A': 5.0, 'B': 5.0, 'C': 6.0},
+                     {'alpha': 53.13, 'beta': 53.13, 'gamma': 73.74},
+                     given=('A', 'C'), lang='cz', kind='isosceles')
+        self.assertIn('A = 5', svg)
+        self.assertIn('B = 5', svg)
+        self.assertIn('C = 6', svg)
+        self.assertIn('\u03b3 = 73,7\u00b0', svg)
+        self.assertIn('A = B', svg)
+        self.assertIn('(180\u00b0 \u2212 \u03b3) / 2', svg)
+
+    def test_isosceles_symbol_sketch(self):
+        svg = render(lang='en', kind='isosceles')
+        self.assertIn('>A<', svg)
+        self.assertIn('\u03b3', svg)
+        self.assertNotIn('= 5', svg)
+        self.assertNotIn('entered value', svg)
+

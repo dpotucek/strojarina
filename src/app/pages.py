@@ -83,6 +83,7 @@ def _triangle_context(language):
     return {
         'right_diagram': render_triangle_diagram(lang=lang, kind='right'),
         'common_diagram': render_triangle_diagram(lang=lang, kind='general'),
+        'isosceles_diagram': render_triangle_diagram(lang=lang, kind='isosceles'),
     }
 
 

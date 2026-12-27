@@ -55,6 +55,7 @@
         <div class="tabs">
             <button class="tab-button active" onclick="openTab(event, 'right-triangle')">Pravoúhlý trojúhelník</button>
             <button class="tab-button" onclick="openTab(event, 'common-triangle')">Obecný trojúhelník</button>
+            <button class="tab-button" onclick="openTab(event, 'isosceles-triangle')">Rovnoramenný trojúhelník</button>
         </div>
 
         <div id="right-triangle" class="tab-content active">
@@ -158,6 +159,51 @@
             </div>
 
             <div id="common-result" class="result"></div>
+        </div>
+
+        <div id="isosceles-triangle" class="tab-content">
+            <h2>Rovnoramenný trojúhelník</h2>
+            <p style="margin-top:0;">Rameno A = B, základna C, vrcholový úhel γ, úhly při základně α = β.</p>
+            <div style="display: flex; gap: 20px; align-items: stretch; min-height: 400px;">
+                <form id="isosceles-triangle-form" style="flex: 1;">
+                <div class="form-group">
+                    <label for="iso-precision">Přesnost:</label>
+                    <select id="iso-precision" name="precision">
+                        <option value="10min" selected>10 úhlových minut (3 platné číslice)</option>
+                        <option value="1min">1 úhlová minuta (4 platné číslice)</option>
+                        <option value="10sec">10 úhlových sekund (5 platných číslic)</option>
+                        <option value="1sec">1 úhlová sekunda (6 platných číslic)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-a">Rameno A = B:</label>
+                    <input type="text" inputmode="decimal" id="iso-a" name="a" step="any" placeholder="délka ramene">
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-c">Základna C:</label>
+                    <input type="text" inputmode="decimal" id="iso-c" name="c" step="any" placeholder="délka základny">
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-angle_C">Vrcholový úhel γ (°):</label>
+                    <input type="text" inputmode="decimal" id="iso-angle_C" name="angle_C" step="any" placeholder="úhel proti základně">
+                </div>
+
+                <div class="form-group">
+                    <label for="iso-angle_A">Úhel při základně α = β (°):</label>
+                    <input type="text" inputmode="decimal" id="iso-angle_A" name="angle_A" step="any" placeholder="úhel při základně">
+                </div>
+
+                <button type="submit">Vypočítat</button>
+                </form>
+                <div class="triangle-diagram" id="isosceles-diagram">
+                    {{ isosceles_diagram | safe }}
+                </div>
+            </div>
+
+            <div id="isosceles-result" class="result"></div>
         </div>
 
     </div>
@@ -308,6 +354,69 @@
             })
             .catch(error => {
                 document.getElementById('common-result').innerHTML = `<p class="error">Chyba spojení: ${error.message}</p>`;
+            });
+        });
+
+        document.getElementById('isosceles-triangle-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                if (value !== '') {
+                    data[key] = value;
+                }
+            }
+
+            // two independent quantities (leg, base, apex angle, base angle)
+            const inputCount = Object.keys(data).filter(key => key !== 'precision').length;
+            if (inputCount < 2) {
+                document.getElementById('isosceles-result').innerHTML = '<p class="error">Zadejte alespoň 2 parametry</p>';
+                return;
+            }
+            if (inputCount > 2) {
+                document.getElementById('isosceles-result').innerHTML = '<p class="error">Zadejte maximálně 2 nezávislé parametry (rameno, základna, vrcholový úhel, úhel při základně)</p>';
+                return;
+            }
+
+            data.lang = 'cz';
+            fetch('/api/triangles/isosceles', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                const resultDiv = document.getElementById('isosceles-result');
+                if (result.success) {
+                    if (result.diagram) document.getElementById('isosceles-diagram').innerHTML = result.diagram;
+                    const t = result.triangle;
+                    const h = result.heights;
+                    const cg = result.circles_geometry;
+                    resultDiv.innerHTML = `
+                        <h3>Výsledek:</h3>
+                        <p><strong>Rameno:</strong> A = B = ${t.a}</p>
+                        <p><strong>Základna:</strong> C = ${t.c}</p>
+                        <p><strong>Úhly:</strong> α = β = ${t.angle_A}°, γ = ${t.angle_C}°</p>
+                        <p><strong>Obsah:</strong> ${t.area}</p>
+                        <p><strong>Obvod:</strong> ${t.perimeter}</p>
+                        <p><strong>Výška k základně:</strong> h = ${result.height_to_base}</p>
+                        <p><strong>Výšky:</strong> h_A = ${h.h_a}, h_B = ${h.h_b}, h_C = ${h.h_c}</p>
+                        <p><strong>Vepsaná kružnice:</strong> r = ${cg.inradius}</p>
+                        <p><strong>Opsaná kružnice:</strong> R = ${cg.circumradius}</p>
+                        <p><strong>Těžnice:</strong> m_A = ${cg.medians.m_a}, m_B = ${cg.medians.m_b}, m_C = ${cg.medians.m_c}</p>
+                        <p><strong>Těžiště:</strong> (${cg.centroid[0]}, ${cg.centroid[1]})</p>
+                        <p><strong>Mollweide ověření:</strong> ${result.mollweide_valid ? 'Platné' : 'Neplatné'}</p>
+                        <p><strong>Přesnost:</strong> ${result.precision}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">Chyba: ${result.error}</p>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('isosceles-result').innerHTML = `<p class="error">Chyba spojení: ${error.message}</p>`;
             });
         });
     </script>

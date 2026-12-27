@@ -18,7 +18,7 @@ class TestTrianglesWeb(unittest.TestCase):
                 response = self.client.get(page)
                 self.assertEqual(response.status_code, 200)
                 body = response.data.decode()
-                self.assertEqual(body.count("<svg"), 2)     # right + general sketch
+                self.assertEqual(body.count("<svg"), 3)     # right + general + isosceles sketches
                 self.assertIn("\u03b1", body)
                 self.assertIn("\u03b3", body)
 
@@ -59,6 +59,31 @@ class TestTrianglesWeb(unittest.TestCase):
                                 json={"a": 9, "angle_B": 35, "angle_C": 110,
                                       "lang": "cz"}).get_json()
         self.assertIn("\u03b3 = 110\u00b0", data["diagram"])
+
+    def test_isosceles_page_has_sketch(self):
+        for page, marker in (("/triangles", "rovnoramenn\u00fd"),
+                             ("/en/triangles", "Isosceles")):
+            body = self.client.get(page).data.decode()
+            self.assertEqual(body.count("<svg"), 3)     # right + general + isosceles
+            self.assertIn(marker, body)
+
+    def test_isosceles_api_returns_diagram(self):
+        response = self.client.post("/api/triangles/isosceles",
+                                    json={"a": 5, "c": 6, "lang": "cz"})
+        data = response.get_json()
+        self.assertTrue(data["success"])
+        self.assertIn("<svg", data["diagram"])
+        self.assertIn("A = 5", data["diagram"])
+        self.assertIn("C = 6", data["diagram"])
+        self.assertEqual(data["height_to_base"], 4.0)
+        self.assertEqual(sorted(data["given"]), ["a", "c"])
+
+    def test_isosceles_api_rejects_unequal_legs(self):
+        response = self.client.post("/api/triangles/isosceles",
+                                    json={"a": 5, "b": 6, "c": 6})
+        data = response.get_json()
+        self.assertFalse(data["success"])
+        self.assertIn("equal legs", data["error"])
 
 
 if __name__ == "__main__":

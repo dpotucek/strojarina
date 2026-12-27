@@ -47,11 +47,14 @@ def _teeth(c, r, count, height=10, halfw=7):
 
 
 def _rot_arrow(c, r_arc, a1, a2, colour=BLUE, width=4):
-    x1 = c[0] + r_arc * math.cos(a1); y1 = c[1] + r_arc * math.sin(a1)
-    x2 = c[0] + r_arc * math.cos(a2); y2 = c[1] + r_arc * math.sin(a2)
+    x1 = c[0] + r_arc * math.cos(a1)
+    y1 = c[1] + r_arc * math.sin(a1)
+    x2 = c[0] + r_arc * math.cos(a2)
+    y2 = c[1] + r_arc * math.sin(a2)
     sweep = 1 if a2 > a1 else 0
     large = 1 if abs(a2 - a1) > math.pi else 0
-    tx = c[0] + (r_arc + 9) * math.cos(a2); ty = c[1] + (r_arc + 9) * math.sin(a2)
+    tx = c[0] + (r_arc + 9) * math.cos(a2)
+    ty = c[1] + (r_arc + 9) * math.sin(a2)
     return (
         f'<path d="M {_fmt(x1)},{_fmt(y1)} A {_fmt(r_arc)},{_fmt(r_arc)} 0 {large} {sweep} '
         f'{_fmt(x2)},{_fmt(y2)}" fill="none" stroke="{colour}" stroke-width="{width}"/>'
@@ -97,8 +100,10 @@ def _build(c1, r1, c2, r2, label1, label2, dashed2=False):
     def on_circle(c, r, nv):
         return (c[0] + r * nv[0], c[1] + r * nv[1])
 
-    T1u = on_circle(c1, r1, n_up); T2u = on_circle(c2, r2, n_up)
-    T1l = on_circle(c1, r1, n_lo); T2l = on_circle(c2, r2, n_lo)
+    T1u = on_circle(c1, r1, n_up)
+    T2u = on_circle(c2, r2, n_up)
+    T1l = on_circle(c1, r1, n_lo)
+    T2l = on_circle(c2, r2, n_lo)
 
     mid = ((c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2)
     slope = dy / dx
