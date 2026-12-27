@@ -34,10 +34,16 @@
         .results { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 4px; min-height: 200px; }
         .thread-list { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 24px; font-size: 14px; }
         .thread-list li { break-inside: avoid; margin: 1px 0; }
+        .lang-switcher { text-align: right; margin-bottom: 20px; }
+        .lang-switcher a { margin: 0 5px; color: #007bff; text-decoration: none; }
+        .lang-switcher a.active { font-weight: bold; color: #333; }
     </style>
 </head>
 <body>
     <div class="container">
+        <div class="lang-switcher">
+            <a href="/differential" class="active">CZ</a> | <a href="/en/differential-thread">EN</a>
+        </div>
         <h1>Diferenciální závit - výpočty</h1>
         <div class="diagram" id="differential-diagram">
             {{ differential_diagram | safe }}
