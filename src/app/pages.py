@@ -35,6 +35,7 @@ from pulleys_diagram import render as render_pulleys_diagram
 from sine_bar_diagram import render as render_sine_bar_diagram
 from material_bending_diagram import render as render_material_bending_diagram
 from tapping_drill_diagram import render as render_tapping_drill_diagram
+from thread_params_diagram import render as render_thread_params_diagram
 from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
@@ -90,6 +91,12 @@ def _triangle_context(language):
         'common_diagram': render_triangle_diagram(lang=lang, kind='general'),
         'isosceles_diagram': render_triangle_diagram(lang=lang, kind='isosceles'),
     }
+
+
+def _thread_finder_context(language):
+    """Thread-values schematic above the finder form."""
+    lang = 'cz' if language == 'cs' else 'en'
+    return {'thread_params_diagram': render_thread_params_diagram(lang=lang)}
 
 
 def _redeni_context():
@@ -157,7 +164,8 @@ PAGES = [
      _differential_context),
     ('/division-plate', '/en/division-plate', 'division_plate.html', 'division_plate_en.html',
      _division_plate_context),
-    ('/find-thread', '/en/find-thread', 'find_thread.html', 'find_thread_en.html', None),
+    ('/find-thread', '/en/find-thread', 'find_thread.html', 'find_thread_en.html',
+     _thread_finder_context),
     ('/knurling', '/en/knurling', 'knurling.html', 'knurling_en.html', None),
     ('/shaft-surfaces', '/en/shaft-surfaces', 'shaft_surfaces.html', 'shaft_surfaces_en.html', None),
     ('/material-bending', '/en/material-bending', 'material_bending.html', 'material_bending_en.html',

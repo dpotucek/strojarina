@@ -36,6 +36,8 @@
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .illustration-figure { margin: 0 0 20px; }
+        .illustration-figure svg { width: 100%; height: auto; display: block; border: 1px solid #dee2e6; border-radius: 4px; background: #fff; }
         .thread-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         .thread-table th, .thread-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
         .thread-table th { background-color: #f8f9fa; font-weight: bold; }
@@ -56,6 +58,10 @@
         <div class="description">
             <p>Search threads by diameter or pitch in the database of standard threads (metric & imperial).</p>
         </div>
+
+        <figure class="illustration-figure">
+            {{ thread_params_diagram | safe }}
+        </figure>
         
         <div class="form-group">
             <label>Value:</label>
