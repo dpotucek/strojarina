@@ -11,16 +11,29 @@ class TestSineBarWeb(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
 
-    def test_pages_contain_diagram(self):
-        for page, marker in (('/sine-bar', '\u00fahel naklon\u011bn\u00ed'),
-                             ('/en/sine-bar', 'tilt angle')):
+    def test_pages_contain_per_tab_diagrams(self):
+        for page, marker, link_badge, contact_badge in (
+                ('/sine-bar', '\u00fahel naklon\u011bn\u00ed',
+                 'metoda spojek', 'metoda dot\u00fdkaj\u00edc\u00edch se v\u00e1le\u010dk\u016f'),
+                ('/en/sine-bar', 'tilt angle', 'link method', 'contact method')):
             with self.subTest(page=page):
                 response = self.client.get(page)
                 self.assertEqual(response.status_code, 200)
                 body = response.data.decode()
-                self.assertIn('<svg', body)
                 self.assertIn(marker, body)
-                self.assertIn('sine-bar-diagram', body)
+                # both variants present, each in its own tab-bound container
+                self.assertIn('id="diagram-link"', body)
+                self.assertIn('id="diagram-contact"', body)
+                self.assertIn(link_badge, body)
+                self.assertIn(contact_badge, body)
+                # the contact container starts hidden so the initial view
+                # matches the initially active tab (link)
+                self.assertGreater(
+                    body.index('id="diagram-link"'),
+                    0)
+                contact_div = body.split('id="diagram-contact"', 1)[1][:80]
+                self.assertIn('display:none', contact_div)
+                self.assertEqual(body.count('<svg'), 2)
 
     def test_api_link_returns_diagram(self):
         data = self.client.post('/api/sine-bar',

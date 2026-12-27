@@ -189,26 +189,7 @@ def render(angle, d1, d2, length, lang="cz", digits=4, method=None):
              f'stroke-width="4" stroke-linejoin="round"/>')
 
     # method-specific visuals
-    if method == 'link':
-        # the link: a solid strap along the centre-to-centre line, drawn
-        # under the dimension line so both stay legible
-        lw = 12.0
-        ddx, ddy = S2[0] - S1[0], S2[1] - S1[1]
-        dist_px = math.hypot(ddx, ddy) or 1.0
-        nx, ny = -ddy / dist_px, ddx / dist_px
-        ax, ay = S1[0] + (S2[0] - S1[0]) * 0.18, S1[1] + (S2[1] - S1[1]) * 0.18
-        bx2, by2 = S1[0] + (S2[0] - S1[0]) * 0.82, S1[1] + (S2[1] - S1[1]) * 0.82
-        poly_l = [(ax + nx * lw / 2, ay + ny * lw / 2),
-                  (bx2 + nx * lw / 2, by2 + ny * lw / 2),
-                  (bx2 - nx * lw / 2, by2 - ny * lw / 2),
-                  (ax - nx * lw / 2, ay - ny * lw / 2)]
-        poly_txt = " ".join(f"{px:.1f},{py:.1f}" for px, py in poly_l)
-        o.append(f'<polygon points="{poly_txt}" fill="#e2e8f0" '
-                 f'stroke="{C_INK}" stroke-width="4" stroke-linejoin="round"/>')
-        mlx, mly = (ax + bx2) / 2, (ay + by2) / 2
-        o.append(f'<text x="{mlx:.1f}" y="{mly + lw / 2 + 22:.1f}" text-anchor="middle" '
-                 f'font-size="19" font-style="italic" fill="{C_INK}">{lab["part"]}</text>')
-    elif method == 'contact':
+    if method == 'contact':
         # point where the two rollers touch: on the centre line at r1 from
         # the big roller only when r1 == r2; in general the contact point
         # lies between the centres at fractions r1:(r2) of the distance
@@ -233,14 +214,16 @@ def render(angle, d1, d2, length, lang="cz", digits=4, method=None):
     for sc, other in ((S1, S2), (S2, S1)):
         ddx, ddy = other[0] - sc[0], other[1] - sc[1]
         o.append(_arrow(sc[0], sc[1], ddx, ddy, 12.0, C_MUTED))
-    # put the L label between the big roller and the touch point when the
-    # touch marker would sit on it
-    if method == 'contact':
-        frac = 0.5 * r1 / (r1 + r2)
-    else:
-        frac = 0.5
-    mid = (S1[0] + (S2[0] - S1[0]) * frac, S1[1] + (S2[1] - S1[1]) * frac)
-    o.append(f'<ellipse cx="{mid[0]:.1f}" cy="{mid[1]:.1f}" rx="26" ry="15" '
+    # L label sits above the centre-to-centre line, clear of the line,
+    # the strap and the touch marker
+    ddx, ddy = S2[0] - S1[0], S2[1] - S1[1]
+    dist_px = math.hypot(ddx, ddy) or 1.0
+    nux, nuy = -ddy / dist_px, ddx / dist_px
+    if nuy > 0:                        # want the upward normal (screen y down)
+        nux, nuy = -nux, -nuy
+    mid = ((S1[0] + S2[0]) / 2 + nux * 30.0,
+           (S1[1] + S2[1]) / 2 + nuy * 30.0)
+    o.append(f'<ellipse cx="{mid[0]:.1f}" cy="{mid[1]:.1f}" rx="24" ry="14" '
              f'fill="#ffffff" opacity="0.92"/>')
     o.append(f'<text x="{mid[0]:.1f}" y="{mid[1] + 7:.1f}" text-anchor="middle" '
              f'font-size="20" font-weight="700" fill="{C_INK}">L</text>')
@@ -294,6 +277,40 @@ def render(angle, d1, d2, length, lang="cz", digits=4, method=None):
              f'stroke="{C_LINE}" stroke-width="2"/>')
     o.append(f'<text x="40" y="575" font-size="17" fill="{C_MUTED}">{lab["line1a"]}</text>')
     o.append(f'<text x="40" y="605" font-size="17" fill="{C_MUTED}">{lab["line1b"]}</text>')
+
+    # the link (strap) drawn in the FOREGROUND: it runs through both roller
+    # centres, extends past each axis and carries a hub pin at both ends -
+    # pinned through the roller axes, hence drawn above everything else
+    if method == 'link':
+        lw = 12.0
+        ddx, ddy = S2[0] - S1[0], S2[1] - S1[1]
+        dist_px = math.hypot(ddx, ddy) or 1.0
+        ux, uy = ddx / dist_px, ddy / dist_px
+        nxs, nys = -uy, ux
+        if nys < 0:                       # label below the strap
+            nxs, nys = -nxs, -nys
+        ext = 16.0                        # overshoot past each centre
+        ax = S1[0] - ux * ext
+        ay = S1[1] - uy * ext
+        bx = S2[0] + ux * ext
+        by = S2[1] + uy * ext
+        strap = [(ax + nxs * lw / 2, ay + nys * lw / 2),
+                 (bx + nxs * lw / 2, by + nys * lw / 2),
+                 (bx - nxs * lw / 2, by - nys * lw / 2),
+                 (ax - nxs * lw / 2, ay - nys * lw / 2)]
+        poly_txt = " ".join(f"{px:.1f},{py:.1f}" for px, py in strap)
+        o.append(f'<polygon points="{poly_txt}" fill="#e2e8f0" '
+                 f'stroke="{C_INK}" stroke-width="4" stroke-linejoin="round"/>')
+        # hub pins on top of the strap ends, exactly at the roller axes
+        for sc in (S1, S2):
+            o.append(f'<circle cx="{sc[0]:.1f}" cy="{sc[1]:.1f}" r="11" '
+                     f'fill="#ffffff" stroke="{C_INK}" stroke-width="4"/>')
+            o.append(f'<circle cx="{sc[0]:.1f}" cy="{sc[1]:.1f}" r="3.5" '
+                     f'fill="{C_INK}"/>')
+        mlx = (S1[0] + S2[0]) / 2 + nxs * (lw / 2 + 24)
+        mly = (S1[1] + S2[1]) / 2 + nys * (lw / 2 + 24)
+        o.append(f'<text x="{mlx:.1f}" y="{mly:.1f}" text-anchor="middle" '
+                 f'font-size="19" font-style="italic" fill="{C_INK}">{lab["part"]}</text>')
     if method:
         o.append(f'<text x="{W - 40}" y="42" text-anchor="end" font-size="21" '
                  f'font-weight="700" fill="{C_NAVY}">{lab["badge"]}</text>')

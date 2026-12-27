@@ -118,10 +118,15 @@ def _sine_bar_context(language):
     the angle drawn from the geometry equals the 15 deg entered."""
     lang = 'en' if language == 'en' else 'cz'
     angle, d1 = 15.0, 20.0
-    d2 = _sine_bar_contact_diameter(angle, d1)
-    return {'sine_bar_diagram': render_sine_bar_diagram(angle, d1, d2,
-                                                         (d1 + d2) / 2.0,
-                                                         lang=lang, method='contact')}
+    d2_contact = _sine_bar_contact_diameter(angle, d1)
+    d2_link = 2 * 40.0 * math.sin(math.radians(angle) / 2.0) + d1
+    return {
+        'sine_bar_link_diagram': render_sine_bar_diagram(
+            angle, d1, d2_link, 40.0, lang=lang, method='link'),
+        'sine_bar_contact_diagram': render_sine_bar_diagram(
+            angle, d1, d2_contact, (d1 + d2_contact) / 2.0,
+            lang=lang, method='contact'),
+    }
 
 
 def _pulleys_context(language):

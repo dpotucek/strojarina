@@ -50,8 +50,11 @@
             <p>Calculate cylinder diameters for sine bar based on required angle.</p>
         </div>
         
-        <div class="diagram" id="sine-bar-diagram">
-            {{ sine_bar_diagram | safe }}
+        <div class="diagram" id="diagram-link">
+            {{ sine_bar_link_diagram | safe }}
+        </div>
+        <div class="diagram" id="diagram-contact" style="display:none;">
+            {{ sine_bar_contact_diagram | safe }}
         </div>
 
         
@@ -109,6 +112,10 @@
             event.target.classList.add('active');
             document.getElementById(tabName).classList.add('active');
             
+            document.querySelectorAll('.diagram').forEach(d => d.style.display = 'none');
+            const diagram = document.getElementById('diagram-' + tabName);
+            if (diagram) diagram.style.display = 'block';
+
             document.getElementById('results').innerHTML = '<p>Enter parameters and click Calculate</p>';
         }
         
@@ -192,7 +199,7 @@
                 let html;
                 
                 if (data.success) {
-                    if (data.diagram) document.getElementById('sine-bar-diagram').innerHTML = data.diagram;
+                    if (data.diagram) document.getElementById('diagram-' + method).innerHTML = data.diagram;
                     html = `<h3>Calculation Results:</h3>`;
                     html += `<p><strong>Method:</strong> ${data.method === 'link' ? 'link' : 'contact'}</p>`;
                     html += `<p><strong>Required angle:</strong> ${data.angle}°</p>`;

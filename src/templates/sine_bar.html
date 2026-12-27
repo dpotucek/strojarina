@@ -46,8 +46,11 @@
             <p>Výpočet průměrů válečků pro sinusové pravítko podle požadovaného úhlu.</p>
         </div>
         
-        <div class="diagram" id="sine-bar-diagram">
-            {{ sine_bar_diagram | safe }}
+        <div class="diagram" id="diagram-link">
+            {{ sine_bar_link_diagram | safe }}
+        </div>
+        <div class="diagram" id="diagram-contact" style="display:none;">
+            {{ sine_bar_contact_diagram | safe }}
         </div>
 
         
@@ -109,6 +112,10 @@
             event.target.classList.add('active');
             document.getElementById(tabName).classList.add('active');
             
+            document.querySelectorAll('.diagram').forEach(d => d.style.display = 'none');
+            const diagram = document.getElementById('diagram-' + tabName);
+            if (diagram) diagram.style.display = 'block';
+
             document.getElementById('results').innerHTML = '<p>Zadejte parametry a klikněte na Vypočítat</p>';
         }
         
@@ -192,7 +199,7 @@
                 let html;
                 
                 if (data.success) {
-                    if (data.diagram) document.getElementById('sine-bar-diagram').innerHTML = data.diagram;
+                    if (data.diagram) document.getElementById('diagram-' + method).innerHTML = data.diagram;
                     html = `<h3>Výsledky výpočtu:</h3>`;
                     html += `<p><strong>Metoda:</strong> ${data.method === 'link' ? 'spojek' : 'dotýkajících se válečků'}</p>`;
                     html += `<p><strong>Požadovaný úhel:</strong> ${data.angle}°</p>`;
