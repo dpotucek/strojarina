@@ -120,7 +120,8 @@ def _sine_bar_context(language):
     angle, d1 = 15.0, 20.0
     d2 = _sine_bar_contact_diameter(angle, d1)
     return {'sine_bar_diagram': render_sine_bar_diagram(angle, d1, d2,
-                                                         (d1 + d2) / 2.0, lang=lang)}
+                                                         (d1 + d2) / 2.0,
+                                                         lang=lang, method='contact')}
 
 
 def _pulleys_context(language):

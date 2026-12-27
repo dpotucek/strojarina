@@ -46,7 +46,8 @@ def calculate_sine_bar():
                 'min_center_distance': round(min_center, 4),
                 'diagram': render_sine_bar_diagram(angle, big_cylinder, small_cylinder,
                                                    center_distance,
-                                                   lang=data.get('lang', 'cz')),
+                                                   lang=data.get('lang', 'cz'),
+                                                   method='link'),
             }
         else:  # contact method
             sin_value = math.sin(0.5 * math.radians(angle))
@@ -65,7 +66,8 @@ def calculate_sine_bar():
                 'small_cylinder': round(small_cylinder, 4),
                 'diagram': render_sine_bar_diagram(angle, big_cylinder, small_cylinder,
                                                    center_distance,
-                                                   lang=data.get('lang', 'cz')),
+                                                   lang=data.get('lang', 'cz'),
+                                                   method='contact'),
             }
     except Exception as e:
         return api_error_response(e)

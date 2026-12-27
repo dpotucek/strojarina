@@ -31,6 +31,10 @@ class TestSineBarWeb(unittest.TestCase):
         self.assertIn('<svg', data['diagram'])
         self.assertIn('d\u2081 = 20', data['diagram'])
         self.assertIn('d\u2082 = ', data['diagram'])
+        # link variant: its badge and the drawn strap, no touch marker
+        self.assertIn('metoda spojek', data['diagram'])
+        self.assertIn('fill="#e2e8f0"', data['diagram'])
+        self.assertNotIn('r="7"', data['diagram'])
         # minimum centre distance L such that the rollers just touch
         self.assertAlmostEqual(data['min_center_distance'], 23.0024, places=3)
 
@@ -50,6 +54,17 @@ class TestSineBarWeb(unittest.TestCase):
         self.assertIn('<svg', data['diagram'])
         self.assertIn('tilt angle', data['diagram'])
         self.assertAlmostEqual(data["small_cylinder"], 15.3818, places=3)
+        # contact variant: its badge and the touch marker, no strap
+        self.assertIn('contact method', data['diagram'])
+        self.assertIn('r="7"', data['diagram'])
+        self.assertNotIn('fill="#e2e8f0"', data['diagram'])
+
+    def test_api_contact_returns_diagram_cz(self):
+        data = self.client.post('/api/sine-bar',
+                                json={'method': 'contact', 'angle': 15,
+                                      'big_cylinder': 20, 'lang': 'cz'}).get_json()
+        self.assertTrue(data['success'])
+        self.assertIn('metoda dot\u00fdkaj\u00edc\u00edch se v\u00e1le\u010dk\u016f', data['diagram'])
 
 
     def test_api_link_minimum_check_uses_entered_d2_consistency(self):

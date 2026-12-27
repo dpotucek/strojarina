@@ -23,7 +23,7 @@ from svg_number import fmt
 W, H = 900, 700
 # geometry lives here; the band left of/above it is reserved for the
 # angle callout so it never collides with the drawing
-AREA = (250.0, 120.0, 860.0, 470.0)      # drawing area inside the canvas (px)
+AREA = (250.0, 120.0, 830.0, 470.0)      # drawing area inside the canvas (px)
 
 C_INK = "#16233a"
 C_NAVY = "#16336e"
@@ -39,6 +39,20 @@ LABELS = {
                   'd\u2082 \u2013 pr\u016fm\u011br v\u00e1le\u010dku 2 (mm)',
         'line1b': 'L \u2013 vzd\u00e1lenost st\u0159ed\u016f v\u00e1le\u010dk\u016f (mm)   \u00b7   '
                   'sin(\u03b1/2) = |d\u2081 \u2212 d\u2082| / (2L)',
+        'link': {
+            'line1b': 'L \u2013 vzd\u00e1lenost st\u0159ed\u016f v\u00e1le\u010dk\u016f, '
+                      'd\u00e1na d\u00e9lkou spojky (mm)   \u00b7   '
+                      'sin(\u03b1/2) = |d\u2081 \u2212 d\u2082| / (2L)',
+            'badge': 'metoda spojek',
+            'part': 'spojka',
+        },
+        'contact': {
+            'line1b': 'v\u00e1le\u010dky se navz\u00e1jem dot\u00fdkaj\u00ed: '
+                      'L = (d\u2081 + d\u2082) / 2   \u00b7   '
+                      'sin(\u03b1/2) = |d\u2081 \u2212 d\u2082| / (2L)',
+            'badge': 'metoda dot\u00fdkaj\u00edc\u00edch se v\u00e1le\u010dk\u016f',
+            'part': 'dotyk v\u00e1le\u010dk\u016f',
+        },
     },
     'en': {
         'line1a': '\u03b1 \u2013 tilt angle (\u00b0)   \u00b7   '
@@ -46,6 +60,18 @@ LABELS = {
                   'd\u2082 \u2013 roller 2 diameter (mm)',
         'line1b': 'L \u2013 roller centre distance (mm)   \u00b7   '
                   'sin(\u03b1/2) = |d\u2081 \u2212 d\u2082| / (2L)',
+        'link': {
+            'line1b': 'L \u2013 roller centre distance, set by the link length (mm)   \u00b7   '
+                      'sin(\u03b1/2) = |d\u2081 \u2212 d\u2082| / (2L)',
+            'badge': 'link method',
+            'part': 'link',
+        },
+        'contact': {
+            'line1b': 'the rollers touch each other: L = (d\u2081 + d\u2082) / 2   \u00b7   '
+                      'sin(\u03b1/2) = |d\u2081 \u2212 d\u2082| / (2L)',
+            'badge': 'contact method',
+            'part': 'roller contact',
+        },
     },
 }
 
@@ -61,19 +87,23 @@ def _arrow(x, y, ux, uy, size, colour):
             f'L {bx - w * px:.1f},{by - w * py:.1f} Z" fill="{colour}"/>')
 
 
-def render(angle, d1, d2, length, lang="cz", digits=4):
+def render(angle, d1, d2, length, lang="cz", digits=4, method=None):
     """Return the SVG text of the sine-bar schematic.
 
     angle  - bar inclination in degrees (positive = bar drops to the right)
     d1, d2 - roller diameters
     length - distance between the roller centres
+    method - 'link' or 'contact'; selects the visual variant (None keeps
+             both drawings neutral)
     """
     if angle <= 0 or angle >= 90:
         raise ValueError("angle must be between 0 and 90 degrees")
     if d1 <= 0 or d2 <= 0 or length <= 0:
         raise ValueError("diameters and centre distance must be positive")
 
-    lab = LABELS.get(lang, LABELS['cz'])
+    lab = dict(LABELS.get(lang, LABELS['cz']))
+    if method in lab:
+        lab.update(lab[method])
     r1, r2 = d1 / 2.0, d2 / 2.0
     delta = r1 - r2
     if length + 1e-9 < (r1 + r2):
@@ -158,6 +188,44 @@ def render(angle, d1, d2, length, lang="cz", digits=4):
     o.append(f'<polygon points="{poly}" fill="{C_FILL}" stroke="{C_NAVY}" '
              f'stroke-width="4" stroke-linejoin="round"/>')
 
+    # method-specific visuals
+    if method == 'link':
+        # the link: a solid strap along the centre-to-centre line, drawn
+        # under the dimension line so both stay legible
+        lw = 12.0
+        ddx, ddy = S2[0] - S1[0], S2[1] - S1[1]
+        dist_px = math.hypot(ddx, ddy) or 1.0
+        nx, ny = -ddy / dist_px, ddx / dist_px
+        ax, ay = S1[0] + (S2[0] - S1[0]) * 0.18, S1[1] + (S2[1] - S1[1]) * 0.18
+        bx2, by2 = S1[0] + (S2[0] - S1[0]) * 0.82, S1[1] + (S2[1] - S1[1]) * 0.82
+        poly_l = [(ax + nx * lw / 2, ay + ny * lw / 2),
+                  (bx2 + nx * lw / 2, by2 + ny * lw / 2),
+                  (bx2 - nx * lw / 2, by2 - ny * lw / 2),
+                  (ax - nx * lw / 2, ay - ny * lw / 2)]
+        poly_txt = " ".join(f"{px:.1f},{py:.1f}" for px, py in poly_l)
+        o.append(f'<polygon points="{poly_txt}" fill="#e2e8f0" '
+                 f'stroke="{C_INK}" stroke-width="4" stroke-linejoin="round"/>')
+        mlx, mly = (ax + bx2) / 2, (ay + by2) / 2
+        o.append(f'<text x="{mlx:.1f}" y="{mly + lw / 2 + 22:.1f}" text-anchor="middle" '
+                 f'font-size="19" font-style="italic" fill="{C_INK}">{lab["part"]}</text>')
+    elif method == 'contact':
+        # point where the two rollers touch: on the centre line at r1 from
+        # the big roller only when r1 == r2; in general the contact point
+        # lies between the centres at fractions r1:(r2) of the distance
+        # measured along the centre line (both circles pass through it)
+        cps = (S1[0] + (S2[0] - S1[0]) * r1 / (r1 + r2),
+               S1[1] + (S2[1] - S1[1]) * r1 / (r1 + r2))
+        o.append(f'<circle cx="{cps[0]:.1f}" cy="{cps[1]:.1f}" r="7" '
+                 f'fill="{C_INK}"/>')
+        o.append(f'<circle cx="{cps[0]:.1f}" cy="{cps[1]:.1f}" r="15" '
+                 f'fill="none" stroke="{C_BLUE}" stroke-width="3"/>')
+        # leader below the rollers, label to the right of the small roller
+        o.append(f'<line x1="{cps[0] + 10:.1f}" y1="{cps[1] + 13:.1f}" '
+                 f'x2="{cps[0] + 70:.1f}" y2="{cps[1] + 88:.1f}" '
+                 f'stroke="{C_MUTED}" stroke-width="1.6"/>')
+        o.append(f'<text x="{cps[0] + 76:.1f}" y="{cps[1] + 95:.1f}" '
+                 f'font-size="19" font-style="italic" fill="{C_INK}">{lab["part"]}</text>')
+
     # centre-to-centre line with the L dimension
     o.append(f'<line x1="{S1[0]:.1f}" y1="{S1[1]:.1f}" x2="{S2[0]:.1f}" '
              f'y2="{S2[1]:.1f}" stroke="{C_MUTED}" stroke-width="2" '
@@ -165,7 +233,13 @@ def render(angle, d1, d2, length, lang="cz", digits=4):
     for sc, other in ((S1, S2), (S2, S1)):
         ddx, ddy = other[0] - sc[0], other[1] - sc[1]
         o.append(_arrow(sc[0], sc[1], ddx, ddy, 12.0, C_MUTED))
-    mid = ((S1[0] + S2[0]) / 2.0, (S1[1] + S2[1]) / 2.0)
+    # put the L label between the big roller and the touch point when the
+    # touch marker would sit on it
+    if method == 'contact':
+        frac = 0.5 * r1 / (r1 + r2)
+    else:
+        frac = 0.5
+    mid = (S1[0] + (S2[0] - S1[0]) * frac, S1[1] + (S2[1] - S1[1]) * frac)
     o.append(f'<ellipse cx="{mid[0]:.1f}" cy="{mid[1]:.1f}" rx="26" ry="15" '
              f'fill="#ffffff" opacity="0.92"/>')
     o.append(f'<text x="{mid[0]:.1f}" y="{mid[1] + 7:.1f}" text-anchor="middle" '
@@ -220,6 +294,9 @@ def render(angle, d1, d2, length, lang="cz", digits=4):
              f'stroke="{C_LINE}" stroke-width="2"/>')
     o.append(f'<text x="40" y="575" font-size="17" fill="{C_MUTED}">{lab["line1a"]}</text>')
     o.append(f'<text x="40" y="605" font-size="17" fill="{C_MUTED}">{lab["line1b"]}</text>')
+    if method:
+        o.append(f'<text x="{W - 40}" y="42" text-anchor="end" font-size="21" '
+                 f'font-weight="700" fill="{C_NAVY}">{lab["badge"]}</text>')
     o.append(f'<text x="40" y="650" font-size="21" fill="{C_INK}" '
              f'font-family="DejaVu Sans Mono, Liberation Mono, monospace">'
              f'\u03b1 = {fmt(angle_draw, digits, lang)}\u00b0</text>')

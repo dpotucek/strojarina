@@ -57,5 +57,43 @@ class TestSineBarDiagram(unittest.TestCase):
             render(15, 20, 15, 1)     # centre distance smaller than radius difference
 
 
+    def test_method_variants_are_visually_distinct(self):
+        link_svg = render(15.0, 20.0, 30.4421, 40.0, method='link')
+        contact_svg = render(15.0, 20.0, 15.3818, 17.6909, method='contact')
+        # each variant carries its own badge
+        self.assertIn('metoda spojek', link_svg)
+        self.assertNotIn('metoda spojek', contact_svg)
+        self.assertIn('metoda dot\u00fdkaj\u00edc\u00edch se v\u00e1le\u010dk\u016f', contact_svg)
+        # the link method draws the strap polygon, the contact method the
+        # touch-point marker
+        self.assertIn('fill="#e2e8f0"', link_svg)
+        self.assertNotIn('fill="#e2e8f0"', contact_svg)
+        self.assertIn('r="7"', contact_svg)
+        self.assertNotIn('r="7"', link_svg)
+        # localized badges
+        self.assertIn('link method', render(15.0, 20.0, 30.4421, 40.0,
+                                            lang='en', method='link'))
+        self.assertIn('contact method', render(15.0, 20.0, 15.3818, 17.6909,
+                                               lang='en', method='contact'))
+
+    def test_touch_point_lies_on_both_circles(self):
+        """The contact marker is exactly r1 from the big and r2 from the
+        small roller centre (both drawn radii)."""
+        import re
+        svg = render(15.0, 20.0, 15.3818, 17.6909, method='contact')
+        m = re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="7"', svg)
+        cps = (float(m.group(1)), float(m.group(2)))
+        m2 = re.search(r'<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" '
+                       r'y2="([\d.]+)"[^>]*stroke-dasharray="10 7"', svg)
+        s1 = (float(m2.group(1)), float(m2.group(2)))
+        s2 = (float(m2.group(3)), float(m2.group(4)))
+        radii = sorted(float(r.group(1)) for r in re.finditer(
+            r'<circle cx="[\d.]+" cy="[\d.]+" r="([\d.]+)" fill="#dce6f2"', svg))
+        d_big = math.hypot(cps[0] - s1[0], cps[1] - s1[1])
+        d_small = math.hypot(cps[0] - s2[0], cps[1] - s2[1])
+        self.assertAlmostEqual(d_big, radii[-1], places=0)
+        self.assertAlmostEqual(d_small, radii[0], places=0)
+
+
 if __name__ == '__main__':
     unittest.main()
