@@ -29,6 +29,7 @@ from hardness_conversion import METAL_REFERENCE_MATERIALS
 from triangle_diagram import render as render_triangle_diagram
 from differential_diagram import render as render_differential_diagram
 from division_plate_diagram import render as render_plate_diagram
+from pulleys_diagram import render as render_pulleys_diagram
 from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
@@ -94,6 +95,11 @@ def _redeni_context():
     }
 
 
+def _pulleys_context(language):
+    """Belt-drive schematic shown above both calculation tabs."""
+    return {'pulleys_diagram': render_pulleys_diagram()}
+
+
 # (cs_path, en_path, cs_template, en_template, context factory)
 # context factory receives the language code and returns template kwargs.
 PAGES = [
@@ -109,7 +115,7 @@ PAGES = [
     ('/material-bending', '/en/material-bending', 'material_bending.html', 'material_bending_en.html', None),
     ('/hardness', '/en/hardness', 'hardness.html', 'hardness_en.html',
      lambda lang: {'metal_materials': METAL_REFERENCE_MATERIALS}),
-    ('/pulleys', '/en/pulleys', 'pulleys.html', 'pulleys_en.html', None),
+    ('/pulleys', '/en/pulleys', 'pulleys.html', 'pulleys_en.html', _pulleys_context),
     ('/sine-bar', '/en/sine-bar', 'sine_bar.html', 'sine_bar_en.html', None),
     ('/tapping-drills', '/en/tapping-drills', 'tapping_drills.html', 'tapping_drills_en.html',
      lambda lang: get_tapping_drill_page_data()),
