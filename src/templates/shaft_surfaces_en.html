@@ -107,6 +107,7 @@
                 <div class="sub-tabs">
                     <button class="sub-tab active" data-mode="max">Maximum profile</button>
                     <button class="sub-tab" data-mode="edge">Given edge length</button>
+                    <button class="sub-tab" data-mode="stock">Minimum stock</button>
                 </div>
                 <div class="sub-content active" data-mode="max">
                     <p>Largest ${name.toLowerCase()} inscribed in the shaft diameter (corners on the circumference).</p>
@@ -128,6 +129,14 @@
                     </div>
                     <button class="calc" data-calc="edge">Calculate</button>
                 </div>
+                <div class="sub-content" data-mode="stock">
+                    <p>Smallest stock (circle) that yields the ${name.toLowerCase()} with the given edge – sharp corners, full edge length.</p>
+                    <div class="form-group">
+                        <label>Edge length (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-edge" value="10">
+                    </div>
+                    <button class="calc" data-calc="stock">Calculate</button>
+                </div>
                 <div class="diagram"></div>
                 <div class="poly-result"></div>`;
 
@@ -147,18 +156,28 @@
         async function runPolygon(container, polygonId, mode) {
             const sides = Number(container.dataset.sides);
             const active = container.querySelector(`.sub-content[data-mode="${mode}"]`);
-            const diameter = parseFlexibleNumber(active.querySelector('.poly-diameter').value);
-            const resultBox = container.querySelector('.poly-result');
-            const diagramBox = container.querySelector('.diagram');
+            const payload = { polygon: polygonId, sides: sides, mode: mode };
 
-            if (!(diameter > 0)) { alert('Diameter must be greater than 0'); return; }
-            const payload = { polygon: polygonId, sides: sides, mode: mode, diameter: diameter };
-            if (mode === 'edge') {
+            if (mode === 'stock') {
                 const edge = parseFlexibleNumber(active.querySelector('.poly-edge').value);
                 if (!(edge > 0)) { alert('Edge length must be greater than 0'); return; }
                 payload.edge_length = edge;
+            } else {
+                const diameter = parseFlexibleNumber(active.querySelector('.poly-diameter').value);
+                if (!(diameter > 0)) { alert('Diameter must be greater than 0'); return; }
+                payload.diameter = diameter;
+                if (mode === 'edge') {
+                    const edge = parseFlexibleNumber(active.querySelector('.poly-edge').value);
+                    if (!(edge > 0)) { alert('Edge length must be greater than 0'); return; }
+                    payload.edge_length = edge;
+                }
             }
+            await postPolygon(container, payload);
+        }
 
+        async function postPolygon(container, payload) {
+            const resultBox = container.querySelector('.poly-result');
+            const diagramBox = container.querySelector('.diagram');
             try {
                 const response = await fetch('/api/shaft-polygon', {
                     method: 'POST',
@@ -173,8 +192,13 @@
                 }
                 if (data.diagram) diagramBox.innerHTML = data.diagram;
                 let html = `<h3>Calculation Results:</h3>`;
+                if (payload.mode === 'stock') {
+                    html += `<p><strong>Minimum stock diameter:</strong> ${data.diameter} mm</p>`;
+                }
                 html += `<p><strong>Edge length:</strong> ${data.edge_length} mm</p>`;
-                html += `<p><strong>Cut depth per face:</strong> ${data.depth} mm</p>`;
+                if (payload.mode !== 'stock') {
+                    html += `<p><strong>Cut depth per face:</strong> ${data.depth} mm</p>`;
+                }
                 if (data.across_flats !== null && data.across_flats !== undefined) {
                     html += `<p><strong>SW (across flats):</strong> ${data.across_flats} mm</p>`;
                 }

@@ -49,3 +49,11 @@ def test_no_sw_for_odd_sides():
 
 def test_unknown_language_falls_back_to_czech():
     assert 'Šestihran na hřídeli' in _render(lang='de')
+
+
+def test_stock_mode_title_and_formula():
+    svg = render(6, 20.0, 10.0, 2.68, 17.32, 'hexagon', 'stock', lang='cz')
+    assert 'Šestihran – minimální materiál pro hranu' in svg
+    assert 'D = a / sin(π/n)' in svg
+    svg_en = render(6, 20.0, 10.0, 2.68, 17.32, 'hexagon', 'stock', lang='en')
+    assert 'Hexagon – minimum stock for an edge' in svg_en

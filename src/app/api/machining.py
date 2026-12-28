@@ -89,10 +89,17 @@ def calculate_shaft_surfaces():
 
 @bp.route('/api/shaft-polygon', methods=['POST'])
 def calculate_shaft_polygon():
-    """Regular polygon on a round shaft: maximum profile, or depth for a given edge.
+    """Regular polygon on a round shaft.
 
     Request: {"polygon": "hexagon" | "square" | ..., "sides": 6 (optional),
-              "mode": "max" | "edge", "diameter": 25, "edge_length": 15 (edge only)}
+              "mode": "max" | "edge" | "stock",
+              "diameter": 25,               (max, edge)
+              "edge_length": 15}            (edge, stock)
+    Modes:
+      max   - largest n-gon inscribed in the shaft of the given diameter
+      edge  - cut depth for a requested edge on the given shaft
+      stock - smallest stock circle (diameter) that yields the edge with
+              sharp corners: D_min = a / sin(pi/n)
     The polygon id decides the side count; ``sides`` is accepted for callers
     that only know the number.
     """
@@ -105,16 +112,22 @@ def calculate_shaft_polygon():
         polygon_id = polygon['id'] if polygon else str(sides)
 
         mode = data.get('mode')
-        diameter = safe_float(data.get('diameter'), 'diameter')
         sp = ShaftPolygon()
 
         if mode == 'max':
+            diameter = safe_float(data.get('diameter'), 'diameter')
             result = sp.max_polygon(sides, diameter)
         elif mode == 'edge':
+            diameter = safe_float(data.get('diameter'), 'diameter')
             edge_length = safe_float(data.get('edge_length'), 'edge_length')
             result = sp.polygon_for_edge(sides, diameter, edge_length)
+        elif mode == 'stock':
+            edge_length = safe_float(data.get('edge_length'), 'edge_length')
+            stock = sp.stock_for_edge(sides, edge_length)
+            diameter = stock['diameter']
+            result = sp.max_polygon(sides, diameter)
         else:
-            raise ValueError("Mode must be 'max' or 'edge'")
+            raise ValueError("Mode must be 'max', 'edge' or 'stock'")
 
         across_flats = result['across_flats'] if sides % 2 == 0 else None
         lang = 'en' if data.get('lang') == 'en' else 'cz'
@@ -123,7 +136,7 @@ def calculate_shaft_polygon():
             'polygon': polygon_id,
             'sides': sides,
             'mode': mode,
-            'diameter': diameter,
+            'diameter': round(diameter, 3),
             'edge_length': round(result['edge_length'], 3),
             'depth': round(result['depth'], 3),
             'across_flats': round(across_flats, 3) if across_flats is not None else None,

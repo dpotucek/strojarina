@@ -30,6 +30,8 @@ TEXT = {
     'cz': {
         'title_max': "{name} na hřídeli – maximální",
         'title_edge': "{name} na hřídeli – zadaná hrana",
+        'title_stock': "{name} – minimální materiál pro hranu",
+        'stock_note': "nejmenší kruh, ze kterého jde {name} vyřezat s ostrými rohy", 
         'sub': "Průřez hřídele · D = {d} mm · {name}",
         'bore': "D = {d} mm",
         'edge': "a = {a} mm",
@@ -40,10 +42,13 @@ TEXT = {
         'calc': "Výpočet",
         'calc_max': "a = D · sin(π/n)",
         'calc_edge': "h = R − a / (2·tan(π/n))",
+        'calc_stock': "D = a / sin(π/n)",
     },
     'en': {
         'title_max': "{name} on a shaft – maximum",
         'title_edge': "{name} on a shaft – given edge",
+        'title_stock': "{name} – minimum stock for an edge",
+        'stock_note': "smallest circle that yields the {name} with sharp corners", 
         'sub': "Shaft cross-section · D = {d} mm · {name}",
         'bore': "D = {d} mm",
         'edge': "a = {a} mm",
@@ -54,6 +59,7 @@ TEXT = {
         'calc': "Calculation",
         'calc_max': "a = D · sin(π/n)",
         'calc_edge': "h = R − a / (2·tan(π/n))",
+        'calc_stock': "D = a / sin(π/n)",
     },
 }
 
@@ -156,7 +162,8 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
     o.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
              f'viewBox="0 0 {W} {H}" role="img" '
              f'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">')
-    title = t['title_max' if mode == 'max' else 'title_edge'].format(name=name)
+    title = t['title_' + ('max' if mode == 'max' else 'edge' if mode == 'edge'
+                          else 'stock')].format(name=name)
     o.append(f'<title>{_esc(title)}</title>')
     o.append('<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" '
              'patternTransform="rotate(45)">'
@@ -164,8 +171,9 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
              '</pattern></defs>')
     o.append(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
     o.append(_text(450, 40, _esc(title), size=24, weight="700"))
-    o.append(_text(450, 66, _esc(t['sub'].format(d=diameter, name=name)),
-                   size=14, fill=C_MUTED))
+    subtitle = t['stock_note'].format(name=name) if mode == 'stock' \
+        else t['sub'].format(d=diameter, name=name)
+    o.append(_text(450, 66, _esc(subtitle), size=14, fill=C_MUTED))
 
     # shaft circle with hatching = material removed outside the polygon
     o.append(f'<circle cx="{CX}" cy="{CY}" r="{r_px}" fill="url(#hatch)" '
@@ -219,7 +227,8 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
 
     # --- right-hand info panel ---------------------------------------------
     px = 690
-    lines = [t['calc_max'] if mode == 'max' else t['calc_edge'],
+    lines = [t['calc_max'] if mode == 'max'
+             else t['calc_stock'] if mode == 'stock' else t['calc_edge'],
              f"n = {sides}",
              t['edge'].format(a=fmt(edge_length, 4, lang)),
              t['depth'].format(h=fmt(depth, 4, lang))]

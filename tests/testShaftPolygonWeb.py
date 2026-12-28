@@ -43,6 +43,23 @@ class TestShaftPolygonWeb:
         assert data['success'] and data['sides'] == 8
         assert abs(data['edge_length'] - 20 * math.sin(math.pi / 8)) < 1e-3
 
+    def test_stock_for_edge(self):
+        data = self._post({'polygon': 'hexagon', 'mode': 'stock', 'edge_length': 10}).get_json()
+        assert data['success']
+        assert abs(data['diameter'] - 20.0) < 1e-3          # 10 / sin(30 deg)
+        assert abs(data['across_flats'] - 10 * math.sqrt(3)) < 1e-3
+        assert data['diagram'].startswith('<svg')
+
+    def test_stock_does_not_need_diameter(self):
+        r = self._post({'polygon': 'square', 'mode': 'stock', 'edge_length': 15})
+        assert r.status_code == 200
+        assert abs(r.get_json()['diameter'] - 15 * math.sqrt(2)) < 1e-3
+
+    def test_stock_requires_edge(self):
+        r = self._post({'polygon': 'square', 'mode': 'stock'})
+        assert r.status_code == 400
+
+
     def test_odd_polygon_has_no_across_flats(self):
         data = self._post({'polygon': 'triangle', 'mode': 'max', 'diameter': 20}).get_json()
         assert data['across_flats'] is None

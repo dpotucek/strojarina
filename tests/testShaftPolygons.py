@@ -84,6 +84,33 @@ class TestShaftPolygon(unittest.TestCase):
             ed = self.sp.polygon_for_edge(sides, 25, mx['edge_length'])
             self.assertAlmostEqual(mx['depth'], ed['depth'], places=9)
 
+    def test_stock_for_edge_square(self):
+        """n = 4: minimum stock diameter = a * sqrt(2), sharp corners."""
+        res = self.sp.stock_for_edge(4, 15)
+        self.assertAlmostEqual(res['diameter'], 15 * math.sqrt(2), places=9)
+        self.assertAlmostEqual(res['across_flats'], 15.0, places=9)
+
+    def test_stock_for_edge_general(self):
+        for sides in (3, 5, 6, 8, 12):
+            res = self.sp.stock_for_edge(sides, 10)
+            self.assertAlmostEqual(res['diameter'], 10 / math.sin(math.pi / sides), places=9)
+            self.assertAlmostEqual(res['across_flats'], 10 / math.tan(math.pi / sides), places=9)
+
+    def test_stock_is_consistent_with_max_polygon(self):
+        """The stock diameter yields exactly the requested edge as the max profile."""
+        for sides in (3, 4, 6, 8, 12):
+            stock = self.sp.stock_for_edge(sides, 12)
+            got = self.sp.max_polygon(sides, stock['diameter'])
+            self.assertAlmostEqual(got['edge_length'], 12, places=9)
+            self.assertAlmostEqual(got['depth'], stock['circumradius'] - stock['inradius'], places=9)
+
+    def test_stock_validation(self):
+        with self.assertRaises(ValueError):
+            self.sp.stock_for_edge(2, 10)
+        with self.assertRaises(ValueError):
+            self.sp.stock_for_edge(6, 0)
+
+
     def test_polygon_catalogue(self):
         self.assertEqual([p['id'] for p in POLYGONS],
                          ['triangle', 'square', 'hexagon', 'octagon', 'dodecagon'])

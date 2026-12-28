@@ -19,6 +19,10 @@ Two questions are answered for every polygon:
                the requested a (the polygon keeps the axis):
                    h = R - a / (2 * tan(pi/n)),
                valid up to a = D * tan(pi/n) (faces tangent to the shaft).
+  * ``stock`` - the smallest stock that yields a given edge, corners
+               left sharp (full edge, no rounded corners): the stock
+               circle must pass through the corners,
+                   D_min = a / sin(pi/n),   SW = a * cot(pi/n).
 
 n = 4 reduces to the old square formulas (a = D/sqrt(2), h = R - a/2).
 """
@@ -102,6 +106,32 @@ class ShaftPolygon:
         _check_sides(sides)
         _check_positive(diameter, "Průměr hřídele")
         return diameter * math.tan(math.pi / sides)
+
+    def stock_for_edge(self, sides, edge_length):
+        """Nejmenší materiál (kruh), ze kterého jde vyřezat n-úhelník o dané hraně.
+
+        Rohy zůstávají ostré (celá délka hrany, žádné zaoblení): kruh musí
+        projít rohy, takže jeho průměr je opsaná kružnice mnohoúhelníku
+            D_min = a / sin(pi/n),
+        a SW (mezi protilehlými plochami, pro sudé n) = a * cot(pi/n).
+
+        :param sides: počet stran n (celé číslo >= 3)
+        :param edge_length: požadovaná délka hrany v mm
+        :return: dict s klíči edge_length, diameter (minimum), across_flats,
+                 inradius, circumradius
+        """
+        _check_sides(sides)
+        _check_positive(edge_length, "Délka hrany")
+        circumradius = edge_length / (2.0 * math.sin(math.pi / sides))
+        inradius = edge_length / (2.0 * math.tan(math.pi / sides))
+        return {
+            'sides': sides,
+            'edge_length': edge_length,
+            'diameter': 2.0 * circumradius,
+            'inradius': inradius,
+            'circumradius': circumradius,
+            'across_flats': 2.0 * inradius,
+        }
 
 
 # Pravidelné profily nabízené v UI: (id, počet stran, název CZ, název EN).
