@@ -31,35 +31,47 @@ TEXT = {
         'title_max': "{name} na hřídeli – maximální",
         'title_edge': "{name} na hřídeli – zadaná hrana",
         'title_stock': "{name} – minimální materiál pro hranu",
-        'stock_note': "nejmenší kruh, ze kterého jde {name} vyřezat s ostrými rohy", 
+        'title_ecc': "{name} na hřídeli – excentrický řez",
+        'stock_note': "nejmenší kruh, ze kterého jde {name} vyřezat s ostrými rohy",
+        'ecc_note': "osa mnohoúhelníku posunutá o e = {e} mm · hloubky řezu po plochách",
         'sub': "Průřez hřídele · D = {d} mm · {name}",
         'bore': "D = {d} mm",
         'edge': "a = {a} mm",
         'depth': "h = {h} mm",
         'sw': "SW = {sw} mm",
+        'ecc': "e = {e} mm",
+        'ecc_max': "e max = {e} mm",
+        'ecc_shim': "podložka 3čelisť. sklíčidla: {s} mm",
         'note_h': "šrafované = odebraný materiál · a – délka hrany · h – hloubka řezu na jednu plošku",
         'note_sw': "SW – velikost klíče (vzdálenost protilehlých ploch)",
         'calc': "Výpočet",
         'calc_max': "a = D · sin(π/n)",
         'calc_edge': "h = R − a / (2·tan(π/n))",
         'calc_stock': "D = a / sin(π/n)",
+        'calc_ecc': "h_k = R − r − e·cos(2πk/n)",
     },
     'en': {
         'title_max': "{name} on a shaft – maximum",
         'title_edge': "{name} on a shaft – given edge",
         'title_stock': "{name} – minimum stock for an edge",
-        'stock_note': "smallest circle that yields the {name} with sharp corners", 
+        'title_ecc': "{name} on a shaft – eccentric cut",
+        'stock_note': "smallest circle that yields the {name} with sharp corners",
+        'ecc_note': "polygon axis offset by e = {e} mm · cut depth per face",
         'sub': "Shaft cross-section · D = {d} mm · {name}",
         'bore': "D = {d} mm",
         'edge': "a = {a} mm",
         'depth': "h = {h} mm",
         'sw': "SW = {sw} mm",
+        'ecc': "e = {e} mm",
+        'ecc_max': "e max = {e} mm",
+        'ecc_shim': "3-jaw chuck shim: {s} mm",
         'note_h': "hatched = material removed · a – edge length · h – cut depth per face",
         'note_sw': "SW – wrench size (across flats)",
         'calc': "Calculation",
         'calc_max': "a = D · sin(π/n)",
         'calc_edge': "h = R − a / (2·tan(π/n))",
         'calc_stock': "D = a / sin(π/n)",
+        'calc_ecc': "h_k = R − r − e·cos(2πk/n)",
     },
 }
 
@@ -127,7 +139,7 @@ def _mirror_if_edge_on_top(pts, sides):
 
 
 def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
-           lang="cz"):
+           lang="cz", eccentricity=0.0):
     """Return the SVG text of the shaft-polygon cross-section.
 
     sides        - number of polygon sides
@@ -136,7 +148,8 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
     depth        - cut depth h per face (mm)
     across_flats - distance over opposite faces (mm)
     polygon_id   - key into NAMES (triangle, square, hexagon, ...)
-    mode         - 'max' or 'edge'
+    mode         - 'max', 'edge', 'stock' or 'ecc'
+    eccentricity - offset of the polygon axis for mode 'ecc' (mm)
     """
     lang = lang if lang in TEXT else 'cz'
     t = TEXT[lang]
@@ -154,16 +167,22 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
     # choose the orientation that puts a horizontal edge below the axis,
     # so the edge and depth dimensions sit under the polygon
     pts = _mirror_if_edge_on_top(pts, sides)
+    e_px = eccentricity * scale if mode == 'ecc' else 0.0
+    if e_px:
+        # the polygon axis is shifted along the normal of the bottom face
+        pts = [(x, y + e_px) for x, y in pts]
     poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     inr_px = rc_px * math.cos(math.pi / sides)
     edge = _top_or_bottom_edge(pts)
+    depth_max = depth + eccentricity
+    depth_min = depth - eccentricity
 
     o = []
     o.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
              f'viewBox="0 0 {W} {H}" role="img" '
              f'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">')
     title = t['title_' + ('max' if mode == 'max' else 'edge' if mode == 'edge'
-                          else 'stock')].format(name=name)
+                          else 'ecc' if mode == 'ecc' else 'stock')].format(name=name)
     o.append(f'<title>{_esc(title)}</title>')
     o.append('<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" '
              'patternTransform="rotate(45)">'
@@ -171,8 +190,12 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
              '</pattern></defs>')
     o.append(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
     o.append(_text(450, 40, _esc(title), size=24, weight="700"))
-    subtitle = t['stock_note'].format(name=name) if mode == 'stock' \
-        else t['sub'].format(d=diameter, name=name)
+    if mode == 'stock':
+        subtitle = t['stock_note'].format(name=name)
+    elif mode == 'ecc':
+        subtitle = t['ecc_note'].format(e=fmt(eccentricity, 4, lang))
+    else:
+        subtitle = t['sub'].format(d=diameter, name=name)
     o.append(_text(450, 66, _esc(subtitle), size=14, fill=C_MUTED))
 
     # shaft circle with hatching = material removed outside the polygon
@@ -197,7 +220,10 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
         p1, p2, y_e = edge
         below = y_e > CY
         # the edge dimension sits below the depth dimension when h is large
-        offset = max(30.0, h_px + 30.0) if below else -30.0
+        if mode == 'ecc':
+            offset = 30.0 if below else -30.0
+        else:
+            offset = max(30.0, h_px + 30.0) if below else -30.0
         dim_y = y_e + offset
         for gx in (p1[0], p2[0]):
             o.append(f'<line x1="{gx:.1f}" y1="{y_e:.1f}" x2="{gx:.1f}" '
@@ -211,29 +237,47 @@ def render(sides, diameter, edge_length, depth, across_flats, polygon_id, mode,
         # h: from the circumference to the face, along the edge midpoint
         hx = (p1[0] + p2[0]) / 2
         rim_y = CY + r_px if below else CY - r_px
-        if h_px > 0.6:
+        h_face = depth_max if below else depth_min
+        if max(h_px, e_px) > 0.6:
             o.append(_dim(hx, rim_y, hx, y_e, C_GREEN))
             o.append(_text(hx + 10, (rim_y + y_e) / 2 + 5,
-                           _esc(t['depth'].format(h=fmt(depth, 4, lang))),
+                           _esc(t['depth'].format(h=fmt(h_face, 4, lang))),
+                           size=15, weight="700", fill=C_GREEN, anchor="start"))
+        if mode == 'ecc' and e_px > 0.6:
+            # the opposite face (shallowest cut) on the other side
+            top_y = CY - inr_px + e_px if below else CY + inr_px + e_px
+            hx2 = hx
+            rim2 = CY - r_px if below else CY + r_px
+            o.append(_dim(hx2, rim2, hx2, top_y, C_GREEN))
+            o.append(_text(hx2 + 10, (rim2 + top_y) / 2 + 5,
+                           _esc(t['depth'].format(h=fmt(depth_min, 4, lang))),
                            size=15, weight="700", fill=C_GREEN, anchor="start"))
 
     # --- SW: across flats (even number of sides) ---------------------------
     if sides % 2 == 0:
         sx = CX + r_px + 45
-        o.append(_dim(sx, CY - inr_px, sx, CY + inr_px, C_MUTED))
-        o.append(_text(sx + 8, CY + 5,
+        o.append(_dim(sx, CY + e_px - inr_px, sx, CY + e_px + inr_px, C_MUTED))
+        o.append(_text(sx + 8, CY + e_px + 5,
                        _esc(t['sw'].format(sw=fmt(across_flats, 4, lang))),
                        size=15, weight="700", fill=C_INK, anchor="start"))
 
     # --- right-hand info panel ---------------------------------------------
     px = 690
-    lines = [t['calc_max'] if mode == 'max'
-             else t['calc_stock'] if mode == 'stock' else t['calc_edge'],
-             f"n = {sides}",
-             t['edge'].format(a=fmt(edge_length, 4, lang)),
-             t['depth'].format(h=fmt(depth, 4, lang))]
-    if sides % 2 == 0:
-        lines.append(t['sw'].format(sw=fmt(across_flats, 4, lang)))
+    if mode == 'ecc':
+        lines = [t['calc_ecc'], f"n = {sides}",
+                 t['edge'].format(a=fmt(edge_length, 4, lang)),
+                 t['ecc'].format(e=fmt(eccentricity, 4, lang)),
+                 t['depth'].format(h=fmt(depth_min, 4, lang)),
+                 t['depth'].format(h=fmt(depth_max, 4, lang)),
+                 t['ecc_shim'].format(s=fmt(1.5 * eccentricity, 4, lang))]
+    else:
+        lines = [t['calc_max'] if mode == 'max'
+                 else t['calc_stock'] if mode == 'stock' else t['calc_edge'],
+                 f"n = {sides}",
+                 t['edge'].format(a=fmt(edge_length, 4, lang)),
+                 t['depth'].format(h=fmt(depth, 4, lang))]
+        if sides % 2 == 0:
+            lines.append(t['sw'].format(sw=fmt(across_flats, 4, lang)))
     box_h = 62 + 26 * len(lines) + 14
     o.append(f'<rect x="{px}" y="120" width="270" height="{box_h}" rx="10" '
              f'fill="#f8f9fa" stroke="#cbd5e1" stroke-width="1.5"/>')

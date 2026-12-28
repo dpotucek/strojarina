@@ -60,6 +60,31 @@ class TestShaftPolygonWeb:
         assert r.status_code == 400
 
 
+    def test_eccentric(self):
+        data = self._post({'polygon': 'hexagon', 'mode': 'ecc', 'diameter': 25,
+                           'edge_length': 10, 'eccentricity': 2}).get_json()
+        assert data['success']
+        assert data['sides'] == 6
+        assert data['eccentricity'] == 2.0
+        assert data['eccentricity_max'] == 2.5
+        assert data['depths'] == [1.84, 2.84, 4.84, 5.84, 4.84, 2.84]
+        assert abs(data['shim'] - 3.0) < 1e-3
+        assert data['diagram'].startswith('<svg')
+
+    def test_eccentric_too_large_is_400(self):
+        r = self._post({'polygon': 'hexagon', 'mode': 'ecc', 'diameter': 25,
+                        'edge_length': 10, 'eccentricity': 5})
+        assert r.status_code == 400
+        assert 'Excentricita' in r.get_json()['error']
+
+    def test_eccentric_zero_equals_centre(self):
+        e0 = self._post({'polygon': 'square', 'mode': 'ecc', 'diameter': 25,
+                         'edge_length': 15, 'eccentricity': 0}).get_json()
+        centred = self._post({'polygon': 'square', 'mode': 'edge', 'diameter': 25,
+                              'edge_length': 15}).get_json()
+        assert abs(e0['depth'] if 'depth' in e0 else e0['depth_max'] - centred['depth']) < 1e-3
+
+
     def test_odd_polygon_has_no_across_flats(self):
         data = self._post({'polygon': 'triangle', 'mode': 'max', 'diameter': 20}).get_json()
         assert data['across_flats'] is None

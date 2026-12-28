@@ -36,6 +36,9 @@
         .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; }
         .sub-tab { padding: 7px 14px; background: #eee; cursor: pointer; border: none; border-radius: 4px; font-size: 14px; }
         .sub-tab.active { background: #6d4aff; color: white; }
+        .explain { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; }
+        .explain-item { flex: 1 1 300px; max-width: 520px; }
+        .explain-item svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
         .sub-content { display: none; }
         .sub-content.active { display: block; }
     </style>
@@ -108,6 +111,7 @@
                     <button class="sub-tab active" data-mode="max">Maximální profil</button>
                     <button class="sub-tab" data-mode="edge">Zadaná délka hrany</button>
                     <button class="sub-tab" data-mode="stock">Minimální materiál</button>
+                    <button class="sub-tab" data-mode="ecc">Excentrický řez</button>
                 </div>
                 <div class="sub-content active" data-mode="max">
                     <p>Největší ${name.toLowerCase()} vepsaný do průměru hřídele (rohy na obvodu).</p>
@@ -137,6 +141,26 @@
                     </div>
                     <button class="calc" data-calc="stock">Vypočítat</button>
                 </div>
+                <div class="sub-content" data-mode="ecc">
+                    <p>${name} posunutý o excentricitu e od osy hřídele – hloubka řezu na každou plochu zvlášť.</p>
+                    <div class="explain">
+                        <div class="explain-item">{{ eccentric_explain_svg | safe }}</div>
+                        <div class="explain-item">{{ shim_explain_svg | safe }}</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Průměr hřídele (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-diameter" value="25">
+                    </div>
+                    <div class="form-group">
+                        <label>Délka hrany (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-edge" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Excentricita e (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-ecc" value="2">
+                    </div>
+                    <button class="calc" data-calc="ecc">Vypočítat</button>
+                </div>
                 <div class="diagram"></div>
                 <div class="poly-result"></div>`;
 
@@ -162,6 +186,16 @@
                 const edge = parseFlexibleNumber(active.querySelector('.poly-edge').value);
                 if (!(edge > 0)) { alert('Délka hrany musí být větší než 0'); return; }
                 payload.edge_length = edge;
+            } else if (mode === 'ecc') {
+                const diameter = parseFlexibleNumber(active.querySelector('.poly-diameter').value);
+                const edge = parseFlexibleNumber(active.querySelector('.poly-edge').value);
+                const ecc = parseFlexibleNumber(active.querySelector('.poly-ecc').value);
+                if (!(diameter > 0)) { alert('Průměr musí být větší než 0'); return; }
+                if (!(edge > 0)) { alert('Délka hrany musí být větší než 0'); return; }
+                if (!(ecc >= 0)) { alert('Excentricita nesmí být záporná'); return; }
+                payload.diameter = diameter;
+                payload.edge_length = edge;
+                payload.eccentricity = ecc;
             } else {
                 const diameter = parseFlexibleNumber(active.querySelector('.poly-diameter').value);
                 if (!(diameter > 0)) { alert('Průměr musí být větší než 0'); return; }
@@ -195,8 +229,14 @@
                 if (payload.mode === 'stock') {
                     html += `<p><strong>Minimální průměr materiálu:</strong> ${data.diameter} mm</p>`;
                 }
+                if (payload.mode === 'ecc') {
+                    html += `<p><strong>Excentricita:</strong> ${data.eccentricity} mm (max ${data.eccentricity_max} mm)</p>`;
+                    html += `<p><strong>Hloubky řezu po plochách:</strong> ${data.depths.join(' / ')} mm</p>`;
+                    html += `<p><strong>Nejbližší plocha:</strong> ${data.depth_max} mm · <strong>nejvzdálenější plocha:</strong> ${data.depth_min} mm</p>`;
+                    html += `<p><strong>Podložka 3čelisťového sklíčidla:</strong> ${data.shim} mm</p>`;
+                }
                 html += `<p><strong>Délka hrany:</strong> ${data.edge_length} mm</p>`;
-                if (payload.mode !== 'stock') {
+                if (payload.mode !== 'stock' && payload.mode !== 'ecc') {
                     html += `<p><strong>Hloubka řezu na jednu plošku:</strong> ${data.depth} mm</p>`;
                 }
                 if (data.across_flats !== null && data.across_flats !== undefined) {

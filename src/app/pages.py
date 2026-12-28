@@ -36,6 +36,8 @@ from sine_bar_diagram import render as render_sine_bar_diagram
 from material_bending_diagram import render as render_material_bending_diagram
 from tapping_drill_diagram import render as render_tapping_drill_diagram
 from thread_params_diagram import render as render_thread_params_diagram
+from shaft_polygon_explain import render_eccentric as render_eccentric_explain
+from shaft_polygon_explain import render_shim as render_shim_explain
 from DivisionPlatePlain import calculate_disks_radius
 from dilution_tables import (
     DILUTION_VOLUMES_ML,
@@ -147,6 +149,15 @@ def _pulleys_context(language):
     }
 
 
+def _shaft_surfaces_context(language):
+    """Explanatory pictures for the eccentric-cut sub-tab."""
+    lang = 'en' if language == 'en' else 'cz'
+    return {
+        'eccentric_explain_svg': render_eccentric_explain(lang),
+        'shim_explain_svg': render_shim_explain(lang),
+    }
+
+
 def _tapping_drills_context(language):
     """Thread catalogue/table plus the illustrative schematic (M6 x 1, 75 %)."""
     lang = 'cz' if language == 'cs' else 'en'
@@ -167,7 +178,8 @@ PAGES = [
     ('/find-thread', '/en/find-thread', 'find_thread.html', 'find_thread_en.html',
      _thread_finder_context),
     ('/knurling', '/en/knurling', 'knurling.html', 'knurling_en.html', None),
-    ('/shaft-surfaces', '/en/shaft-surfaces', 'shaft_surfaces.html', 'shaft_surfaces_en.html', None),
+    ('/shaft-surfaces', '/en/shaft-surfaces', 'shaft_surfaces.html', 'shaft_surfaces_en.html',
+     _shaft_surfaces_context),
     ('/material-bending', '/en/material-bending', 'material_bending.html', 'material_bending_en.html',
      _material_bending_context),
     ('/hardness', '/en/hardness', 'hardness.html', 'hardness_en.html',

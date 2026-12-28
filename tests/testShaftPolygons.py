@@ -111,6 +111,48 @@ class TestShaftPolygon(unittest.TestCase):
             self.sp.stock_for_edge(6, 0)
 
 
+    def test_eccentric_zero_reduces_to_edge(self):
+        """e = 0 must give the centred 'edge' depths on every face."""
+        for sides in (3, 4, 6, 8, 12):
+            ecc = self.sp.eccentric_for_edge(sides, 25, 5, 0.0)
+            centred = self.sp.polygon_for_edge(sides, 25, 5)
+            self.assertAlmostEqual(ecc['depth_min'], centred['depth'], places=9)
+            self.assertAlmostEqual(ecc['depth_max'], centred['depth'], places=9)
+            self.assertTrue(all(abs(d - centred['depth']) < 1e-12 for d in ecc['depths']))
+
+    def test_eccentric_depths_formula(self):
+        res = self.sp.eccentric_for_edge(6, 25, 10, 2.0)
+        r, R = 10 / (2 * math.tan(math.pi / 6)), 12.5
+        for k, d in enumerate(res['depths']):
+            self.assertAlmostEqual(d, R - r - 2.0 * math.cos(2 * math.pi * k / 6), places=9)
+        self.assertAlmostEqual(res['depth_max'] - res['depth_min'], 2 * 2.0, places=9)
+
+    def test_eccentric_limit_is_the_circumscribed_corner(self):
+        """e_max = R - Rc: at e_max a corner touches the circumference."""
+        e_max = 25 / 2 - 15 / math.sqrt(2)          # R - Rc for a = 15 on D = 25
+        res = self.sp.eccentric_for_edge(4, 25, 15, e_max)
+        self.assertAlmostEqual(res['eccentricity_max'], e_max, places=9)
+        # at e_max a corner just touches the circumference: the shallowest
+        # face depth is R - r - e (cos of the k = 0 face is 1)
+        self.assertAlmostEqual(res['depth_min'], 12.5 - 7.5 - e_max, places=9)
+        with self.assertRaises(ValueError):
+            self.sp.eccentric_for_edge(4, 25, 15, e_max + 0.01)
+
+    def test_eccentric_too_large_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.sp.eccentric_for_edge(6, 25, 10, 2.6)
+        with self.assertRaises(ValueError):
+            self.sp.eccentric_for_edge(6, 25, 10, -0.1)
+        with self.assertRaises(ValueError):
+            self.sp.eccentric_for_edge(6, 25, 40, 0.0)
+
+    def test_shim_for_eccentricity(self):
+        self.assertAlmostEqual(self.sp.shim_for_eccentricity(2.0), 3.0, places=9)
+        self.assertAlmostEqual(self.sp.eccentricity_for_shim(3.0), 2.0, places=9)
+        with self.assertRaises(ValueError):
+            self.sp.shim_for_eccentricity(-1.0)
+
+
     def test_polygon_catalogue(self):
         self.assertEqual([p['id'] for p in POLYGONS],
                          ['triangle', 'square', 'hexagon', 'octagon', 'dodecagon'])

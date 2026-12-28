@@ -56,9 +56,13 @@ so required fields produce a 400 rather than a crash.
 - **POST** `/api/shaft-surfaces` - flat/square surfaces on shafts
 - **POST** `/api/shaft-polygon` - regular polygon on a shaft (`polygon` = `triangle` |
   `square` | `hexagon` | `octagon` | `dodecagon`, or `sides`; `mode` = `max` |
-  `edge` | `stock`; `diameter` for `max`/`edge`; `edge_length` for `edge`/`stock`).
+  `edge` | `stock` | `ecc`; `diameter` for `max`/`edge`/`ecc`; `edge_length` for
+  `edge`/`stock`/`ecc`; `eccentricity` for `ecc`).
   `stock` returns the smallest stock diameter that yields the edge with sharp
-  corners, D = a / sin(π/n). Returns `edge_length`, `depth`
+  corners, D = a / sin(π/n). `ecc` computes the eccentric cut on a three-jaw
+  dividing head: polygon axis offset by `eccentricity`, per-face depths
+  h_k = R − r − e·cos(2πk/n), `eccentricity_max` = R − Rc and the chuck shim
+  1.5·e. Returns `edge_length`, `depth`
   (per face), `across_flats` (null for an odd number of sides), `max_edge` and an
   inline SVG `diagram` (optional `lang`: `cz` | `en`).
 - **POST** `/api/material-bending` - sheet metal bending

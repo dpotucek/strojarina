@@ -126,11 +126,38 @@ def calculate_shaft_polygon():
             stock = sp.stock_for_edge(sides, edge_length)
             diameter = stock['diameter']
             result = sp.max_polygon(sides, diameter)
+        elif mode == 'ecc':
+            diameter = safe_float(data.get('diameter'), 'diameter')
+            edge_length = safe_float(data.get('edge_length'), 'edge_length')
+            eccentricity = safe_float(data.get('eccentricity', 0.0), 'eccentricity')
+            result = sp.eccentric_for_edge(sides, diameter, edge_length, eccentricity)
         else:
-            raise ValueError("Mode must be 'max', 'edge' or 'stock'")
+            raise ValueError("Mode must be 'max', 'edge', 'stock' or 'ecc'")
 
         across_flats = result['across_flats'] if sides % 2 == 0 else None
         lang = 'en' if data.get('lang') == 'en' else 'cz'
+        if mode == 'ecc':
+            eccentricity = result['eccentricity']
+            diagram = render_polygon_diagram(
+                sides, diameter, result['edge_length'], result['depth_min'],
+                result['across_flats'], polygon_id, mode, lang=lang,
+                eccentricity=eccentricity)
+            return jsonify({
+                'success': True,
+                'polygon': polygon_id,
+                'sides': sides,
+                'mode': mode,
+                'diameter': round(diameter, 3),
+                'edge_length': round(result['edge_length'], 3),
+                'eccentricity': round(eccentricity, 3),
+                'eccentricity_max': round(result['eccentricity_max'], 3),
+                'depths': [round(d, 3) for d in result['depths']],
+                'depth_min': round(result['depth_min'], 3),
+                'depth_max': round(result['depth_max'], 3),
+                'across_flats': round(result['across_flats'], 3) if sides % 2 == 0 else None,
+                'shim': round(sp.shim_for_eccentricity(eccentricity), 3),
+                'diagram': diagram,
+            })
         return jsonify({
             'success': True,
             'polygon': polygon_id,

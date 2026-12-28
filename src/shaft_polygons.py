@@ -23,6 +23,17 @@ Two questions are answered for every polygon:
                left sharp (full edge, no rounded corners): the stock
                circle must pass through the corners,
                    D_min = a / sin(pi/n),   SW = a * cot(pi/n).
+  * ``eccentric`` - the same edge cut off-centre on a dividing head with
+               three sectors: the first cut is made at the vertex
+               position (offset e0 from the axis) and the face carries
+               over to the next position, so the face width is the
+               across-flats measure of the centred polygon,
+                   W = a * cot(pi/n),
+               and the index offsets (the axial eccentricity of the bit
+               for the k-th sector) are
+                   e_k = R - (W/2) * cos(2*pi*k/n),  k = 0..n-1,
+               e0 = R - W/2 is the first cut (the vertex), the largest
+               value is the last cut (the opposite flat / face).
 
 n = 4 reduces to the old square formulas (a = D/sqrt(2), h = R - a/2).
 """
@@ -106,6 +117,74 @@ class ShaftPolygon:
         _check_sides(sides)
         _check_positive(diameter, "Průměr hřídele")
         return diameter * math.tan(math.pi / sides)
+
+    def eccentric_for_edge(self, sides, diameter, edge_length, eccentricity):
+        """Excentrický řez n-úhelníku: mnohoúhelník posunutý mimo osu hřídele.
+
+        Mnohoúhelník o hraně a (opsaná Rc = a/(2 sin(pi/n)), vepsaná
+        r = a/(2 tan(pi/n))) je posunutý o excentricitu e od osy hřídele;
+        směr posunu je totožný s vnější normálou plochy k = 0. Hloubka
+        řezu na plochu k (od obvodu k rovině plochy) je
+            h_k = R - r - e*cos(2*pi*k/n),  k = 0..n-1.
+        Všechny rohy zůstanou v materiálu, pokud e + Rc <= R, tj.
+            e_max = R - Rc.
+
+        :param sides: počet stran n (celé číslo >= 3)
+        :param diameter: průměr hřídele v mm
+        :param edge_length: délka hrany v mm
+        :param eccentricity: posunutí osy mnohoúhelníku od osy hřídele v mm
+        :return: dict s klíči edge_length, eccentricity, eccentricity_max,
+                 depths (seznam po plochách), depth_min, depth_max,
+                 across_flats, circumradius, inradius
+        """
+        _check_sides(sides)
+        _check_positive(diameter, "Průměr hřídele")
+        _check_positive(edge_length, "Délka hrany")
+        if isinstance(eccentricity, bool) or eccentricity < 0:
+            raise ValueError("Excentricita nesmí být záporná")
+        radius = diameter / 2.0
+        circumradius = edge_length / (2.0 * math.sin(math.pi / sides))
+        inradius = edge_length / (2.0 * math.tan(math.pi / sides))
+        e_max = radius - circumradius
+        if eccentricity > e_max + 1e-12:
+            raise ValueError(
+                "Excentricita je příliš velká – rohy by vyšly mimo hřídel "
+                f"(max. {e_max:.3f} mm)")
+        depths = [radius - inradius - eccentricity * math.cos(2.0 * math.pi * k / sides)
+                  for k in range(sides)]
+        return {
+            'sides': sides,
+            'diameter': diameter,
+            'edge_length': edge_length,
+            'eccentricity': eccentricity,
+            'eccentricity_max': e_max,
+            'depths': depths,
+            'depth_min': min(depths),
+            'depth_max': max(depths),
+            'across_flats': 2.0 * inradius,
+            'circumradius': circumradius,
+            'inradius': inradius,
+        }
+
+    @staticmethod
+    def shim_for_eccentricity(eccentricity):
+        """Tloušťka podložky pod jednu čelist tříčelisťového sklíčidla pro excentricitu e.
+
+        Tři čelisti po 120°: posun osy o e otevře na dvou nepodložených
+        čelistech mezeru e*cos(60°) = e/2; sklíčidlo při dotažení pojede
+        o e/2 dál a o stejných e/2 i podložená čelist, takže podložka musí
+        nahradit e + e/2 = 1,5*e.
+        """
+        if eccentricity < 0:
+            raise ValueError("Excentricita nesmí být záporná")
+        return 1.5 * eccentricity
+
+    @staticmethod
+    def eccentricity_for_shim(shim):
+        """Excentricita, kterou v tříčelisťovém sklíčidle vyvolá podložka tloušťky s (e = 2s/3)."""
+        if shim < 0:
+            raise ValueError("Tloušťka podložky nesmí být záporná")
+        return shim / 1.5
 
     def stock_for_edge(self, sides, edge_length):
         """Nejmenší materiál (kruh), ze kterého jde vyřezat n-úhelník o dané hraně.

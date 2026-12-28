@@ -57,3 +57,13 @@ def test_stock_mode_title_and_formula():
     assert 'D = a / sin(π/n)' in svg
     svg_en = render(6, 20.0, 10.0, 2.68, 17.32, 'hexagon', 'stock', lang='en')
     assert 'Hexagon – minimum stock for an edge' in svg_en
+
+
+def test_ecc_mode_title_and_shim():
+    svg = render(6, 25.0, 10.0, 1.84, 17.32, 'hexagon', 'ecc', lang='cz', eccentricity=2.0)
+    assert 'Šestihran na hřídeli – excentrický řez' in svg
+    assert 'e = 2 mm' in svg
+    assert 'h_k = R − r − e·cos(2πk/n)' in svg
+    svg_en = render(6, 25.0, 10.0, 1.84, 17.32, 'hexagon', 'ecc', lang='en', eccentricity=2.0)
+    assert 'Hexagon on a shaft – eccentric cut' in svg_en
+    assert '3-jaw chuck shim: 3 mm' in svg_en
