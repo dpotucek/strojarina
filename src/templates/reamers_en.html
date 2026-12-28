@@ -24,6 +24,14 @@
         th:first-child, td:first-child { text-align: left; }
         th { background: #e9ecef; }
         .navigation { margin: 24px auto; text-align: center; }
+        .spin-wrap { display: inline-flex; align-items: stretch; vertical-align: middle; }
+        .spin-wrap input { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 0; }
+        .spin-buttons { display: flex; flex-direction: column; }
+        .spin { width: 30px; flex: 1; padding: 0; font-size: 10px; line-height: 1;
+                background: #eef2f7; color: #333; border: 1px solid #ddd; border-radius: 0; cursor: pointer; }
+        .spin:first-child { border-bottom: 0; border-top-right-radius: 4px; }
+        .spin:last-child { border-bottom-right-radius: 4px; }
+        .spin:hover { background: #dfe8f3; }
         .formula { font-family: monospace; background: #eef2ff; padding: 10px 14px; border-radius: 4px; display: inline-block; }
     </style>
 </head>
@@ -35,7 +43,17 @@
 
         <div class="form-group">
             <label for="reamer-diameter">Nominal hole diameter (mm):</label>
-            <input id="reamer-diameter" type="number" min="0.5" max="500" step="any" value="10">
+            <span class="spin-wrap">
+                <input id="reamer-diameter" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="reamer-sizes-hint">
+                <span class="spin-buttons">
+                    <button type="button" class="spin" data-step="up" aria-label="Next larger table diameter">▲</button>
+                    <button type="button" class="spin" data-step="down" aria-label="Next smaller table diameter">▼</button>
+                </span>
+            </span>
+            <datalist id="reamer-sizes">
+                {% for row in rows %}<option value="{{ '%g' % row.size }}"></option>{% endfor %}
+            </datalist>
+            <div id="reamer-sizes-hint" style="color:#666;font-size:13px;margin-top:4px;">Arrow keys ↑/↓ step through the table diameters; any other size can be typed in.</div>
         </div>
         <div class="form-group">
             <label for="reamer-grade">Hole tolerance:</label>
@@ -81,7 +99,7 @@
     </main>
     <script>
         async function calculateReamer() {
-            const diameter = document.getElementById('reamer-diameter').value;
+            const diameter = document.getElementById('reamer-diameter').value.replace(',', '.').trim();
             const grade = document.getElementById('reamer-grade').value;
             const box = document.getElementById('reamer-results');
             if (!diameter || Number(diameter) <= 0) {
@@ -109,6 +127,49 @@
                 box.innerHTML = `<p style="color: red;">Calculation error: ${error.message}</p>`;
             }
         }
+
+        // The diameter is a plain text field (so that "10,5" can be typed)
+        // with its own spinner buttons.  ArrowUp / ArrowDown (keyboard and
+        // the buttons) jump to the nearest table diameter above / below the
+        // value currently shown; the field stays editable at any time.
+        (function () {
+            const input = document.getElementById('reamer-diameter');
+            const sizes = Array.from(document.querySelectorAll('#reamer-sizes option'))
+                .map(o => Number(o.value))
+                .sort((a, b) => a - b);
+            if (!sizes.length) return;
+
+            function nextValue(current, up) {
+                if (!Number.isFinite(current)) return up ? sizes[0] : sizes[sizes.length - 1];
+                if (up) {
+                    const next = sizes.find(v => v > current);
+                    return next === undefined ? sizes[sizes.length - 1] : next;
+                }
+                for (let i = sizes.length - 1; i >= 0; i--) {
+                    if (sizes[i] < current) return sizes[i];
+                }
+                return sizes[0];
+            }
+
+            function step(up) {
+                const current = Number(String(input.value).replace(',', '.').trim());
+                input.value = String(nextValue(current, up));
+            }
+
+            input.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                step(event.key === 'ArrowUp');
+                event.preventDefault();
+            });
+
+            document.querySelectorAll('.spin').forEach((button) => {
+                button.addEventListener('mousedown', (event) => event.preventDefault());
+                button.addEventListener('click', () => {
+                    step(button.dataset.step === 'up');
+                    input.focus();
+                });
+            });
+        })();
     </script>
 </body>
 </html>

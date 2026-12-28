@@ -48,8 +48,12 @@ class TestReamerModule:
 
     def test_table_rows(self):
         rows = reamer_table()
-        assert len(rows) == 20
-        assert rows[0]['size'] == 1.0 and rows[-1]['size'] == 100.0
+        sizes = [r['size'] for r in rows]
+        assert len(rows) == 34
+        assert sizes[0] == 1.0 and sizes[-1] == 50.0
+        # whole millimetres 1..25 plus the two half sizes 2.5 and 3.5
+        assert sizes == [1.0, 2.0, 2.5, 3.0, 3.5] + [float(n) for n in range(4, 26)] + \
+            [28.0, 30.0, 32.0, 35.0, 40.0, 45.0, 50.0]
         row10 = next(r for r in rows if r['size'] == 10.0)
         assert row10['h7'] == 0.015
         assert row10['pre_drill'] == 9.80
@@ -84,6 +88,23 @@ class TestReamerWeb:
         assert client.post('/api/reamers/calculate', json={'diameter': -1}).status_code == 400
         assert client.post('/api/reamers/calculate',
                            json={'diameter': 10, 'grade': 'H5'}).status_code == 400
+
+    def test_diameter_field_steps_through_table_values(self):
+        """The diameter is a free text field (so "10,5" can be typed) with its
+        own spinner buttons; ArrowUp / ArrowDown and the buttons step to the
+        nearest table diameter above / below the shown value."""
+        client = app.test_client()
+        for page in ('/reamers', '/en/reamers'):
+            html = client.get(page).data.decode('utf-8')
+            assert 'id="reamer-diameter" type="text"' in html
+            assert 'inputmode="decimal"' in html
+            assert 'class="spin" data-step="up"' in html
+            assert 'class="spin" data-step="down"' in html
+            assert '<datalist id="reamer-sizes">' in html
+            for size in ('1', '2', '2.5', '3', '3.5', '10', '25', '28', '50'):
+                assert f'<option value="{size}"></option>' in html, (page, size)
+            assert 'ArrowUp' in html and 'ArrowDown' in html
+            assert 'nextValue' in html
 
     def test_dashboard_links(self):
         client = app.test_client()

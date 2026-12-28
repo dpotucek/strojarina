@@ -57,9 +57,11 @@ ALLOWANCE_RANGES = (
     (200, 0.40, 0.60),
 )
 
-# Nominal hole sizes listed in the table.
-REAMER_SIZES = (1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0,
-                12.0, 16.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0)
+# Nominal hole sizes listed in the table: whole millimetres with the two
+# common half-millimetre reamer sizes 2.5 and 3.5; dense below 25 mm,
+# coarser above, ending at 50 mm.
+REAMER_SIZES = (1.0, 2.0, 2.5, 3.0, 3.5) + tuple(range(4, 26)) + (
+    28.0, 30.0, 32.0, 35.0, 40.0, 45.0, 50.0)
 
 
 def hole_tolerance(diameter, grade='H7'):
