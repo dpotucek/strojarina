@@ -3,35 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Výpočet ploch na hřídeli</title>
+    <title>Plochy a mnohoúhelníky na hřídeli</title>
     <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            margin: 20px; 
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
             background: url('/static/data/staraDilna.png') center center fixed;
             background-size: cover;
             min-height: 100vh;
         }
-        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .tabs { display: flex; margin-bottom: 20px; }
-        .tab { padding: 10px 20px; background: #ddd; cursor: pointer; border: none; margin-right: 5px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; }
+        .tab { padding: 10px 18px; background: #ddd; cursor: pointer; border: none; border-radius: 4px; }
         .tab.active { background: #007bff; color: white; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
         input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 150px; }
-        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        button:hover { background: #0056b3; }
+        button.calc { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button.calc:hover { background: #0056b3; }
         .results { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 4px; min-height: 100px; }
         .back-link { margin-bottom: 20px; }
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
-        .shaft-image { display: block; max-width: 100%; height: auto; margin: 10px auto 14px; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .diagram { max-width: 100%; margin: 10px 0 16px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
         .lang-switcher { text-align: right; margin-bottom: 20px; }
         .lang-switcher a { margin: 0 5px; color: #007bff; text-decoration: none; }
         .lang-switcher a.active { font-weight: bold; color: #333; }
+        .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; }
+        .sub-tab { padding: 7px 14px; background: #eee; cursor: pointer; border: none; border-radius: 4px; font-size: 14px; }
+        .sub-tab.active { background: #6d4aff; color: white; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
     </style>
 </head>
 <body>
@@ -39,190 +45,191 @@
         <div class="lang-switcher">
             <a href="/shaft-surfaces" class="active">CZ</a> | <a href="/en/shaft-surfaces">EN</a>
         </div>
-        <h1>Výpočty ploch na hřídeli</h1>
-        
+        <h1>Plochy a mnohoúhelníky na hřídeli</h1>
+
         <div class="description">
-            <p>Výpočet hloubky řezu pro plochy a čtverce na hřídeli podle průměru a požadovaných rozměrů.</p>
+            <p>Výpočet hloubky řezu pro plošku na hřídeli a pro pravidelné mnohoúhelníky (čtverec, šestihran, osmi­hran, …).
+            U každého mnohoúhelníku zjistíte největší profil, který se vejde do zadaného průměru, nebo hloubku pro zadanou délku hrany.</p>
         </div>
-        
+
         <div class="tabs">
             <button class="tab active" onclick="showTab('flat')">Ploška</button>
-            <button class="tab" onclick="showTab('square')">Čtverec max</button>
-            <button class="tab" onclick="showTab('square_custom')">Čtverec hrana</button>
+            <button class="tab" onclick="showTab('triangle')">Trojúhelník</button>
+            <button class="tab" onclick="showTab('square')">Čtverec</button>
+            <button class="tab" onclick="showTab('hexagon')">Šestihran</button>
+            <button class="tab" onclick="showTab('octagon')">Osmi­hran</button>
+            <button class="tab" onclick="showTab('dodecagon')">Dvanácti­hran</button>
         </div>
-        
+
         <div id="flat" class="tab-content active">
             <h3>Výpočet plošky na hřídeli pro danou šířku plošky</h3>
-            <img class="shaft-image" src="/static/data/shaft_ploska.png" alt="">
+            <img class="shaft-image" style="display:block;max-width:100%;margin:10px auto 14px" src="/static/data/shaft_ploska.png" alt="">
             <div class="form-group">
                 <label>Průměr hřídele (mm):</label>
-                <input type="text" inputmode="decimal" id="flat-diameter" value="25" step="0.1" min="1">
+                <input type="text" inputmode="decimal" id="flat-diameter" value="25">
             </div>
-            
             <div class="form-group">
                 <label>Šířka plošky (mm):</label>
-                <input type="text" inputmode="decimal" id="flat-width" value="7" step="0.1" min="0.1">
+                <input type="text" inputmode="decimal" id="flat-width" value="7">
             </div>
-            
-            <button onclick="calculateFlat()">Vypočítat</button>
+            <button class="calc" onclick="calculateFlat()">Vypočítat</button>
         </div>
-        
-        <div id="square" class="tab-content">
-            <h3>Výpočet maximálního čtverce na hřídeli</h3>
-            <img class="shaft-image" src="/static/data/shaft_ctverec_max.png" alt="">
-            <div class="form-group">
-                <label>Průměr hřídele (mm):</label>
-                <input type="text" inputmode="decimal" id="square-diameter" value="25" step="0.1" min="1">
-            </div>
-            
-            <button onclick="calculateSquare()">Vypočítat</button>
-        </div>
-        
-        <div id="square_custom" class="tab-content">
-            <h3>Výpočet čtverce s vlastním rozměrem</h3>
-            <img class="shaft-image" src="/static/data/shaft_ctverec_hrana.png" alt="">
-            <div class="form-group">
-                <label>Průměr hřídele (mm):</label>
-                <input type="text" inputmode="decimal" id="custom-diameter" value="25" step="0.1" min="1">
-            </div>
-            
-            <div class="form-group">
-                <label>Délka hrany čtverce (mm):</label>
-                <input type="text" inputmode="decimal" id="custom-edge" value="15" step="0.1" min="0.1">
-            </div>
-            
-            <button onclick="calculateCustomSquare()">Vypočítat</button>
-        </div>
-        
+
+        <div id="triangle" class="tab-content" data-sides="3" data-polygon="triangle"></div>
+        <div id="square" class="tab-content" data-sides="4" data-polygon="square"></div>
+        <div id="hexagon" class="tab-content" data-sides="6" data-polygon="hexagon"></div>
+        <div id="octagon" class="tab-content" data-sides="8" data-polygon="octagon"></div>
+        <div id="dodecagon" class="tab-content" data-sides="12" data-polygon="dodecagon"></div>
+
         <div id="results" class="results">
             <p>Vyberte typ výpočtu a zadejte parametry</p>
         </div>
-        
     </div>
 
-    <div class="navigation" style="max-width: 600px; margin: 20px auto; text-align: center;">
+    <div class="navigation" style="max-width: 900px; margin: 20px auto; text-align: center;">
         <a href="/" class="back-link">← Zpět na hlavní stránku</a>
     </div>
 
     <script src="/static/fraction-input.js"></script>
     <script>
+        // Sdílená šablona pro každý pravidelný mnohoúhelník: stejná struktura
+        // (max. profil / zadaná hrana) jako u čtverce, jen jiný počet stran.
+        const POLY_TITLES = {
+            square: 'Čtverec', hexagon: 'Šestihran', octagon: 'Osmi­hran',
+            dodecagon: 'Dvanácti­hran', triangle: 'Trojúhelník'
+        };
+
+        function buildPolygonTab(container) {
+            const id = container.dataset.polygon;
+            const name = POLY_TITLES[id] || id;
+            container.innerHTML = `
+                <h3>${name} na hřídeli</h3>
+                <div class="sub-tabs">
+                    <button class="sub-tab active" data-mode="max">Maximální profil</button>
+                    <button class="sub-tab" data-mode="edge">Zadaná délka hrany</button>
+                </div>
+                <div class="sub-content active" data-mode="max">
+                    <p>Největší ${name.toLowerCase()} vepsaný do průměru hřídele (rohy na obvodu).</p>
+                    <div class="form-group">
+                        <label>Průměr hřídele (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-diameter" value="25">
+                    </div>
+                    <button class="calc" data-calc="max">Vypočítat</button>
+                </div>
+                <div class="sub-content" data-mode="edge">
+                    <p>${name} s požadovanou délkou hrany – mnohoúhelník zůstává na ose.</p>
+                    <div class="form-group">
+                        <label>Průměr hřídele (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-diameter" value="25">
+                    </div>
+                    <div class="form-group">
+                        <label>Délka hrany (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-edge" value="10">
+                    </div>
+                    <button class="calc" data-calc="edge">Vypočítat</button>
+                </div>
+                <div class="diagram"></div>
+                <div class="poly-result"></div>`;
+
+            container.querySelectorAll('.sub-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+                    container.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    container.querySelector(`.sub-content[data-mode="${btn.dataset.mode}"]`).classList.add('active');
+                });
+            });
+            container.querySelectorAll('button.calc').forEach(btn => {
+                btn.addEventListener('click', () => runPolygon(container, id, btn.dataset.calc));
+            });
+        }
+
+        async function runPolygon(container, polygonId, mode) {
+            const sides = Number(container.dataset.sides);
+            const active = container.querySelector(`.sub-content[data-mode="${mode}"]`);
+            const diameter = parseFlexibleNumber(active.querySelector('.poly-diameter').value);
+            const resultBox = container.querySelector('.poly-result');
+            const diagramBox = container.querySelector('.diagram');
+
+            if (!(diameter > 0)) { alert('Průměr musí být větší než 0'); return; }
+            const payload = { polygon: polygonId, sides: sides, mode: mode, diameter: diameter };
+            if (mode === 'edge') {
+                const edge = parseFlexibleNumber(active.querySelector('.poly-edge').value);
+                if (!(edge > 0)) { alert('Délka hrany musí být větší než 0'); return; }
+                payload.edge_length = edge;
+            }
+
+            try {
+                const response = await fetch('/api/shaft-polygon', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!data.success) {
+                    resultBox.innerHTML = `<p style="color: red;">Chyba: ${data.error}</p>`;
+                    diagramBox.innerHTML = '';
+                    return;
+                }
+                if (data.diagram) diagramBox.innerHTML = data.diagram;
+                let html = `<h3>Výsledky výpočtu:</h3>`;
+                html += `<p><strong>Délka hrany:</strong> ${data.edge_length} mm</p>`;
+                html += `<p><strong>Hloubka řezu na jednu plošku:</strong> ${data.depth} mm</p>`;
+                if (data.across_flats !== null && data.across_flats !== undefined) {
+                    html += `<p><strong>SW (mezi protilehlými plochami):</strong> ${data.across_flats} mm</p>`;
+                }
+                resultBox.innerHTML = html;
+            } catch (error) {
+                resultBox.innerHTML = `<p style="color: red;">Chyba při výpočtu: ${error.message}</p>`;
+            }
+        }
+
         function showTab(tabName) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            
             event.target.classList.add('active');
             document.getElementById(tabName).classList.add('active');
-            
-            // Clear results when switching tabs
             document.getElementById('results').innerHTML = '<p>Zadejte parametry a klikněte na Vypočítat</p>';
         }
-        
+
         async function calculateFlat() {
             const diameter = document.getElementById('flat-diameter').value;
             const width = document.getElementById('flat-width').value;
-            
-            if (!diameter || !width) {
-                alert('Zadejte všechny parametry');
-                return;
-            }
-            
+            if (!diameter || !width) { alert('Zadejte všechny parametry'); return; }
             if (parseFlexibleNumber(diameter) <= 0 || parseFlexibleNumber(width) <= 0) {
-                alert('Všechny hodnoty musí být větší než 0');
-                return;
+                alert('Všechny hodnoty musí být větší než 0'); return;
             }
-            
             if (parseFlexibleNumber(width) >= parseFlexibleNumber(diameter)) {
-                alert('Šířka plošky musí být menší než průměr hřídele');
-                return;
+                alert('Šířka plošky musí být menší než průměr hřídele'); return;
             }
-            
             await calculateSurface('flat', {
                 diameter: parseFlexibleNumber(diameter),
                 width: parseFlexibleNumber(width)
             });
         }
-        
-        async function calculateSquare() {
-            const diameter = document.getElementById('square-diameter').value;
-            
-            if (!diameter) {
-                alert('Zadejte průměr hřídele');
-                return;
-            }
-            
-            if (parseFlexibleNumber(diameter) <= 0) {
-                alert('Průměr musí být větší než 0');
-                return;
-            }
-            
-            await calculateSurface('square', {
-                diameter: parseFlexibleNumber(diameter)
-            });
-        }
-        
-        async function calculateCustomSquare() {
-            const diameter = document.getElementById('custom-diameter').value;
-            const edgeLength = document.getElementById('custom-edge').value;
-            
-            if (!diameter || !edgeLength) {
-                alert('Zadejte všechny parametry');
-                return;
-            }
-            
-            if (parseFlexibleNumber(diameter) <= 0 || parseFlexibleNumber(edgeLength) <= 0) {
-                alert('Všechny hodnoty musí být větší než 0');
-                return;
-            }
-            
-            if (parseFlexibleNumber(edgeLength) >= parseFlexibleNumber(diameter)) {
-                alert('Délka hrany čtverce musí být menší než průměr hřídele');
-                return;
-            }
-            
-            await calculateSurface('square_custom', {
-                diameter: parseFlexibleNumber(diameter),
-                edge_length: parseFlexibleNumber(edgeLength)
-            });
-        }
-        
+
         async function calculateSurface(type, params) {
             try {
                 const response = await fetch('/api/shaft-surfaces', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        type: type,
-                        ...params
-                    })
+                    body: JSON.stringify({ type: type, ...params })
                 });
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-                
                 const data = await response.json();
                 let html;
-                
                 if (data.success) {
                     html = `<h3>Výsledky výpočtu:</h3>`;
-                                        
-                    if (data.type === 'flat') {
-                                                html += `<p><strong>Hloubka řezu plošky:</strong> ${data.depth} mm</p>`;
-                    } else if (data.type === 'square') {
-                        html += `<p><strong>Hloubka řezu čtverce:</strong> ${data.depth} mm</p>`;
-                                            } else if (data.type === 'square_custom') {
-                                                html += `<p><strong>Hloubka řezu čtverce:</strong> ${data.depth} mm</p>`;
-                    }
+                    html += `<p><strong>Hloubka řezu plošky:</strong> ${data.depth} mm</p>`;
                 } else {
                     html = `<p style="color: red;">Chyba: ${data.error}</p>`;
                 }
-                
                 document.getElementById('results').innerHTML = html;
             } catch (error) {
-                console.error('Error:', error);
                 document.getElementById('results').innerHTML = `<p style="color: red;">Chyba při výpočtu: ${error.message}</p>`;
             }
         }
+
+        document.querySelectorAll('.tab-content[data-polygon]').forEach(buildPolygonTab);
     </script>
 </body>
 </html>

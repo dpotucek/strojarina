@@ -8,6 +8,8 @@ from app.common import api_error_response, safe_float, safe_int
 from knurling import count_crest_num4_dia
 from material_bending_diagram import render as render_bending_diagram
 from plochyNaHrideli import PlochyNaHrideli
+from shaft_polygons import POLYGONS, ShaftPolygon, polygon_by_id
+from shaft_polygon_diagram import render as render_polygon_diagram
 from cutting_conditions import (
     DEFAULT_MACHINE_SPEEDS,
     MATERIALS,
@@ -83,6 +85,55 @@ def calculate_shaft_surfaces():
     except Exception as e:
         return api_error_response(e)
     return jsonify(result)
+
+
+@bp.route('/api/shaft-polygon', methods=['POST'])
+def calculate_shaft_polygon():
+    """Regular polygon on a round shaft: maximum profile, or depth for a given edge.
+
+    Request: {"polygon": "hexagon" | "square" | ..., "sides": 6 (optional),
+              "mode": "max" | "edge", "diameter": 25, "edge_length": 15 (edge only)}
+    The polygon id decides the side count; ``sides`` is accepted for callers
+    that only know the number.
+    """
+    data = request.get_json(silent=True) or {}
+    try:
+        polygon = polygon_by_id(data.get('polygon')) if data.get('polygon') else None
+        sides = polygon['sides'] if polygon else safe_int(data.get('sides'), 'sides')
+        if polygon is None:
+            polygon = next((p for p in POLYGONS if p['sides'] == sides), None)
+        polygon_id = polygon['id'] if polygon else str(sides)
+
+        mode = data.get('mode')
+        diameter = safe_float(data.get('diameter'), 'diameter')
+        sp = ShaftPolygon()
+
+        if mode == 'max':
+            result = sp.max_polygon(sides, diameter)
+        elif mode == 'edge':
+            edge_length = safe_float(data.get('edge_length'), 'edge_length')
+            result = sp.polygon_for_edge(sides, diameter, edge_length)
+        else:
+            raise ValueError("Mode must be 'max' or 'edge'")
+
+        across_flats = result['across_flats'] if sides % 2 == 0 else None
+        lang = 'en' if data.get('lang') == 'en' else 'cz'
+        return jsonify({
+            'success': True,
+            'polygon': polygon_id,
+            'sides': sides,
+            'mode': mode,
+            'diameter': diameter,
+            'edge_length': round(result['edge_length'], 3),
+            'depth': round(result['depth'], 3),
+            'across_flats': round(across_flats, 3) if across_flats is not None else None,
+            'max_edge': round(sp.max_edge(sides, diameter), 3),
+            'diagram': render_polygon_diagram(
+                sides, diameter, result['edge_length'], result['depth'],
+                result['across_flats'], polygon_id, mode, lang=lang),
+        })
+    except Exception as e:
+        return api_error_response(e)
 
 
 @bp.route('/api/material-bending', methods=['POST'])

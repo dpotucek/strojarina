@@ -54,6 +54,11 @@ so required fields produce a 400 rather than a crash.
 ### Machining calculations
 - **POST** `/api/knurling` - knurl count and ideal diameter
 - **POST** `/api/shaft-surfaces` - flat/square surfaces on shafts
+- **POST** `/api/shaft-polygon` - regular polygon on a shaft (`polygon` = `triangle` |
+  `square` | `hexagon` | `octagon` | `dodecagon`, or `sides`; `mode` = `max` |
+  `edge`; `diameter`; `edge_length` for `edge`). Returns `edge_length`, `depth`
+  (per face), `across_flats` (null for an odd number of sides), `max_edge` and an
+  inline SVG `diagram` (optional `lang`: `cz` | `en`).
 - **POST** `/api/material-bending` - sheet metal bending
 - **POST** `/api/pulleys` - pulley ratios, speeds and open-belt length
 - **POST** `/api/sine-bar` - sine bar gauge block heights

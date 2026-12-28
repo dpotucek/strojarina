@@ -2,8 +2,9 @@ import unittest
 
 from flask_app import app
 
-IMAGES_CZ = ("shaft_ploska.png", "shaft_ctverec_max.png", "shaft_ctverec_hrana.png")
-IMAGES_EN = ("shaft_ploska_en.png", "shaft_ctverec_max_en.png", "shaft_ctverec_hrana_en.png")
+FLAT_IMAGES_CZ = ("shaft_ploska.png",)
+FLAT_IMAGES_EN = ("shaft_ploska_en.png",)
+POLYGONS = ("square", "hexagon", "octagon", "dodecagon", "triangle")
 
 
 class TestShaftSurfacesWeb(unittest.TestCase):
@@ -11,16 +12,19 @@ class TestShaftSurfacesWeb(unittest.TestCase):
         self.client = app.test_client()
 
     def test_pages_display_language_images(self):
-        for page, images in (("/shaft-surfaces", IMAGES_CZ),
-                             ("/en/shaft-surfaces", IMAGES_EN)):
+        """The flat tab keeps its static picture; polygon tabs are generated."""
+        for page, images in (("/shaft-surfaces", FLAT_IMAGES_CZ),
+                             ("/en/shaft-surfaces", FLAT_IMAGES_EN)):
             with self.subTest(page=page):
                 response = self.client.get(page)
                 self.assertEqual(response.status_code, 200)
                 for image in images:
                     self.assertIn(("/static/data/" + image).encode(), response.data)
+                for polygon in POLYGONS:
+                    self.assertIn(f'data-polygon="{polygon}"'.encode(), response.data)
 
     def test_images_are_available(self):
-        for image in IMAGES_CZ + IMAGES_EN:
+        for image in FLAT_IMAGES_CZ + FLAT_IMAGES_EN:
             with self.subTest(image=image):
                 response = self.client.get("/static/data/" + image)
                 self.assertEqual(response.status_code, 200)

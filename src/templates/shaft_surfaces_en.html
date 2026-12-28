@@ -3,35 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shaft Surface Calculations</title>
+    <title>Shaft surfaces and polygons</title>
     <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            margin: 20px; 
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
             background: url('/static/data/staraDilna.png') center center fixed;
             background-size: cover;
             min-height: 100vh;
         }
-        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .lang-switcher { text-align: right; margin-bottom: 20px; }
-        .lang-switcher a { margin: 0 5px; color: #007bff; text-decoration: none; }
-        .lang-switcher a.active { font-weight: bold; color: #333; }
-        .tabs { display: flex; margin-bottom: 20px; }
-        .tab { padding: 10px 20px; background: #ddd; cursor: pointer; border: none; margin-right: 5px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; }
+        .tab { padding: 10px 18px; background: #ddd; cursor: pointer; border: none; border-radius: 4px; }
         .tab.active { background: #007bff; color: white; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
         input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 150px; }
-        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        button:hover { background: #0056b3; }
+        button.calc { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button.calc:hover { background: #0056b3; }
         .results { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 4px; min-height: 100px; }
         .back-link { margin-bottom: 20px; }
         .back-link a { color: #007bff; text-decoration: none; }
         .back-link a:hover { text-decoration: underline; }
-        .shaft-image { display: block; max-width: 100%; height: auto; margin: 10px auto 14px; }
         .description { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; color: #495057; }
+        .diagram { max-width: 100%; margin: 10px 0 16px; }
+        .diagram svg { width: 100%; height: auto; display: block; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
+        .lang-switcher { text-align: right; margin-bottom: 20px; }
+        .lang-switcher a { margin: 0 5px; color: #007bff; text-decoration: none; }
+        .lang-switcher a.active { font-weight: bold; color: #333; }
+        .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; }
+        .sub-tab { padding: 7px 14px; background: #eee; cursor: pointer; border: none; border-radius: 4px; font-size: 14px; }
+        .sub-tab.active { background: #6d4aff; color: white; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
     </style>
 </head>
 <body>
@@ -39,188 +45,191 @@
         <div class="lang-switcher">
             <a href="/shaft-surfaces">CZ</a> | <a href="/en/shaft-surfaces" class="active">EN</a>
         </div>
-        <h1>Shaft Surface Calculations</h1>
-        
-        <div class="back-link">
-            <a href="/en">&larr; Back to main menu</a>
-        </div>
-        
+        <h1>Shaft surfaces and polygons</h1>
+
         <div class="description">
-            <p>Calculate cut depth for flats and squares on shafts based on diameter and required dimensions.</p>
+            <p>Cut depth for a flat on a shaft and for regular polygons (square, hexagon, octagon, …).
+            Each polygon gives either the largest profile that fits the given diameter, or the depth for a given edge length.</p>
         </div>
-        
+
         <div class="tabs">
             <button class="tab active" onclick="showTab('flat')">Flat</button>
-            <button class="tab" onclick="showTab('square')">Square max</button>
-            <button class="tab" onclick="showTab('square_custom')">Square custom</button>
+            <button class="tab" onclick="showTab('triangle')">Triangle</button>
+            <button class="tab" onclick="showTab('square')">Square</button>
+            <button class="tab" onclick="showTab('hexagon')">Hexagon</button>
+            <button class="tab" onclick="showTab('octagon')">Octagon</button>
+            <button class="tab" onclick="showTab('dodecagon')">Dodecagon</button>
         </div>
-        
+
         <div id="flat" class="tab-content active">
-            <h3>Calculate flat surface for given width</h3>
-            <img class="shaft-image" src="/static/data/shaft_ploska_en.png" alt="">
+            <h3>Flat on a shaft for a given width</h3>
+            <img class="shaft-image" style="display:block;max-width:100%;margin:10px auto 14px" src="/static/data/shaft_ploska_en.png" alt="">
             <div class="form-group">
                 <label>Shaft diameter (mm):</label>
-                <input type="text" inputmode="decimal" id="flat-diameter" value="25" step="0.1" min="1">
+                <input type="text" inputmode="decimal" id="flat-diameter" value="25">
             </div>
-            
             <div class="form-group">
                 <label>Flat width (mm):</label>
-                <input type="text" inputmode="decimal" id="flat-width" value="7" step="0.1" min="0.1">
+                <input type="text" inputmode="decimal" id="flat-width" value="7">
             </div>
-            
-            <button onclick="calculateFlat()">Calculate</button>
+            <button class="calc" onclick="calculateFlat()">Calculate</button>
         </div>
-        
-        <div id="square" class="tab-content">
-            <h3>Calculate maximum square on shaft</h3>
-            <img class="shaft-image" src="/static/data/shaft_ctverec_max_en.png" alt="">
-            <div class="form-group">
-                <label>Shaft diameter (mm):</label>
-                <input type="text" inputmode="decimal" id="square-diameter" value="25" step="0.1" min="1">
-            </div>
-            
-            <button onclick="calculateSquare()">Calculate</button>
-        </div>
-        
-        <div id="square_custom" class="tab-content">
-            <h3>Calculate square with custom dimension</h3>
-            <img class="shaft-image" src="/static/data/shaft_ctverec_hrana_en.png" alt="">
-            <div class="form-group">
-                <label>Shaft diameter (mm):</label>
-                <input type="text" inputmode="decimal" id="custom-diameter" value="25" step="0.1" min="1">
-            </div>
-            
-            <div class="form-group">
-                <label>Square edge length (mm):</label>
-                <input type="text" inputmode="decimal" id="custom-edge" value="15" step="0.1" min="0.1">
-            </div>
-            
-            <button onclick="calculateCustomSquare()">Calculate</button>
-        </div>
-        
+
+        <div id="triangle" class="tab-content" data-sides="3" data-polygon="triangle"></div>
+        <div id="square" class="tab-content" data-sides="4" data-polygon="square"></div>
+        <div id="hexagon" class="tab-content" data-sides="6" data-polygon="hexagon"></div>
+        <div id="octagon" class="tab-content" data-sides="8" data-polygon="octagon"></div>
+        <div id="dodecagon" class="tab-content" data-sides="12" data-polygon="dodecagon"></div>
+
         <div id="results" class="results">
             <p>Select calculation type and enter parameters</p>
         </div>
     </div>
 
+    <div class="navigation" style="max-width: 900px; margin: 20px auto; text-align: center;">
+        <a href="/en" class="back-link">← Back to main menu</a>
+    </div>
+
     <script src="/static/fraction-input.js"></script>
     <script>
+        // One shared panel per regular polygon: same structure
+        // (max profile / given edge) as the square, only the side count differs.
+        const POLY_TITLES = {
+            square: 'Square', hexagon: 'Hexagon', octagon: 'Octagon',
+            dodecagon: 'Dodecagon', triangle: 'Triangle'
+        };
+
+        function buildPolygonTab(container) {
+            const id = container.dataset.polygon;
+            const name = POLY_TITLES[id] || id;
+            container.innerHTML = `
+                <h3>${name} on a shaft</h3>
+                <div class="sub-tabs">
+                    <button class="sub-tab active" data-mode="max">Maximum profile</button>
+                    <button class="sub-tab" data-mode="edge">Given edge length</button>
+                </div>
+                <div class="sub-content active" data-mode="max">
+                    <p>Largest ${name.toLowerCase()} inscribed in the shaft diameter (corners on the circumference).</p>
+                    <div class="form-group">
+                        <label>Shaft diameter (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-diameter" value="25">
+                    </div>
+                    <button class="calc" data-calc="max">Calculate</button>
+                </div>
+                <div class="sub-content" data-mode="edge">
+                    <p>${name} with a requested edge length – the polygon stays on the axis.</p>
+                    <div class="form-group">
+                        <label>Shaft diameter (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-diameter" value="25">
+                    </div>
+                    <div class="form-group">
+                        <label>Edge length (mm):</label>
+                        <input type="text" inputmode="decimal" class="poly-edge" value="10">
+                    </div>
+                    <button class="calc" data-calc="edge">Calculate</button>
+                </div>
+                <div class="diagram"></div>
+                <div class="poly-result"></div>`;
+
+            container.querySelectorAll('.sub-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+                    container.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    container.querySelector(`.sub-content[data-mode="${btn.dataset.mode}"]`).classList.add('active');
+                });
+            });
+            container.querySelectorAll('button.calc').forEach(btn => {
+                btn.addEventListener('click', () => runPolygon(container, id, btn.dataset.calc));
+            });
+        }
+
+        async function runPolygon(container, polygonId, mode) {
+            const sides = Number(container.dataset.sides);
+            const active = container.querySelector(`.sub-content[data-mode="${mode}"]`);
+            const diameter = parseFlexibleNumber(active.querySelector('.poly-diameter').value);
+            const resultBox = container.querySelector('.poly-result');
+            const diagramBox = container.querySelector('.diagram');
+
+            if (!(diameter > 0)) { alert('Diameter must be greater than 0'); return; }
+            const payload = { polygon: polygonId, sides: sides, mode: mode, diameter: diameter };
+            if (mode === 'edge') {
+                const edge = parseFlexibleNumber(active.querySelector('.poly-edge').value);
+                if (!(edge > 0)) { alert('Edge length must be greater than 0'); return; }
+                payload.edge_length = edge;
+            }
+
+            try {
+                const response = await fetch('/api/shaft-polygon', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!data.success) {
+                    resultBox.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+                    diagramBox.innerHTML = '';
+                    return;
+                }
+                if (data.diagram) diagramBox.innerHTML = data.diagram;
+                let html = `<h3>Calculation Results:</h3>`;
+                html += `<p><strong>Edge length:</strong> ${data.edge_length} mm</p>`;
+                html += `<p><strong>Cut depth per face:</strong> ${data.depth} mm</p>`;
+                if (data.across_flats !== null && data.across_flats !== undefined) {
+                    html += `<p><strong>SW (across flats):</strong> ${data.across_flats} mm</p>`;
+                }
+                resultBox.innerHTML = html;
+            } catch (error) {
+                resultBox.innerHTML = `<p style="color: red;">Calculation error: ${error.message}</p>`;
+            }
+        }
+
         function showTab(tabName) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            
             event.target.classList.add('active');
             document.getElementById(tabName).classList.add('active');
-            
             document.getElementById('results').innerHTML = '<p>Enter parameters and click Calculate</p>';
         }
-        
+
         async function calculateFlat() {
             const diameter = document.getElementById('flat-diameter').value;
             const width = document.getElementById('flat-width').value;
-            
-            if (!diameter || !width) {
-                alert('Enter all parameters');
-                return;
-            }
-            
+            if (!diameter || !width) { alert('Enter all parameters'); return; }
             if (parseFlexibleNumber(diameter) <= 0 || parseFlexibleNumber(width) <= 0) {
-                alert('All values must be greater than 0');
-                return;
+                alert('All values must be greater than 0'); return;
             }
-            
             if (parseFlexibleNumber(width) >= parseFlexibleNumber(diameter)) {
-                alert('Flat width must be smaller than shaft diameter');
-                return;
+                alert('Flat width must be smaller than shaft diameter'); return;
             }
-            
             await calculateSurface('flat', {
                 diameter: parseFlexibleNumber(diameter),
                 width: parseFlexibleNumber(width)
             });
         }
-        
-        async function calculateSquare() {
-            const diameter = document.getElementById('square-diameter').value;
-            
-            if (!diameter) {
-                alert('Enter shaft diameter');
-                return;
-            }
-            
-            if (parseFlexibleNumber(diameter) <= 0) {
-                alert('Diameter must be greater than 0');
-                return;
-            }
-            
-            await calculateSurface('square', {
-                diameter: parseFlexibleNumber(diameter)
-            });
-        }
-        
-        async function calculateCustomSquare() {
-            const diameter = document.getElementById('custom-diameter').value;
-            const edgeLength = document.getElementById('custom-edge').value;
-            
-            if (!diameter || !edgeLength) {
-                alert('Enter all parameters');
-                return;
-            }
-            
-            if (parseFlexibleNumber(diameter) <= 0 || parseFlexibleNumber(edgeLength) <= 0) {
-                alert('All values must be greater than 0');
-                return;
-            }
-            
-            if (parseFlexibleNumber(edgeLength) >= parseFlexibleNumber(diameter)) {
-                alert('Square edge length must be smaller than shaft diameter');
-                return;
-            }
-            
-            await calculateSurface('square_custom', {
-                diameter: parseFlexibleNumber(diameter),
-                edge_length: parseFlexibleNumber(edgeLength)
-            });
-        }
-        
+
         async function calculateSurface(type, params) {
             try {
                 const response = await fetch('/api/shaft-surfaces', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        type: type,
-                        ...params
-                    })
+                    body: JSON.stringify({ type: type, ...params })
                 });
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-                
                 const data = await response.json();
                 let html;
-                
                 if (data.success) {
                     html = `<h3>Calculation Results:</h3>`;
-                                        
-                    if (data.type === 'flat') {
-                                                html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
-                    } else if (data.type === 'square') {
-                        html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
-                                            } else if (data.type === 'square_custom') {
-                                                html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
-                    }
+                    html += `<p><strong>Cut depth:</strong> ${data.depth} mm</p>`;
                 } else {
                     html = `<p style="color: red;">Error: ${data.error}</p>`;
                 }
-                
                 document.getElementById('results').innerHTML = html;
             } catch (error) {
-                console.error('Error:', error);
                 document.getElementById('results').innerHTML = `<p style="color: red;">Calculation error: ${error.message}</p>`;
             }
         }
+
+        document.querySelectorAll('.tab-content[data-polygon]').forEach(buildPolygonTab);
     </script>
 </body>
 </html>

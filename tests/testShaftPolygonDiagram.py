@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Tests for the shaft-polygon SVG schematic."""
+
+from shaft_polygon_diagram import render
+
+
+def _render(polygon_id='hexagon', sides=6, mode='max', d=25.0, a=12.5, h=1.675,
+            sw=21.65, lang='cz'):
+    return render(sides, d, a, h, sw, polygon_id, mode, lang=lang)
+
+
+def test_returns_svg():
+    svg = _render()
+    assert svg.startswith('<svg')
+    assert svg.rstrip().endswith('</svg>')
+
+
+def test_title_and_name_per_language():
+    assert 'Šestihran na hřídeli – maximální' in _render()
+    assert 'Hexagon on a shaft – maximum' in _render(lang='en')
+    assert 'Čtverec na hřídeli – zadaná hrana' in _render('square', 4, 'edge',
+                                                          a=15, h=5, sw=15)
+
+
+def test_values_use_language_decimal_separator():
+    assert 'a = 12,5 mm' in _render()
+    assert 'a = 12.5 mm' in _render(lang='en')
+    assert 'h = 1,675 mm' in _render()
+    assert 'SW = 21,65 mm' in _render()
+
+
+def test_polygon_has_one_point_per_side():
+    svg = _render()
+    points = svg.split('<polygon points="')[1].split('"')[0].split()
+    assert len(points) == 6
+
+
+def test_octagon_points():
+    svg = _render('octagon', 8, 'edge', a=12, h=5.5, sw=28.97)
+    points = svg.split('<polygon points="')[1].split('"')[0].split()
+    assert len(points) == 8
+
+
+def test_no_sw_for_odd_sides():
+    svg = _render('triangle', 3, 'max', a=21.65, h=6.25, sw=None)
+    assert 'SW' not in svg
+
+
+def test_unknown_language_falls_back_to_czech():
+    assert 'Šestihran na hřídeli' in _render(lang='de')
