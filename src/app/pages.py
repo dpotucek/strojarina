@@ -28,6 +28,7 @@ from tapers import (
     taper_static_data,
 )
 from hardness_conversion import METAL_REFERENCE_MATERIALS
+from reamer_allowance import reamer_table
 from triangle_diagram import render as render_triangle_diagram
 from differential_diagram import render as render_differential_diagram
 from division_plate_diagram import render as render_plate_diagram
@@ -48,6 +49,10 @@ from dilution_tables import (
 
 
 bp = Blueprint('pages', __name__)
+
+
+def _reamers_context(language):
+    return {'rows': reamer_table()}
 
 
 def _taper_context(language):
@@ -182,6 +187,7 @@ PAGES = [
      _shaft_surfaces_context),
     ('/material-bending', '/en/material-bending', 'material_bending.html', 'material_bending_en.html',
      _material_bending_context),
+    ('/reamers', '/en/reamers', 'reamers.html', 'reamers_en.html', _reamers_context),
     ('/hardness', '/en/hardness', 'hardness.html', 'hardness_en.html',
      lambda lang: {'metal_materials': METAL_REFERENCE_MATERIALS}),
     ('/pulleys', '/en/pulleys', 'pulleys.html', 'pulleys_en.html', _pulleys_context),

@@ -7,6 +7,7 @@ from flask import Blueprint, jsonify, request
 from app.common import api_error_response, safe_float
 from tapers import angle_to_ratio, calculate_taper, ratio_to_angle
 from hardness_conversion import convert_hardness
+from reamer_allowance import calculate as reamer_calculate
 from sine_bar_diagram import render as render_sine_bar_diagram
 from sineBar import validate_sine_bar_geometry
 
@@ -124,3 +125,17 @@ def taper_angle_to_ratio_api():
         return jsonify({"success": True, **result})
     except (ValueError, TypeError) as error:
         return jsonify({"success": False, "error": str(error)}), 400
+
+
+@bp.route('/api/reamers/calculate', methods=['POST'])
+def calculate_reamers():
+    """Reamer allowance for a metric H-hole: tolerance, pre-drill, stock."""
+    data = request.get_json(silent=True) or {}
+    try:
+        diameter = safe_float(data.get('diameter'), 'diameter')
+        grade = str(data.get('grade', 'H7')).upper()
+        result = reamer_calculate(diameter, grade)
+    except Exception as e:
+        return api_error_response(e)
+    return jsonify({'success': True, **{k: round(v, 4) if isinstance(v, float) else v
+                                        for k, v in result.items()}})

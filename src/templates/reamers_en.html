@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reamer allowance</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: url('/static/data/staraDilna.png') center center fixed; background-size: cover; min-height: 100vh; }
+        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .lang-switcher { text-align: right; margin-bottom: 20px; }
+        .lang-switcher a, .back-link { color: #007bff; text-decoration: none; }
+        .lang-switcher a.active { font-weight: bold; color: #333; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        input { width: 160px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .note { padding: 12px; background: #fff3cd; border-radius: 4px; color: #664d03; }
+        .results { margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 4px; min-height: 40px; }
+        .table-wrap { overflow-x: auto; margin: 12px 0 28px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #dee2e6; padding: 8px; text-align: right; }
+        th:first-child, td:first-child { text-align: left; }
+        th { background: #e9ecef; }
+        .navigation { margin: 24px auto; text-align: center; }
+        .formula { font-family: monospace; background: #eef2ff; padding: 10px 14px; border-radius: 4px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div class="lang-switcher"><a href="/reamers">CZ</a> | <a href="/en/reamers" class="active">EN</a></div>
+        <h1>Reamer allowance</h1>
+        <p>A reamed hole is pre-drilled below its nominal size and finished by the reamer. For H-series holes (lower deviation 0) the finished hole lies between the nominal diameter D and the upper limit D + T of the tolerance class (ISO 286-2, e.g. H7).</p>
+
+        <div class="form-group">
+            <label for="reamer-diameter">Nominal hole diameter (mm):</label>
+            <input id="reamer-diameter" type="number" min="0.5" max="500" step="any" value="10">
+        </div>
+        <div class="form-group">
+            <label for="reamer-grade">Hole tolerance:</label>
+            <select id="reamer-grade">
+                <option value="H6">H6</option>
+                <option value="H7" selected>H7</option>
+                <option value="H8">H8</option>
+                <option value="H9">H9</option>
+            </select>
+        </div>
+        <button type="button" onclick="calculateReamer()">Calculate</button>
+        <div id="reamer-results" class="results" aria-live="polite">Enter a diameter, pick a tolerance class and click Calculate.</div>
+
+        <p class="formula">pre-drill = D − A &nbsp;·&nbsp; stock removed = A + T/2 &nbsp;·&nbsp; limit = D + T</p>
+
+        <h2>Allowance and pre-drill for metric holes (H7)</h2>
+        <p>The recommended pre-drill is the centre of the usual allowance range on diameter; the allowance depends on material, reamer type and hole depth. The table is indicative – adjust for the specific tool in the shop.</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Nominal hole (mm)</th><th>H6 (mm)</th><th>H7 (mm)</th><th>H8 (mm)</th><th>H9 (mm)</th><th>Allowance min (mm)</th><th>Allowance max (mm)</th><th>Pre-drill (mm)</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ '%g' % row.size }}</td>
+                        <td>{{ '%.3f' % row.h6 }}</td>
+                        <td>{{ '%.3f' % row.h7 }}</td>
+                        <td>{{ '%.3f' % row.h8 }}</td>
+                        <td>{{ '%.3f' % row.h9 }}</td>
+                        <td>{{ '%.2f' % row.allowance_min }}</td>
+                        <td>{{ '%.2f' % row.allowance_max }}</td>
+                        <td>{{ '%.2f' % row.pre_drill }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="note"><strong>Note:</strong> H6–H9 are upper deviations of ISO 286-2 holes (lower deviation 0). The allowance range is the common shop range (0.05–0.6 mm by diameter); for a particular material and tool it may differ. For precision holes tune the pre-drill by a test cut.</p>
+
+        <div class="navigation"><a class="back-link" href="/en">← Back to main menu</a></div>
+    </main>
+    <script>
+        async function calculateReamer() {
+            const diameter = document.getElementById('reamer-diameter').value;
+            const grade = document.getElementById('reamer-grade').value;
+            const box = document.getElementById('reamer-results');
+            if (!diameter || Number(diameter) <= 0) {
+                box.innerHTML = '<p style="color: red;">Enter a positive diameter.</p>';
+                return;
+            }
+            try {
+                const response = await fetch('/api/reamers/calculate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({diameter: Number(diameter), grade: grade})
+                });
+                const data = await response.json();
+                if (!data.success) {
+                    box.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+                    return;
+                }
+                box.innerHTML = `<h3>Result for hole Ø${data.diameter} ${data.grade}:</h3>
+                    <p><strong>Upper tolerance limit:</strong> ${data.upper_limit.toFixed(3)} mm (T = ${data.tolerance.toFixed(3)} mm)</p>
+                    <p><strong>Tolerance-zone midpoint:</strong> ${data.midpoint.toFixed(3)} mm</p>
+                    <p><strong>Allowance on diameter:</strong> ${data.allowance.toFixed(2)} mm (range ${data.allowance_min.toFixed(2)}–${data.allowance_max.toFixed(2)})</p>
+                    <p><strong>Pre-drill:</strong> ${data.pre_drill.toFixed(2)} mm (range ${data.pre_drill_min.toFixed(2)}–${data.pre_drill_max.toFixed(2)})</p>
+                    <p><strong>Total to remove:</strong> ${data.increase.toFixed(3)} mm on diameter</p>`;
+            } catch (error) {
+                box.innerHTML = `<p style="color: red;">Calculation error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

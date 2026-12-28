@@ -73,6 +73,9 @@ so required fields produce a 400 rather than a crash.
 - **POST** `/api/tapers/angle-to-ratio` - half angle → taper ratio
 - **GET** `/api/cutting-conditions/recommendations` - material/tool recommendations
 - **POST** `/api/cutting-conditions/calculate` - cutting speed / spindle speed / feed
+- **POST** `/api/reamers/calculate` - reamer allowance for a metric H-hole (`diameter`,
+  `grade` = H6|H7|H8|H9, default H7): ISO 286 tolerance, `pre_drill`, allowance range,
+  total stock removed
 - **POST** `/api/hardness/convert` - hardness scale conversion (HB ↔ HRC ↔ HV ...)
 - **POST** `/api/redeni/dilution` - dilution of a solution (DaPTools)
 - **POST** `/api/redeni/mixing` - mixing to reach a target concentration (DaPTools)

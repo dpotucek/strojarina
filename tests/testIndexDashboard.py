@@ -6,12 +6,12 @@ from flask_app import app
 
 CZ = ('/deleni', '/division-plate', '/differential', '/knurling', '/shaft-surfaces',
       '/material-bending', '/pulleys', '/sine-bar', '/triangles', '/redeni')
-CZ_LOOKUP = ('/find-thread', '/tapping-drills', '/cutting-conditions', '/tapers', '/hardness')
+CZ_LOOKUP = ('/find-thread', '/tapping-drills', '/cutting-conditions', '/tapers', '/reamers', '/hardness')
 EN = ('/en/dividing-head', '/en/division-plate', '/en/differential-thread', '/en/knurling',
       '/en/shaft-surfaces', '/en/material-bending', '/en/pulleys', '/en/sine-bar',
       '/en/triangles', '/en/solution-dilution')
 EN_LOOKUP = ('/en/find-thread', '/en/tapping-drills', '/en/cutting-conditions',
-             '/en/tapers', '/en/hardness')
+             '/en/tapers', '/en/reamers', '/en/hardness')
 
 
 def _index(path):
