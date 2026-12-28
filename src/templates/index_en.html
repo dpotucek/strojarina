@@ -34,6 +34,11 @@
         .tool-card:hover { border-color: #007bff; background: #e7f3ff; }
         .tool-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 10px; }
         .tool-desc { color: #666; font-size: 14px; }
+        .section-title { font-size: 22px; color: #333; margin: 30px 0 15px; padding-bottom: 6px; border-bottom: 3px solid #007bff; }
+        .section-title.lookup { border-bottom-color: #0b7a2f; }
+        .section-hint { color: #666; font-size: 14px; margin: -8px 0 15px; }
+        .tool-card.lookup { background: #f1f8f1; border-color: #cfe3cf; }
+        .tool-card.lookup:hover { border-color: #0b7a2f; background: #e2f2e2; }
     </style>
     <script src="/static/fraction-input.js"></script>
 </head>
@@ -45,80 +50,72 @@
         <h1>Strojarina</h1>
         <p class="subtitle">Machining Tools</p>
         
+        <h2 class="section-title">Calculations</h2>
+        <p class="section-hint">Calculators – enter values and compute the result</p>
         <div class="tool-grid">
             <div class="tool-card" onclick="window.location.href='/en/dividing-head'">
                 <div class="tool-title">Dividing Head</div>
                 <div class="tool-desc">Calculations for dividing head and rotary table - available divisions and hole counts</div>
             </div>
-            
-            <div class="tool-card" onclick="window.location.href='/en/differential-thread'">
-                <div class="tool-title">Differential Threading</div>
-                <div class="tool-desc">Calculate thread combinations for required pitch</div>
-            </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/division-plate'">
                 <div class="tool-title">Division Plate</div>
                 <div class="tool-desc">Calculate disk diameter for division without dividing head</div>
             </div>
-            
-            <div class="tool-card" onclick="window.location.href='/en/find-thread'">
-                <div class="tool-title">Thread Finder</div>
-                <div class="tool-desc">Search threads by diameter or pitch</div>
+            <div class="tool-card" onclick="window.location.href='/en/differential-thread'">
+                <div class="tool-title">Differential Threading</div>
+                <div class="tool-desc">Calculate thread combinations for required pitch</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/knurling'">
                 <div class="tool-title">Knurling</div>
                 <div class="tool-desc">Calculate knurling parameters for given diameter</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/shaft-surfaces'">
                 <div class="tool-title">Shaft Surface Calculations</div>
                 <div class="tool-desc">Cut depth for flats and squares on shafts</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/material-bending'">
                 <div class="tool-title">Material Bending</div>
                 <div class="tool-desc">Calculate material length required for bending</div>
             </div>
-
-            <div class="tool-card" onclick="window.location.href='/en/hardness'">
-                <div class="tool-title">Hardness Conversion</div>
-                <div class="tool-desc">Convert hardness between HRC, HB and HV scales</div>
-            </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/pulleys'">
                 <div class="tool-title">Pulleys</div>
                 <div class="tool-desc">Calculate pulley parameters - RPM, diameters and belt length</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/sine-bar'">
                 <div class="tool-title">Sine Bar</div>
                 <div class="tool-desc">Calculate cylinder diameters for sine bar</div>
             </div>
-            
-            <div class="tool-card" onclick="window.location.href='/en/tapping-drills'">
-                <div class="tool-title">Tapping Drills</div>
-                <div class="tool-desc">Calculate drill diameter for thread pre-drilling</div>
-            </div>
-
-            <div class="tool-card" onclick="window.location.href='/en/cutting-conditions'">
-                <div class="tool-title">Cutting Conditions</div>
-                <div class="tool-desc">Recommended spindle speeds and feeds by material, tool and operation</div>
-            </div>
-
-            <div class="tool-card" onclick="window.location.href='/en/tapers'">
-                <div class="tool-title">Tapers</div>
-                <div class="tool-desc">Taper ratio, angles, tailstock offset, inspection dimensions and Morse/ISO tables</div>
-            </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/triangles'">
                 <div class="tool-title">Triangles</div>
                 <div class="tool-desc">Calculate right and general triangles with Mollweide verification</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/en/solution-dilution'">
                 <div class="tool-title">Solution Dilution</div>
                 <div class="tool-desc">Dilution and mixing calculations for solutions</div>
+            </div>
+        </div>
+        <h2 class="section-title lookup">Lookup & tables</h2>
+        <p class="section-hint">Catalogues, recommended values and conversion tables</p>
+        <div class="tool-grid">
+            <div class="tool-card lookup" onclick="window.location.href='/en/find-thread'">
+                <div class="tool-title">Thread Finder</div>
+                <div class="tool-desc">Search threads by diameter or pitch</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/en/tapping-drills'">
+                <div class="tool-title">Tapping Drills</div>
+                <div class="tool-desc">Calculate drill diameter for thread pre-drilling</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/en/cutting-conditions'">
+                <div class="tool-title">Cutting Conditions</div>
+                <div class="tool-desc">Recommended spindle speeds and feeds by material, tool and operation</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/en/tapers'">
+                <div class="tool-title">Tapers</div>
+                <div class="tool-desc">Taper ratio, angles, tailstock offset, inspection dimensions and Morse/ISO tables</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/en/hardness'">
+                <div class="tool-title">Hardness Conversion</div>
+                <div class="tool-desc">Convert hardness between HRC, HB and HV scales</div>
             </div>
         </div>
     </div>

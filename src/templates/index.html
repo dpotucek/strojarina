@@ -34,6 +34,11 @@
         .tool-card:hover { border-color: #007bff; background: #e7f3ff; }
         .tool-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 10px; }
         .tool-desc { color: #666; font-size: 14px; }
+        .section-title { font-size: 22px; color: #333; margin: 30px 0 15px; padding-bottom: 6px; border-bottom: 3px solid #007bff; }
+        .section-title.lookup { border-bottom-color: #0b7a2f; }
+        .section-hint { color: #666; font-size: 14px; margin: -8px 0 15px; }
+        .tool-card.lookup { background: #f1f8f1; border-color: #cfe3cf; }
+        .tool-card.lookup:hover { border-color: #0b7a2f; background: #e2f2e2; }
     </style>
     <script src="/static/fraction-input.js"></script>
 </head>
@@ -45,80 +50,72 @@
         <h1>Strojarina</h1>
         <p class="subtitle">Nástroje pro dílnu</p>
         
+        <h2 class="section-title">Výpočty</h2>
+        <p class="section-hint">Kalkulačky – zadej hodnoty a spočítej výsledek</p>
         <div class="tool-grid">
             <div class="tool-card" onclick="window.location.href='/deleni'">
                 <div class="tool-title">Dělicí hlava</div>
                 <div class="tool-desc">Výpočty pro dělicí hlavu a stůl - dosažitelná dělení a počty děr</div>
             </div>
-            
-            <div class="tool-card" onclick="window.location.href='/differential'">
-                <div class="tool-title">Diferenciální závit</div>
-                <div class="tool-desc">Výpočet kombinace závitů pro požadované stoupání</div>
-            </div>
-            
             <div class="tool-card" onclick="window.location.href='/division-plate'">
                 <div class="tool-title">Dělicí kotouček</div>
                 <div class="tool-desc">Výpočet průměru kotoučků pro dělení bez dělicí hlavy</div>
             </div>
-            
-            <div class="tool-card" onclick="window.location.href='/find-thread'">
-                <div class="tool-title">Hledání závitů</div>
-                <div class="tool-desc">Vyhledávání závitů podle průměru nebo stoupání</div>
+            <div class="tool-card" onclick="window.location.href='/differential'">
+                <div class="tool-title">Diferenciální závit</div>
+                <div class="tool-desc">Výpočet kombinace závitů pro požadované stoupání</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/knurling'">
                 <div class="tool-title">Vroubkování</div>
                 <div class="tool-desc">Výpočet parametrů vroubkování pro daný průměr</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/shaft-surfaces'">
                 <div class="tool-title">Výpočet ploch na hřídeli</div>
                 <div class="tool-desc">Hloubka řezu pro plošky a čtverce na hřídeli</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/material-bending'">
                 <div class="tool-title">Materiál na ohyb</div>
                 <div class="tool-desc">Výpočet délky materiálu potřebné pro ohyb</div>
             </div>
-
-            <div class="tool-card" onclick="window.location.href='/hardness'">
-                <div class="tool-title">Převod tvrdosti</div>
-                <div class="tool-desc">Převod tvrdosti mezi stupnicemi HRC, HB a HV</div>
-            </div>
-            
             <div class="tool-card" onclick="window.location.href='/pulleys'">
                 <div class="tool-title">Řemenice</div>
                 <div class="tool-desc">Výpočty parametrů řemenic - otáčky, průměry a délka řemene</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/sine-bar'">
                 <div class="tool-title">Sinusové pravítko</div>
                 <div class="tool-desc">Výpočet průměrů válečků pro sinusové pravítko</div>
             </div>
-            
-            <div class="tool-card" onclick="window.location.href='/tapping-drills'">
-                <div class="tool-title">Vrtáky pro závity</div>
-                <div class="tool-desc">Výpočet průměru vrtáku pro předvrtání závitu</div>
-            </div>
-
-            <div class="tool-card" onclick="window.location.href='/cutting-conditions'">
-                <div class="tool-title">Řezné podmínky</div>
-                <div class="tool-desc">Doporučené otáčky a posuvy podle materiálu, nástroje a operace</div>
-            </div>
-
-            <div class="tool-card" onclick="window.location.href='/tapers'">
-                <div class="tool-title">Kužely</div>
-                <div class="tool-desc">Kuželovitost, úhly, posuv koníku, kontrolní rozměry a Morse/ISO tabulky</div>
-            </div>
-            
             <div class="tool-card" onclick="window.location.href='/triangles'">
                 <div class="tool-title">Trojúhelníky</div>
                 <div class="tool-desc">Výpočty pravoúhlých a obecných trojúhelníků s Mollweide ověřením</div>
             </div>
-            
             <div class="tool-card" onclick="window.location.href='/redeni'">
                 <div class="tool-title">Ředění roztoků</div>
                 <div class="tool-desc">Výpočty ředění a míchání roztoků</div>
+            </div>
+        </div>
+        <h2 class="section-title lookup">Vyhledávání a tabulky</h2>
+        <p class="section-hint">Katalogy, doporučené hodnoty a převodní tabulky</p>
+        <div class="tool-grid">
+            <div class="tool-card lookup" onclick="window.location.href='/find-thread'">
+                <div class="tool-title">Hledání závitů</div>
+                <div class="tool-desc">Vyhledávání závitů podle průměru nebo stoupání</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/tapping-drills'">
+                <div class="tool-title">Vrtáky pro závity</div>
+                <div class="tool-desc">Výpočet průměru vrtáku pro předvrtání závitu</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/cutting-conditions'">
+                <div class="tool-title">Řezné podmínky</div>
+                <div class="tool-desc">Doporučené otáčky a posuvy podle materiálu, nástroje a operace</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/tapers'">
+                <div class="tool-title">Kužely</div>
+                <div class="tool-desc">Kuželovitost, úhly, posuv koníku, kontrolní rozměry a Morse/ISO tabulky</div>
+            </div>
+            <div class="tool-card lookup" onclick="window.location.href='/hardness'">
+                <div class="tool-title">Převod tvrdosti</div>
+                <div class="tool-desc">Převod tvrdosti mezi stupnicemi HRC, HB a HV</div>
             </div>
         </div>
     </div>
