@@ -13,16 +13,13 @@
             }
         },
         {
-            "name": "Python: Run Tests",
+            "name": "Python: Run Tests (pytest)",
             "type": "python",
             "request": "launch",
-            "module": "unittest",
-            "args": ["discover", "-s", "tests", "-p", "test*.py", "-v"],
+            "module": "pytest",
+            "args": ["tests", "-q"],
             "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}",
-            "env": {
-                "PYTHONPATH": "${workspaceFolder}/src"
-            }
+            "cwd": "${workspaceFolder}"
         },
         {
             "name": "Python: Web Server",
@@ -32,7 +29,8 @@
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}",
             "env": {
-                "PYTHONPATH": "${workspaceFolder}/src"
+                "PYTHONPATH": "${workspaceFolder}/src",
+                "FLASK_DEBUG": "1"
             }
         }
     ]

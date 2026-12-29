@@ -2,11 +2,14 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Run All Tests",
+            "label": "Run All Tests (pytest)",
             "type": "shell",
-            "command": "python3",
-            "args": ["-m", "unittest", "discover", "-s", "tests", "-p", "test*.py", "-v"],
-            "group": "test",
+            "command": "${workspaceFolder}/.venv/bin/python",
+            "args": ["-m", "pytest", "tests", "-q"],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
             "presentation": {
                 "echo": true,
                 "reveal": "always",
@@ -14,16 +17,29 @@
                 "panel": "shared"
             },
             "options": {
-                "cwd": "${workspaceFolder}",
-                "env": {
-                    "PYTHONPATH": "${workspaceFolder}/src"
-                }
+                "cwd": "${workspaceFolder}"
+            }
+        },
+        {
+            "label": "Lint (ruff)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/bin/ruff",
+            "args": ["check", "src/", "tests/"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
             }
         },
         {
             "label": "Run Triangle Tests",
             "type": "shell",
-            "command": "python3",
+            "command": "${workspaceFolder}/.venv/bin/python",
             "args": ["tests/testTriangles.py"],
             "group": "test",
             "presentation": {
@@ -42,7 +58,7 @@
         {
             "label": "Start Web Server",
             "type": "shell",
-            "command": "python3",
+            "command": "${workspaceFolder}/.venv/bin/python",
             "args": ["src/flask_app.py"],
             "group": "build",
             "presentation": {
@@ -54,7 +70,8 @@
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
-                    "PYTHONPATH": "${workspaceFolder}/src"
+                    "PYTHONPATH": "${workspaceFolder}/src",
+                    "FLASK_DEBUG": "1"
                 }
             }
         }
